@@ -171,7 +171,8 @@ class _Status implements DeviceStatusLocalDataSource {
   Future<bool> watchConnected() async => connected;
 
   @override
-  Future<String?> watchAppVersion() async => '1.4.1';
+  Future<String?> watchAppVersion(String deviceId) async =>
+      deviceId == 'gw-test' ? '1.4.1' : null;
 
   @override
   Stream<String> networkType() => const Stream.empty();

@@ -33,8 +33,8 @@ class AppPreference {
       final prefs = await _getPrefs();
       return prefs?.getBool(key.name) ?? defaultValue;
     } catch (e, stack) {
-      WiduLog.data.w('AppPreference ${key.name} 읽기 실패',
-          error: e, stackTrace: stack);
+      WiduLog.data
+          .w('AppPreference ${key.name} 읽기 실패', error: e, stackTrace: stack);
       return defaultValue;
     }
   }
@@ -44,8 +44,8 @@ class AppPreference {
       final prefs = await _getPrefs();
       await prefs?.setBool(key.name, value);
     } catch (e, stack) {
-      WiduLog.data.w('AppPreference ${key.name} 저장 실패',
-          error: e, stackTrace: stack);
+      WiduLog.data
+          .w('AppPreference ${key.name} 저장 실패', error: e, stackTrace: stack);
     }
   }
 
@@ -54,8 +54,8 @@ class AppPreference {
       final prefs = await _getPrefs();
       return prefs?.getString(key.name);
     } catch (e, stack) {
-      WiduLog.data.w('AppPreference ${key.name} 읽기 실패',
-          error: e, stackTrace: stack);
+      WiduLog.data
+          .w('AppPreference ${key.name} 읽기 실패', error: e, stackTrace: stack);
       return null;
     }
   }
@@ -65,8 +65,8 @@ class AppPreference {
       final prefs = await _getPrefs();
       await prefs?.setString(key.name, value);
     } catch (e, stack) {
-      WiduLog.data.w('AppPreference ${key.name} 저장 실패',
-          error: e, stackTrace: stack);
+      WiduLog.data
+          .w('AppPreference ${key.name} 저장 실패', error: e, stackTrace: stack);
     }
   }
 }

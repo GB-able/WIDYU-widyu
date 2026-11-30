@@ -111,7 +111,8 @@ class HeartRatePlugin :
                             nodeClient.connectedNodes
                                 .addOnSuccessListener { result.success(it.isNotEmpty()) }
                                 .addOnFailureListener { result.success(false) }
-                        "watchAppVersion" -> watchAppVersion { result.success(it) }
+                        "watchAppVersion" ->
+                            watchAppVersion(call.argument<String>("deviceId")) { result.success(it) }
                         else -> result.notImplemented()
                     }
                 }
@@ -188,15 +189,22 @@ class HeartRatePlugin :
         sensorBatchSink = null
     }
 
-    /** 워치 앱이 시작할 때 올린 `/watch/info` 의 버전. 없거나 읽지 못하면 null. */
-    private fun watchAppVersion(callback: (String?) -> Unit) {
-        val context = applicationContext ?: return callback(null)
+    /** [deviceId] 워치가 시작할 때 올린 `/watch/info` 의 버전. 바꾸기 전 워치의 항목도 남아 있을 수 있어 device_id 로 고른다. 없으면 null. */
+    private fun watchAppVersion(
+        deviceId: String?,
+        callback: (String?) -> Unit,
+    ) {
+        val context = applicationContext
+        if (context == null || deviceId == null) return callback(null)
         Wearable.getDataClient(context)
             .getDataItems(Uri.parse("wear://*$WATCH_INFO_PATH"))
             .addOnSuccessListener { buffer ->
                 val version =
                     try {
-                        buffer.firstNotNullOfOrNull { DataMapItem.fromDataItem(it).dataMap.getString(APP_VER_KEY) }
+                        buffer
+                            .map { DataMapItem.fromDataItem(it).dataMap }
+                            .firstOrNull { it.getString(DEVICE_ID_KEY) == deviceId }
+                            ?.getString(APP_VER_KEY)
                     } finally {
                         buffer.release()
                     }
@@ -362,6 +370,7 @@ class HeartRatePlugin :
         private const val DROPPED_STREAM = "dropped"
         private const val IMU_CONFIG_PATH = "/imu/config"
         private const val WATCH_INFO_PATH = "/watch/info"
+        private const val DEVICE_ID_KEY = "device_id"
         private const val APP_VER_KEY = "app_ver"
         private const val IMU_PREFIX = "/imu/"
         private const val IMU_BATCH_PREFIX = "/imu/batch/"

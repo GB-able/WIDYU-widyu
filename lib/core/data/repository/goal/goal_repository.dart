@@ -7,7 +7,6 @@ import 'package:widyu/core/model/goal/monthly/walk_daily.dart';
 abstract class GoalRepository {
   Future<ApiResult<GoalHomeResponse>> fetchGoalHome();
 
-
   /// 그 달에 건강 일정이 있는 날(일).
   Future<ApiResult<Set<int>>> fetchHealthScheduleDays({
     required int year,
