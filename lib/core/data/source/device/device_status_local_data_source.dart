@@ -9,6 +9,9 @@ abstract class DeviceStatusLocalDataSource {
 
   Future<bool> watchConnected();
 
+  /// [deviceId] 워치 앱이 시작할 때 Data Layer 에 남긴 versionName. 아직 받지 못했거나 읽지 못하면 null.
+  Future<String?> watchAppVersion(String deviceId);
+
   /// 기본 네트워크 종류(`wifi`·`mobile`·`none`·`other`). 구독 즉시 현재 값을 내고, 같은 값이 반복될 수 있다.
   Stream<String> networkType();
 }
