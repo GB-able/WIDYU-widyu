@@ -236,6 +236,9 @@ class _StatusDataSource implements DeviceStatusLocalDataSource {
 
   @override
   Future<bool> watchConnected() async => true;
+
+  @override
+  Future<String?> watchAppVersion() async => null;
 }
 
 class _DeviceDataSource implements DeviceLocalDataSource {

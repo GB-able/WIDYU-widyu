@@ -111,6 +111,7 @@ class HeartRatePlugin :
                             nodeClient.connectedNodes
                                 .addOnSuccessListener { result.success(it.isNotEmpty()) }
                                 .addOnFailureListener { result.success(false) }
+                        "watchAppVersion" -> watchAppVersion { result.success(it) }
                         else -> result.notImplemented()
                     }
                 }
@@ -185,6 +186,22 @@ class HeartRatePlugin :
     private fun releaseSensorBatchSink() {
         sensorBatchSink?.let { sensorBatchSinks.remove(it) }
         sensorBatchSink = null
+    }
+
+    /** 워치 앱이 시작할 때 올린 `/watch/info` 의 버전. 없거나 읽지 못하면 null. */
+    private fun watchAppVersion(callback: (String?) -> Unit) {
+        val context = applicationContext ?: return callback(null)
+        Wearable.getDataClient(context)
+            .getDataItems(Uri.parse("wear://*$WATCH_INFO_PATH"))
+            .addOnSuccessListener { buffer ->
+                val version =
+                    try {
+                        buffer.firstNotNullOfOrNull { DataMapItem.fromDataItem(it).dataMap.getString(APP_VER_KEY) }
+                    } finally {
+                        buffer.release()
+                    }
+                callback(version)
+            }.addOnFailureListener { callback(null) }
     }
 
     /** 남아 있는 센서 DataItem(IMU·심박)을 seq 오름차순으로 넘긴다. 지우는 건 서버 결과를 받은 Flutter 가 한다. */
@@ -344,6 +361,8 @@ class HeartRatePlugin :
         private const val HR_STREAM = "hr"
         private const val DROPPED_STREAM = "dropped"
         private const val IMU_CONFIG_PATH = "/imu/config"
+        private const val WATCH_INFO_PATH = "/watch/info"
+        private const val APP_VER_KEY = "app_ver"
         private const val IMU_PREFIX = "/imu/"
         private const val IMU_BATCH_PREFIX = "/imu/batch/"
         private const val IMU_DROPPED_PREFIX = "/imu/dropped/"

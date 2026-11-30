@@ -91,6 +91,7 @@ void main() {
         'connected': true,
         'device_id': 'gw-test',
         'battery_pct': 60,
+        'app_ver': '1.4.1',
         'on_body': true,
         // 기준점 시각 + 마지막 샘플까지의 경과(t0 + Σdt − 기준점) 20ms
         'last_imu_ts_ms': 2020,
@@ -168,6 +169,9 @@ class _Status implements DeviceStatusLocalDataSource {
 
   @override
   Future<bool> watchConnected() async => connected;
+
+  @override
+  Future<String?> watchAppVersion() async => '1.4.1';
 
   @override
   Stream<String> networkType() => const Stream.empty();

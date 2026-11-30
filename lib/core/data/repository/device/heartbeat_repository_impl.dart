@@ -142,6 +142,7 @@ class HeartbeatRepositoryImpl implements HeartbeatRepository {
               'connected': true,
               'device_id': _watchDeviceId,
               'battery_pct': _watchBatteryPct,
+              'app_ver': await _deviceStatusLocalDataSource.watchAppVersion(),
               'on_body': _watchOnBody,
               'last_hr_ts_ms': _lastHrTsMs,
               'last_imu_ts_ms': _lastImuTsMs,
