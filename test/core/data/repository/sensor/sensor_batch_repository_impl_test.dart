@@ -435,12 +435,7 @@ class _LocalDataSource implements SensorBatchLocalDataSource {
     required int seq,
     String? droppedStream,
   }) =>
-      consumed.add([
-        stream,
-        sessionId,
-        seq,
-        if (droppedStream != null) droppedStream
-      ].join('/'));
+      consumed.add([stream, sessionId, seq, if (droppedStream != null) droppedStream].join('/'));
 
   @override
   void consumeEvent(String eventId) {}

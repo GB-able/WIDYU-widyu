@@ -23,8 +23,8 @@ class LoggerInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    WiduLog.network
-        .d('Error: ${err.type.name}', error: err, stackTrace: err.stackTrace);
+    WiduLog.network.d('Error: ${err.type.name}',
+        error: err, stackTrace: err.stackTrace);
     super.onError(err, handler);
   }
 }

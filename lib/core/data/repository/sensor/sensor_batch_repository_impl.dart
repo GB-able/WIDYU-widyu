@@ -53,8 +53,8 @@ class SensorBatchRepositoryImpl implements SensorBatchRepository {
     _active = true;
     _batches = _localDataSource.getSensorBatches().listen(
           _onMessage,
-          onError: (Object error, StackTrace stackTrace) => WiduLog.data
-              .w('센서 배치 스트림 오류', error: error, stackTrace: stackTrace),
+          onError: (Object error, StackTrace stackTrace) =>
+              WiduLog.data.w('센서 배치 스트림 오류', error: error, stackTrace: stackTrace),
         );
     _results = _remoteDataSource.results.listen(_onResult);
     _connection = _remoteDataSource.connectionState.listen((connected) {
@@ -144,8 +144,8 @@ class SensorBatchRepositoryImpl implements SensorBatchRepository {
       final oldest = _pending.keys.first;
       final dropped = _pending.remove(oldest);
       // Data Layer 에는 남아 있어 다음 기동 때 다시 흘러온다.
-      WiduLog.data
-          .w('센서 배치 응답 대기열 가득 참, 가장 오래된 항목 폐기 seq=${dropped?.batch.seq}');
+      WiduLog.data.w(
+          '센서 배치 응답 대기열 가득 참, 가장 오래된 항목 폐기 seq=${dropped?.batch.seq}');
     }
     _pending[batch.batchId] = (batch: batch, sentAt: DateTime.now());
   }

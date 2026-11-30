@@ -98,8 +98,8 @@ class SocketClient {
           onStompError: (StompFrame frame) {
             if (!isCurrent()) return;
             // 서버가 ERROR 프레임을 보내면 연결을 끊는다. 본문에 요청 값이 섞일 수 있어 trace로만 싣는다.
-            WiduLog.socket.t(
-                () => 'ERROR 프레임: ${frame.headers['message']} ${frame.body}');
+            WiduLog.socket.t(() =>
+                'ERROR 프레임: ${frame.headers['message']} ${frame.body}');
             _onLost('stomp error');
           },
           onDisconnect: (StompFrame frame) {

@@ -62,9 +62,8 @@ class SensorBatchLocalDataSourceImpl implements SensorBatchLocalDataSource {
 
   @override
   void consumeEvent(String eventId) {
-    _ackChannel
-        .invokeMethod<void>('consumeEvent', {'event_id': eventId}).catchError(
-            (Object error, StackTrace stack) {
+    _ackChannel.invokeMethod<void>('consumeEvent', {'event_id': eventId}).catchError(
+        (Object error, StackTrace stack) {
       // 못 지우면 다음 기동 때 다시 보내지고, 서버가 DUPLICATE 로 답한다.
       WiduLog.data.w('기기 이벤트 소비 실패', error: error, stackTrace: stack);
     });
