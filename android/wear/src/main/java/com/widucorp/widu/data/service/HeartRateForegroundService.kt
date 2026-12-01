@@ -140,7 +140,8 @@ class HeartRateForegroundService : Service() {
 
     /**
      * 가속도 빠짐 진단(#173). 묶음 안 구멍(간격이 1.5주기 초과)과 앞 묶음 끝과의 간격,
-     * 마지막 샘플이 앱에 도착하기까지 걸린 시간을 남긴다. 샘플 단위 원본은 `imu_raw.csv` 에 있다.
+     * 묶음을 받은 시점의 마지막 샘플 나이(센서 전달 지연 + 다음 샘플이 와서 묶음이 닫히기까지의 대기)를 남긴다.
+     * 샘플 단위 원본은 `imu_raw.csv` 에 있다.
      */
     private fun logImuBatch(batch: ImuBatch) {
         val acc = batch.acc
@@ -155,7 +156,7 @@ class HeartRateForegroundService : Service() {
             "IMU batch seq=${batch.seq} n=${acc.n} t0=${acc.t0ElapsedNs} end=$endNs " +
                 "spanMs=${(endNs - acc.t0ElapsedNs) / 1_000_000} holes=${holes.size} missing=$missing " +
                 "maxDtMs=${(acc.dtNs.maxOrNull() ?: 0) / 1_000_000} fromPrevMs=$fromPrevMs " +
-                "lagMs=${(SystemClock.elapsedRealtimeNanos() - endNs) / 1_000_000}",
+                "ageMs=${(SystemClock.elapsedRealtimeNanos() - endNs) / 1_000_000}",
         )
     }
 
