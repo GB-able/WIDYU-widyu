@@ -73,6 +73,59 @@ class ImuBatcherTest {
     }
 
     @Test
+    @DisplayName("이미 받은 시각보다 같거나 이른 샘플 하나는 버리고 배치를 나누지 않는다")
+    fun loneStaleSampleIsDropped() {
+        // given — 센서 허브가 지난 샘플(중복·이른 시각)을 하나씩 끼워 보낸다
+        val batcher = ImuBatcher(batchNs, 50)
+        val timestamps = listOf(0L, 20_000_000L, 40_000_000L, 20_000_000L, 60_000_000L, 5_000_000L, 80_000_000L)
+
+        // when
+        val closed = timestamps.mapNotNull { batcher.add(acc(it)) }
+        val series = batcher.flush()
+
+        // then
+        closed shouldBe emptyList()
+        series.shouldNotBeNull()
+        series.t0ElapsedNs shouldBe 0L
+        series.dtNs.toList() shouldBe List(4) { 20_000_000L }
+    }
+
+    @Test
+    @DisplayName("배치를 닫은 뒤에도 이미 받은 시각보다 이른 샘플은 버린다")
+    fun staleSampleAfterFlushIsDropped() {
+        // given
+        val batcher = ImuBatcher(batchNs, 50)
+        batcher.add(acc(0L))
+        batcher.add(acc(20_000_000L))
+        batcher.flush()
+
+        // when
+        batcher.add(acc(20_000_000L))
+        val series = batcher.flush()
+
+        // then
+        series shouldBe null
+    }
+
+    @Test
+    @DisplayName("종료 때 시각순으로 정렬해 넣은 샘플에 지난 샘플이 여럿 섞여도 모두 버리고 새 샘플만 잇는다")
+    fun sortedDrainWithSeveralStaleSamplesKeepsOnlyNewOnes() {
+        // given
+        val batcher = ImuBatcher(batchNs, 50)
+        listOf(0L, 20_000_000L, 40_000_000L, 60_000_000L, 80_000_000L).forEach { batcher.add(acc(it)) }
+
+        // when — 정렬된 drained 목록
+        listOf(20_000_000L, 40_000_000L, 100_000_000L, 120_000_000L).forEach { batcher.add(acc(it)) }
+        val series = batcher.flush()
+
+        // then
+        series.shouldNotBeNull()
+        series.t0ElapsedNs shouldBe 0L
+        series.n shouldBe 7
+        series.dtNs.all { it > 0 } shouldBe true
+    }
+
+    @Test
     @DisplayName("가속도 m/s² 를 mg 정수로 변환한다")
     fun convertsAccelerationToMilliG() {
         // given

@@ -6,9 +6,11 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import com.widucorp.widu.BuildConfig
+import com.widucorp.widu.data.model.ImuBatch
 import com.widucorp.widu.data.model.MeasureResult
 import com.widucorp.widu.data.repository.DeviceEventRepository
 import com.widucorp.widu.data.repository.HeartRateRepository
@@ -44,6 +46,7 @@ class HeartRateForegroundService : Service() {
     private var job: Job? = null
     private var imuJob: Job? = null
     private var eventJob: Job? = null
+    private var lastImuEndNs: Long? = null
 
     override fun onStartCommand(
         intent: Intent?,
@@ -111,9 +114,8 @@ class HeartRateForegroundService : Service() {
             imuRepository
                 .batches()
                 .catch { Log.e("Widyu", "IMU collection error", it) }
-                .onEach { batch ->
-                    if (BuildConfig.DEBUG) Log.d("Widyu", "IMU batch seq=${batch.seq} n=${batch.acc.n}")
-                }.launchIn(serviceScope)
+                .onEach { batch -> if (BuildConfig.DEBUG) logImuBatch(batch) }
+                .launchIn(serviceScope)
 
         eventJob =
             deviceEventRepository
@@ -135,6 +137,28 @@ class HeartRateForegroundService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    /**
+     * 가속도 빠짐 진단(#173). 묶음 안 구멍(간격이 1.5주기 초과)과 앞 묶음 끝과의 간격,
+     * 묶음을 받은 시점의 마지막 샘플 나이(센서 전달 지연 + 다음 샘플이 와서 묶음이 닫히기까지의 대기)를 남긴다.
+     * 샘플 단위 원본은 `imu_raw.csv` 에 있다.
+     */
+    private fun logImuBatch(batch: ImuBatch) {
+        val acc = batch.acc
+        val periodNs = 1_000_000_000L / acc.fsHzRequested
+        val endNs = acc.t0ElapsedNs + acc.dtNs.sum()
+        val holes = acc.dtNs.filter { it > periodNs * 3 / 2 }
+        val missing = holes.sumOf { it / periodNs - 1 }
+        val fromPrevMs = lastImuEndNs?.let { (acc.t0ElapsedNs - it) / 1_000_000 }
+        lastImuEndNs = endNs
+        Log.d(
+            "Widyu",
+            "IMU batch seq=${batch.seq} n=${acc.n} t0=${acc.t0ElapsedNs} end=$endNs " +
+                "spanMs=${(endNs - acc.t0ElapsedNs) / 1_000_000} holes=${holes.size} missing=$missing " +
+                "maxDtMs=${(acc.dtNs.maxOrNull() ?: 0) / 1_000_000} fromPrevMs=$fromPrevMs " +
+                "ageMs=${(SystemClock.elapsedRealtimeNanos() - endNs) / 1_000_000}",
+        )
+    }
 
     companion object {
         private const val ACTION_RESTART_SESSION = "com.widucorp.widu.ACTION_RESTART_SESSION"
