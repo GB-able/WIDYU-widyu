@@ -1149,7 +1149,13 @@ mixin _$AccSeries {
   String get t0ElapsedNs;
   @JsonKey(name: 'dt_ns')
   List<int> get dtNs;
-  List<List<int>> get mg;
+  List<List<int>>
+      get mg; // 워치가 버리거나 바로잡은 표본 수. 옛 워치 앱은 보내지 않으므로 null(서버는 '세지 않음'으로 저장).
+  @JsonKey(name: 'dup_dropped')
+  int? get dupDropped;
+  int? get reordered;
+  @JsonKey(name: 'stale_dropped')
+  int? get staleDropped;
 
   /// Create a copy of AccSeries
   /// with the given fields replaced by the non-null parameter values.
@@ -1172,7 +1178,13 @@ mixin _$AccSeries {
             (identical(other.t0ElapsedNs, t0ElapsedNs) ||
                 other.t0ElapsedNs == t0ElapsedNs) &&
             const DeepCollectionEquality().equals(other.dtNs, dtNs) &&
-            const DeepCollectionEquality().equals(other.mg, mg));
+            const DeepCollectionEquality().equals(other.mg, mg) &&
+            (identical(other.dupDropped, dupDropped) ||
+                other.dupDropped == dupDropped) &&
+            (identical(other.reordered, reordered) ||
+                other.reordered == reordered) &&
+            (identical(other.staleDropped, staleDropped) ||
+                other.staleDropped == staleDropped));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1183,11 +1195,14 @@ mixin _$AccSeries {
       n,
       t0ElapsedNs,
       const DeepCollectionEquality().hash(dtNs),
-      const DeepCollectionEquality().hash(mg));
+      const DeepCollectionEquality().hash(mg),
+      dupDropped,
+      reordered,
+      staleDropped);
 
   @override
   String toString() {
-    return 'AccSeries(fsHzRequested: $fsHzRequested, n: $n, t0ElapsedNs: $t0ElapsedNs, dtNs: $dtNs, mg: $mg)';
+    return 'AccSeries(fsHzRequested: $fsHzRequested, n: $n, t0ElapsedNs: $t0ElapsedNs, dtNs: $dtNs, mg: $mg, dupDropped: $dupDropped, reordered: $reordered, staleDropped: $staleDropped)';
   }
 }
 
@@ -1201,7 +1216,10 @@ abstract mixin class $AccSeriesCopyWith<$Res> {
       int n,
       @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
       @JsonKey(name: 'dt_ns') List<int> dtNs,
-      List<List<int>> mg});
+      List<List<int>> mg,
+      @JsonKey(name: 'dup_dropped') int? dupDropped,
+      int? reordered,
+      @JsonKey(name: 'stale_dropped') int? staleDropped});
 }
 
 /// @nodoc
@@ -1221,6 +1239,9 @@ class _$AccSeriesCopyWithImpl<$Res> implements $AccSeriesCopyWith<$Res> {
     Object? t0ElapsedNs = null,
     Object? dtNs = null,
     Object? mg = null,
+    Object? dupDropped = freezed,
+    Object? reordered = freezed,
+    Object? staleDropped = freezed,
   }) {
     return _then(_self.copyWith(
       fsHzRequested: null == fsHzRequested
@@ -1243,6 +1264,18 @@ class _$AccSeriesCopyWithImpl<$Res> implements $AccSeriesCopyWith<$Res> {
           ? _self.mg
           : mg // ignore: cast_nullable_to_non_nullable
               as List<List<int>>,
+      dupDropped: freezed == dupDropped
+          ? _self.dupDropped
+          : dupDropped // ignore: cast_nullable_to_non_nullable
+              as int?,
+      reordered: freezed == reordered
+          ? _self.reordered
+          : reordered // ignore: cast_nullable_to_non_nullable
+              as int?,
+      staleDropped: freezed == staleDropped
+          ? _self.staleDropped
+          : staleDropped // ignore: cast_nullable_to_non_nullable
+              as int?,
     ));
   }
 }
@@ -1345,15 +1378,25 @@ extension AccSeriesPatterns on AccSeries {
             int n,
             @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
             @JsonKey(name: 'dt_ns') List<int> dtNs,
-            List<List<int>> mg)?
+            List<List<int>> mg,
+            @JsonKey(name: 'dup_dropped') int? dupDropped,
+            int? reordered,
+            @JsonKey(name: 'stale_dropped') int? staleDropped)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _AccSeries() when $default != null:
-        return $default(_that.fsHzRequested, _that.n, _that.t0ElapsedNs,
-            _that.dtNs, _that.mg);
+        return $default(
+            _that.fsHzRequested,
+            _that.n,
+            _that.t0ElapsedNs,
+            _that.dtNs,
+            _that.mg,
+            _that.dupDropped,
+            _that.reordered,
+            _that.staleDropped);
       case _:
         return orElse();
     }
@@ -1379,14 +1422,24 @@ extension AccSeriesPatterns on AccSeries {
             int n,
             @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
             @JsonKey(name: 'dt_ns') List<int> dtNs,
-            List<List<int>> mg)
+            List<List<int>> mg,
+            @JsonKey(name: 'dup_dropped') int? dupDropped,
+            int? reordered,
+            @JsonKey(name: 'stale_dropped') int? staleDropped)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _AccSeries():
-        return $default(_that.fsHzRequested, _that.n, _that.t0ElapsedNs,
-            _that.dtNs, _that.mg);
+        return $default(
+            _that.fsHzRequested,
+            _that.n,
+            _that.t0ElapsedNs,
+            _that.dtNs,
+            _that.mg,
+            _that.dupDropped,
+            _that.reordered,
+            _that.staleDropped);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -1411,14 +1464,24 @@ extension AccSeriesPatterns on AccSeries {
             int n,
             @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
             @JsonKey(name: 'dt_ns') List<int> dtNs,
-            List<List<int>> mg)?
+            List<List<int>> mg,
+            @JsonKey(name: 'dup_dropped') int? dupDropped,
+            int? reordered,
+            @JsonKey(name: 'stale_dropped') int? staleDropped)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _AccSeries() when $default != null:
-        return $default(_that.fsHzRequested, _that.n, _that.t0ElapsedNs,
-            _that.dtNs, _that.mg);
+        return $default(
+            _that.fsHzRequested,
+            _that.n,
+            _that.t0ElapsedNs,
+            _that.dtNs,
+            _that.mg,
+            _that.dupDropped,
+            _that.reordered,
+            _that.staleDropped);
       case _:
         return null;
     }
@@ -1433,7 +1496,10 @@ class _AccSeries implements AccSeries {
       required this.n,
       @JsonKey(name: 't0_elapsed_ns') required this.t0ElapsedNs,
       @JsonKey(name: 'dt_ns') required final List<int> dtNs,
-      required final List<List<int>> mg})
+      required final List<List<int>> mg,
+      @JsonKey(name: 'dup_dropped') this.dupDropped,
+      this.reordered,
+      @JsonKey(name: 'stale_dropped') this.staleDropped})
       : _dtNs = dtNs,
         _mg = mg;
   factory _AccSeries.fromJson(Map<String, dynamic> json) =>
@@ -1464,6 +1530,16 @@ class _AccSeries implements AccSeries {
     return EqualUnmodifiableListView(_mg);
   }
 
+// 워치가 버리거나 바로잡은 표본 수. 옛 워치 앱은 보내지 않으므로 null(서버는 '세지 않음'으로 저장).
+  @override
+  @JsonKey(name: 'dup_dropped')
+  final int? dupDropped;
+  @override
+  final int? reordered;
+  @override
+  @JsonKey(name: 'stale_dropped')
+  final int? staleDropped;
+
   /// Create a copy of AccSeries
   /// with the given fields replaced by the non-null parameter values.
   @override
@@ -1490,7 +1566,13 @@ class _AccSeries implements AccSeries {
             (identical(other.t0ElapsedNs, t0ElapsedNs) ||
                 other.t0ElapsedNs == t0ElapsedNs) &&
             const DeepCollectionEquality().equals(other._dtNs, _dtNs) &&
-            const DeepCollectionEquality().equals(other._mg, _mg));
+            const DeepCollectionEquality().equals(other._mg, _mg) &&
+            (identical(other.dupDropped, dupDropped) ||
+                other.dupDropped == dupDropped) &&
+            (identical(other.reordered, reordered) ||
+                other.reordered == reordered) &&
+            (identical(other.staleDropped, staleDropped) ||
+                other.staleDropped == staleDropped));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1501,11 +1583,14 @@ class _AccSeries implements AccSeries {
       n,
       t0ElapsedNs,
       const DeepCollectionEquality().hash(_dtNs),
-      const DeepCollectionEquality().hash(_mg));
+      const DeepCollectionEquality().hash(_mg),
+      dupDropped,
+      reordered,
+      staleDropped);
 
   @override
   String toString() {
-    return 'AccSeries(fsHzRequested: $fsHzRequested, n: $n, t0ElapsedNs: $t0ElapsedNs, dtNs: $dtNs, mg: $mg)';
+    return 'AccSeries(fsHzRequested: $fsHzRequested, n: $n, t0ElapsedNs: $t0ElapsedNs, dtNs: $dtNs, mg: $mg, dupDropped: $dupDropped, reordered: $reordered, staleDropped: $staleDropped)';
   }
 }
 
@@ -1522,7 +1607,10 @@ abstract mixin class _$AccSeriesCopyWith<$Res>
       int n,
       @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
       @JsonKey(name: 'dt_ns') List<int> dtNs,
-      List<List<int>> mg});
+      List<List<int>> mg,
+      @JsonKey(name: 'dup_dropped') int? dupDropped,
+      int? reordered,
+      @JsonKey(name: 'stale_dropped') int? staleDropped});
 }
 
 /// @nodoc
@@ -1542,6 +1630,9 @@ class __$AccSeriesCopyWithImpl<$Res> implements _$AccSeriesCopyWith<$Res> {
     Object? t0ElapsedNs = null,
     Object? dtNs = null,
     Object? mg = null,
+    Object? dupDropped = freezed,
+    Object? reordered = freezed,
+    Object? staleDropped = freezed,
   }) {
     return _then(_AccSeries(
       fsHzRequested: null == fsHzRequested
@@ -1564,6 +1655,18 @@ class __$AccSeriesCopyWithImpl<$Res> implements _$AccSeriesCopyWith<$Res> {
           ? _self._mg
           : mg // ignore: cast_nullable_to_non_nullable
               as List<List<int>>,
+      dupDropped: freezed == dupDropped
+          ? _self.dupDropped
+          : dupDropped // ignore: cast_nullable_to_non_nullable
+              as int?,
+      reordered: freezed == reordered
+          ? _self.reordered
+          : reordered // ignore: cast_nullable_to_non_nullable
+              as int?,
+      staleDropped: freezed == staleDropped
+          ? _self.staleDropped
+          : staleDropped // ignore: cast_nullable_to_non_nullable
+              as int?,
     ));
   }
 }

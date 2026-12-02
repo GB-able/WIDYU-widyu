@@ -80,6 +80,9 @@ _AccSeries _$AccSeriesFromJson(Map<String, dynamic> json) => _AccSeries(
           .map((e) =>
               (e as List<dynamic>).map((e) => (e as num).toInt()).toList())
           .toList(),
+      dupDropped: (json['dup_dropped'] as num?)?.toInt(),
+      reordered: (json['reordered'] as num?)?.toInt(),
+      staleDropped: (json['stale_dropped'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$AccSeriesToJson(_AccSeries instance) =>
@@ -89,6 +92,9 @@ Map<String, dynamic> _$AccSeriesToJson(_AccSeries instance) =>
       't0_elapsed_ns': instance.t0ElapsedNs,
       'dt_ns': instance.dtNs,
       'mg': instance.mg,
+      'dup_dropped': instance.dupDropped,
+      'reordered': instance.reordered,
+      'stale_dropped': instance.staleDropped,
     };
 
 _GyroSeries _$GyroSeriesFromJson(Map<String, dynamic> json) => _GyroSeries(
