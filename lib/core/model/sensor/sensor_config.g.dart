@@ -15,6 +15,8 @@ _SensorConfig _$SensorConfigFromJson(Map<String, dynamic> json) =>
       impactThresholdG: (json['impactThresholdG'] as num?)?.toDouble() ?? 1.8,
       backfillBeforeSec: (json['backfillBeforeSec'] as num?)?.toInt() ?? 2,
       backfillAfterSec: (json['backfillAfterSec'] as num?)?.toInt() ?? 10,
+      baroEnabled: json['baroEnabled'] as bool? ?? true,
+      baroFsHz: (json['baroFsHz'] as num?)?.toInt() ?? 10,
       refreshSec: (json['refreshSec'] as num?)?.toInt() ?? 60,
     );
 
@@ -27,5 +29,7 @@ Map<String, dynamic> _$SensorConfigToJson(_SensorConfig instance) =>
       'impactThresholdG': instance.impactThresholdG,
       'backfillBeforeSec': instance.backfillBeforeSec,
       'backfillAfterSec': instance.backfillAfterSec,
+      'baroEnabled': instance.baroEnabled,
+      'baroFsHz': instance.baroFsHz,
       'refreshSec': instance.refreshSec,
     };

@@ -21,6 +21,8 @@ mixin _$SensorConfig {
   double get impactThresholdG;
   int get backfillBeforeSec;
   int get backfillAfterSec;
+  bool get baroEnabled;
+  int get baroFsHz;
 
   /// 재조회 권고 간격(초).
   int get refreshSec;
@@ -54,6 +56,10 @@ mixin _$SensorConfig {
                 other.backfillBeforeSec == backfillBeforeSec) &&
             (identical(other.backfillAfterSec, backfillAfterSec) ||
                 other.backfillAfterSec == backfillAfterSec) &&
+            (identical(other.baroEnabled, baroEnabled) ||
+                other.baroEnabled == baroEnabled) &&
+            (identical(other.baroFsHz, baroFsHz) ||
+                other.baroFsHz == baroFsHz) &&
             (identical(other.refreshSec, refreshSec) ||
                 other.refreshSec == refreshSec));
   }
@@ -69,11 +75,13 @@ mixin _$SensorConfig {
       impactThresholdG,
       backfillBeforeSec,
       backfillAfterSec,
+      baroEnabled,
+      baroFsHz,
       refreshSec);
 
   @override
   String toString() {
-    return 'SensorConfig(collectionMode: $collectionMode, gyroMode: $gyroMode, accFsHz: $accFsHz, batchSec: $batchSec, impactThresholdG: $impactThresholdG, backfillBeforeSec: $backfillBeforeSec, backfillAfterSec: $backfillAfterSec, refreshSec: $refreshSec)';
+    return 'SensorConfig(collectionMode: $collectionMode, gyroMode: $gyroMode, accFsHz: $accFsHz, batchSec: $batchSec, impactThresholdG: $impactThresholdG, backfillBeforeSec: $backfillBeforeSec, backfillAfterSec: $backfillAfterSec, baroEnabled: $baroEnabled, baroFsHz: $baroFsHz, refreshSec: $refreshSec)';
   }
 }
 
@@ -91,6 +99,8 @@ abstract mixin class $SensorConfigCopyWith<$Res> {
       double impactThresholdG,
       int backfillBeforeSec,
       int backfillAfterSec,
+      bool baroEnabled,
+      int baroFsHz,
       int refreshSec});
 }
 
@@ -113,6 +123,8 @@ class _$SensorConfigCopyWithImpl<$Res> implements $SensorConfigCopyWith<$Res> {
     Object? impactThresholdG = null,
     Object? backfillBeforeSec = null,
     Object? backfillAfterSec = null,
+    Object? baroEnabled = null,
+    Object? baroFsHz = null,
     Object? refreshSec = null,
   }) {
     return _then(_self.copyWith(
@@ -143,6 +155,14 @@ class _$SensorConfigCopyWithImpl<$Res> implements $SensorConfigCopyWith<$Res> {
       backfillAfterSec: null == backfillAfterSec
           ? _self.backfillAfterSec
           : backfillAfterSec // ignore: cast_nullable_to_non_nullable
+              as int,
+      baroEnabled: null == baroEnabled
+          ? _self.baroEnabled
+          : baroEnabled // ignore: cast_nullable_to_non_nullable
+              as bool,
+      baroFsHz: null == baroFsHz
+          ? _self.baroFsHz
+          : baroFsHz // ignore: cast_nullable_to_non_nullable
               as int,
       refreshSec: null == refreshSec
           ? _self.refreshSec
@@ -253,6 +273,8 @@ extension SensorConfigPatterns on SensorConfig {
             double impactThresholdG,
             int backfillBeforeSec,
             int backfillAfterSec,
+            bool baroEnabled,
+            int baroFsHz,
             int refreshSec)?
         $default, {
     required TResult orElse(),
@@ -268,6 +290,8 @@ extension SensorConfigPatterns on SensorConfig {
             _that.impactThresholdG,
             _that.backfillBeforeSec,
             _that.backfillAfterSec,
+            _that.baroEnabled,
+            _that.baroFsHz,
             _that.refreshSec);
       case _:
         return orElse();
@@ -297,6 +321,8 @@ extension SensorConfigPatterns on SensorConfig {
             double impactThresholdG,
             int backfillBeforeSec,
             int backfillAfterSec,
+            bool baroEnabled,
+            int baroFsHz,
             int refreshSec)
         $default,
   ) {
@@ -311,6 +337,8 @@ extension SensorConfigPatterns on SensorConfig {
             _that.impactThresholdG,
             _that.backfillBeforeSec,
             _that.backfillAfterSec,
+            _that.baroEnabled,
+            _that.baroFsHz,
             _that.refreshSec);
       case _:
         throw StateError('Unexpected subclass');
@@ -339,6 +367,8 @@ extension SensorConfigPatterns on SensorConfig {
             double impactThresholdG,
             int backfillBeforeSec,
             int backfillAfterSec,
+            bool baroEnabled,
+            int baroFsHz,
             int refreshSec)?
         $default,
   ) {
@@ -353,6 +383,8 @@ extension SensorConfigPatterns on SensorConfig {
             _that.impactThresholdG,
             _that.backfillBeforeSec,
             _that.backfillAfterSec,
+            _that.baroEnabled,
+            _that.baroFsHz,
             _that.refreshSec);
       case _:
         return null;
@@ -371,6 +403,8 @@ class _SensorConfig implements SensorConfig {
       this.impactThresholdG = 1.8,
       this.backfillBeforeSec = 2,
       this.backfillAfterSec = 10,
+      this.baroEnabled = true,
+      this.baroFsHz = 10,
       this.refreshSec = 60});
   factory _SensorConfig.fromJson(Map<String, dynamic> json) =>
       _$SensorConfigFromJson(json);
@@ -396,6 +430,12 @@ class _SensorConfig implements SensorConfig {
   @override
   @JsonKey()
   final int backfillAfterSec;
+  @override
+  @JsonKey()
+  final bool baroEnabled;
+  @override
+  @JsonKey()
+  final int baroFsHz;
 
   /// 재조회 권고 간격(초).
   @override
@@ -435,6 +475,10 @@ class _SensorConfig implements SensorConfig {
                 other.backfillBeforeSec == backfillBeforeSec) &&
             (identical(other.backfillAfterSec, backfillAfterSec) ||
                 other.backfillAfterSec == backfillAfterSec) &&
+            (identical(other.baroEnabled, baroEnabled) ||
+                other.baroEnabled == baroEnabled) &&
+            (identical(other.baroFsHz, baroFsHz) ||
+                other.baroFsHz == baroFsHz) &&
             (identical(other.refreshSec, refreshSec) ||
                 other.refreshSec == refreshSec));
   }
@@ -450,11 +494,13 @@ class _SensorConfig implements SensorConfig {
       impactThresholdG,
       backfillBeforeSec,
       backfillAfterSec,
+      baroEnabled,
+      baroFsHz,
       refreshSec);
 
   @override
   String toString() {
-    return 'SensorConfig(collectionMode: $collectionMode, gyroMode: $gyroMode, accFsHz: $accFsHz, batchSec: $batchSec, impactThresholdG: $impactThresholdG, backfillBeforeSec: $backfillBeforeSec, backfillAfterSec: $backfillAfterSec, refreshSec: $refreshSec)';
+    return 'SensorConfig(collectionMode: $collectionMode, gyroMode: $gyroMode, accFsHz: $accFsHz, batchSec: $batchSec, impactThresholdG: $impactThresholdG, backfillBeforeSec: $backfillBeforeSec, backfillAfterSec: $backfillAfterSec, baroEnabled: $baroEnabled, baroFsHz: $baroFsHz, refreshSec: $refreshSec)';
   }
 }
 
@@ -474,6 +520,8 @@ abstract mixin class _$SensorConfigCopyWith<$Res>
       double impactThresholdG,
       int backfillBeforeSec,
       int backfillAfterSec,
+      bool baroEnabled,
+      int baroFsHz,
       int refreshSec});
 }
 
@@ -497,6 +545,8 @@ class __$SensorConfigCopyWithImpl<$Res>
     Object? impactThresholdG = null,
     Object? backfillBeforeSec = null,
     Object? backfillAfterSec = null,
+    Object? baroEnabled = null,
+    Object? baroFsHz = null,
     Object? refreshSec = null,
   }) {
     return _then(_SensorConfig(
@@ -527,6 +577,14 @@ class __$SensorConfigCopyWithImpl<$Res>
       backfillAfterSec: null == backfillAfterSec
           ? _self.backfillAfterSec
           : backfillAfterSec // ignore: cast_nullable_to_non_nullable
+              as int,
+      baroEnabled: null == baroEnabled
+          ? _self.baroEnabled
+          : baroEnabled // ignore: cast_nullable_to_non_nullable
+              as bool,
+      baroFsHz: null == baroFsHz
+          ? _self.baroFsHz
+          : baroFsHz // ignore: cast_nullable_to_non_nullable
               as int,
       refreshSec: null == refreshSec
           ? _self.refreshSec

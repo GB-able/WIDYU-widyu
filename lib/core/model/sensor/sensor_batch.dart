@@ -21,6 +21,8 @@ abstract class SensorBatch with _$SensorBatch implements SensorUpload {
     @JsonKey(name: 'run_id') String? runId,
     @JsonKey(toJson: nestedToJson) required ClockInfo clock,
     @JsonKey(toJson: nestedToJson) AccSeries? acc,
+    // 기압(hPa). 가속도와 같은 clock 기준이고, 재지 않으면 null.
+    @JsonKey(toJson: nestedToJson) BaroSeries? baro,
     @JsonKey(toJson: nestedToJson) GyroSeries? gyro,
     @JsonKey(toJson: nestedToJson) ImpactTrigger? trigger,
     @JsonKey(name: 'gyro_backfill') @Default(false) bool gyroBackfill,
@@ -55,6 +57,20 @@ abstract class AccSeries with _$AccSeries {
 
   factory AccSeries.fromJson(Map<String, dynamic> json) =>
       _$AccSeriesFromJson(json);
+}
+
+@freezed
+abstract class BaroSeries with _$BaroSeries {
+  const factory BaroSeries({
+    @JsonKey(name: 'fs_hz_requested') required int fsHzRequested,
+    required int n,
+    @JsonKey(name: 't0_elapsed_ns') required String t0ElapsedNs,
+    @JsonKey(name: 'dt_ns') required List<int> dtNs,
+    required List<double> hpa,
+  }) = _BaroSeries;
+
+  factory BaroSeries.fromJson(Map<String, dynamic> json) =>
+      _$BaroSeriesFromJson(json);
 }
 
 @freezed

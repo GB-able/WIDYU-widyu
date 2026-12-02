@@ -14,6 +14,8 @@ abstract class SensorConfig with _$SensorConfig {
     @Default(1.8) double impactThresholdG,
     @Default(2) int backfillBeforeSec,
     @Default(10) int backfillAfterSec,
+    @Default(true) bool baroEnabled,
+    @Default(10) int baroFsHz,
 
     /// 재조회 권고 간격(초).
     @Default(60) int refreshSec,
