@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:geolocator_android/geolocator_android.dart';
 import 'package:widyu/core/data/source/location/location_local_data_source_impl.dart';
 
 Position _position({
@@ -66,14 +67,39 @@ void main() {
     expect(location.headingDeg, 212.0);
   });
 
-  test('iOS 가 모르는 방향으로 채운 -1 은 null 로 옮긴다', () {
+  // 아래는 플러그인이 네이티브 맵을 Position 으로 바꾸는 실제 경로를 거친다.
+  // 네이티브는 재지 못한 값의 키를 맵에서 뺀다(iOS 방향은 예외로 -1 을 넣는다).
+  const base = {
+    'latitude': 37.5,
+    'longitude': 127.0,
+    'timestamp': 1700000000000
+  };
+
+  test('Android: 잰 속도·방향은 fromMap 을 거쳐도 그대로 옮긴다', () {
     final location = LocationLocalDataSourceImpl.toUserLocation(
-      _position(
-        hasSpeed: false,
-        hasSpeedAccuracy: false,
-        hasHeading: true,
-        heading: -1,
+      AndroidPosition.fromMap(
+        {...base, 'speed': 11.3, 'speed_accuracy': 0.8, 'heading': 212.0},
       ),
+    );
+
+    expect(location.speedMps, 11.3);
+    expect(location.speedAccuracyMps, 0.8);
+    expect(location.headingDeg, 212.0);
+  });
+
+  test('Android: 키가 빠진 속도·방향은 null 로 옮긴다', () {
+    final location = LocationLocalDataSourceImpl.toUserLocation(
+      AndroidPosition.fromMap({...base}),
+    );
+
+    expect(location.speedMps, isNull);
+    expect(location.speedAccuracyMps, isNull);
+    expect(location.headingDeg, isNull);
+  });
+
+  test('iOS: 모르는 방향으로 채운 -1 은 null 로 옮긴다', () {
+    final location = LocationLocalDataSourceImpl.toUserLocation(
+      Position.fromMap({...base, 'heading': -1.0}),
     );
 
     expect(location.headingDeg, isNull);

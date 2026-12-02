@@ -31,9 +31,10 @@ dependencies:
   percent_indicator: ^4.2.5
   get_phone_number: ^3.0.13
   freezed_annotation: ^3.1.0
-  geolocator: ^13.0.4
-  # 4.3.0 부터 Position.hasSpeed 등으로 '못 잰 값'과 '0' 을 구분한다.
-  geolocator_platform_interface: ^4.3.0
+  geolocator: ^14.0.2
+  # 5.1.0 부터 AndroidPosition 에 hasSpeed·hasHeading 등이 채워져 '못 잰 값'과 '0' 을 구분한다.
+  # (geolocator 14.1 은 package_info_plus 10 을 요구해 14.0.2 + 직접 의존으로 맞춘다)
+  geolocator_android: ^5.1.0
   pedometer: ^4.2.0
   shared_preferences: ^2.5.3
   flutter_background_service: ^5.1.0
