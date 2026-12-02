@@ -47,6 +47,10 @@ abstract class AccSeries with _$AccSeries {
     @JsonKey(name: 't0_elapsed_ns') required String t0ElapsedNs,
     @JsonKey(name: 'dt_ns') required List<int> dtNs,
     required List<List<int>> mg,
+    // 워치가 버리거나 바로잡은 표본 수. 옛 워치 앱은 보내지 않으므로 null(서버는 '세지 않음'으로 저장).
+    @JsonKey(name: 'dup_dropped') int? dupDropped,
+    int? reordered,
+    @JsonKey(name: 'stale_dropped') int? staleDropped,
   }) = _AccSeries;
 
   factory AccSeries.fromJson(Map<String, dynamic> json) =>

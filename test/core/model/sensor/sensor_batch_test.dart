@@ -35,6 +35,9 @@ Map<String, dynamic> _steadyBatch() => {
           [22, -979, 108],
           [21, -981, 109],
         ],
+        'dup_dropped': 1,
+        'reordered': 0,
+        'stale_dropped': 2,
       },
       'gyro': null,
       'trigger': null,
@@ -78,6 +81,10 @@ Map<String, dynamic> _impactBatch() => {
           [10, 20, 900],
           [11, 21, 901],
         ],
+        // 세지 않은 옛 워치 앱. 서버는 null 을 '세지 않음'으로 저장한다.
+        'dup_dropped': null,
+        'reordered': null,
+        'stale_dropped': null,
       },
       'gyro': {
         'fs_hz_requested': 50,
@@ -158,6 +165,19 @@ void main() {
     test('충격 배치는 원본 Map 과 같다', () {
       final json = _impactBatch();
       expect(SensorBatch.fromJson(json).toJson(), json);
+    });
+
+    test('버린 표본 수 키가 없는 옛 워치 배치는 null 로 읽는다', () {
+      final json = _steadyBatch();
+      (json['acc'] as Map<String, dynamic>)
+        ..remove('dup_dropped')
+        ..remove('reordered')
+        ..remove('stale_dropped');
+      final acc = SensorBatch.fromJson(json).acc!;
+
+      expect(acc.dupDropped, isNull);
+      expect(acc.reordered, isNull);
+      expect(acc.staleDropped, isNull);
     });
 
     test('심박 배치는 원본 Map 과 같고 IMU 전용 필드·memberId 가 없다', () {

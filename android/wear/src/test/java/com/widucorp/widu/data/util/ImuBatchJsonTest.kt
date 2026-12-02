@@ -84,6 +84,18 @@ class ImuBatchJsonTest {
     }
 
     @Test
+    @DisplayName("버리거나 바로잡은 표본 수는 0 이어도 acc 안에 싣는다")
+    fun dropCountsLiveInsideAccEvenWhenZero() {
+        // when
+        val acc = batch.toMap()["acc"] as Map<*, *>
+
+        // then
+        acc["dup_dropped"] shouldBe 0
+        acc["reordered"] shouldBe 0
+        acc["stale_dropped"] shouldBe 0
+    }
+
+    @Test
     @DisplayName("boot_id 와 clock_mapping_id 는 clock 안에만 둔다")
     fun clockIdentifiersLiveOnlyInsideClock() {
         // when
