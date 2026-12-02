@@ -3,6 +3,7 @@ package com.widucorp.widu.data.repository
 import com.widucorp.widu.data.model.ClockAnchor
 import com.widucorp.widu.data.model.HeartRateAccuracyLabel.HIGH
 import com.widucorp.widu.data.model.HeartRateAccuracyLabel.LOW
+import com.widucorp.widu.data.model.HeartRateAccuracyLabel.NO_CONTACT
 import com.widucorp.widu.data.model.HeartRateAccuracyLabel.UNKNOWN
 import com.widucorp.widu.data.model.HeartRateAccuracyLabel.UNRELIABLE
 import com.widucorp.widu.data.model.HeartRateBatch
@@ -135,6 +136,26 @@ class HeartRateRepositoryImplTest {
                     HeartRateSample(0, EPOCH_MS + 1_000, UNRELIABLE),
                     HeartRateSample(0, EPOCH_MS + 2_000, UNRELIABLE),
                 )
+        }
+
+    @Test
+    @DisplayName("피부에 안 닿은 샘플은 bpm 을 0 으로 바꿔도 NO_CONTACT 를 그대로 보내고 WORN_INVALID 다")
+    fun noContactIsSentAsIs() =
+        testScope.runTest {
+            // given
+            onBodyStateHolder.update(true)
+
+            // when
+            emit(null, reading(0, 1_000, NO_CONTACT), reading(350, 2_000, NO_CONTACT))
+
+            // then
+            val batch = remote.sentBatches.single()
+            batch.samples shouldBe
+                listOf(
+                    HeartRateSample(0, EPOCH_MS + 1_000, NO_CONTACT),
+                    HeartRateSample(0, EPOCH_MS + 2_000, NO_CONTACT),
+                )
+            batch.wearState shouldBe "WORN_INVALID"
         }
 
     @Test

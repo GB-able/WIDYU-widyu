@@ -832,7 +832,7 @@ mixin _$HeartRateSample {
   @JsonKey(name: 'ts_ms')
   int get tsMs;
 
-  /// HIGH·MEDIUM·LOW·UNRELIABLE·UNKNOWN. 누락·null 은 서버가 거절한다.
+  /// HIGH·MEDIUM·LOW·UNRELIABLE·NO_CONTACT·UNKNOWN. 누락·null 은 서버가 거절한다.
   String get accuracy;
 
   /// Create a copy of HeartRateSample
@@ -1088,7 +1088,7 @@ class _HeartRateSample implements HeartRateSample {
   @JsonKey(name: 'ts_ms')
   final int tsMs;
 
-  /// HIGH·MEDIUM·LOW·UNRELIABLE·UNKNOWN. 누락·null 은 서버가 거절한다.
+  /// HIGH·MEDIUM·LOW·UNRELIABLE·NO_CONTACT·UNKNOWN. 누락·null 은 서버가 거절한다.
   @override
   final String accuracy;
 

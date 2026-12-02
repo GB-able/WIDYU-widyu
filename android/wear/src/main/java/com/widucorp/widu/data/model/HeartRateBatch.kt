@@ -20,6 +20,9 @@ object HeartRateAccuracyLabel {
     const val MEDIUM = "MEDIUM"
     const val LOW = "LOW"
     const val UNRELIABLE = "UNRELIABLE"
+
+    /** 센서가 피부에 닿지 않음(헐겁게 참). bpm 0 이어도 서버가 받으며, 저장만 하고 판정에는 쓰지 않는다. */
+    const val NO_CONTACT = "NO_CONTACT"
     const val UNKNOWN = "UNKNOWN"
 }
 

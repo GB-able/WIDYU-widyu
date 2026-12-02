@@ -40,7 +40,7 @@ abstract class HeartRateSample with _$HeartRateSample {
     required int bpm,
     @JsonKey(name: 'ts_ms') required int tsMs,
 
-    /// HIGH·MEDIUM·LOW·UNRELIABLE·UNKNOWN. 누락·null 은 서버가 거절한다.
+    /// HIGH·MEDIUM·LOW·UNRELIABLE·NO_CONTACT·UNKNOWN. 누락·null 은 서버가 거절한다.
     required String accuracy,
   }) = _HeartRateSample;
 

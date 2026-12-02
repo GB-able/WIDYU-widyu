@@ -31,7 +31,8 @@ fun SampleDataPoint<Double>.toReading(): HeartRateReading =
                 ACCURACY_HIGH -> HeartRateAccuracyLabel.HIGH
                 ACCURACY_MEDIUM -> HeartRateAccuracyLabel.MEDIUM
                 ACCURACY_LOW -> HeartRateAccuracyLabel.LOW
-                UNRELIABLE, NO_CONTACT -> HeartRateAccuracyLabel.UNRELIABLE
+                UNRELIABLE -> HeartRateAccuracyLabel.UNRELIABLE
+                NO_CONTACT -> HeartRateAccuracyLabel.NO_CONTACT
                 else -> HeartRateAccuracyLabel.UNKNOWN
             },
     )
