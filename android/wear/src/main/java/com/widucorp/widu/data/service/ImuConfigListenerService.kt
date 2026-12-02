@@ -27,11 +27,17 @@ class ImuConfigListenerService : WearableListenerService() {
     }
 }
 
-/** 폰과 공유하는 키 계약. 빠진 키는 현재 기본값을 유지한다. acc_hz·batch_sec 등 나머지 키는 받지 않는다(고정값). */
+/**
+ * 폰과 공유하는 키 계약. 빠진 키는 기본값을 쓴다(옛 폰 앱은 baro 키를 보내지 않는다).
+ * acc_hz·batch_sec 등 나머지 키는 받지 않는다(고정값).
+ */
 private fun DataMap.toImuConfig(): ImuConfig {
     val default = ImuConfig()
     return default.copy(
         collectionMode = getString("collection_mode") ?: default.collectionMode,
         gyroMode = getString("gyro_mode") ?: default.gyroMode,
+        // 한 인자 getBoolean·getInt 는 키가 없으면 false·0 이라 기본값을 넘긴다.
+        baroEnabled = getBoolean("baro_enabled", default.baroEnabled),
+        baroHz = getInt("baro_hz", default.baroHz).takeIf { it > 0 } ?: default.baroHz,
     )
 }

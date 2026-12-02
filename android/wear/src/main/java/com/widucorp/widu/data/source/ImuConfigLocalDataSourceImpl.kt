@@ -23,6 +23,8 @@ class ImuConfigLocalDataSourceImpl @Inject constructor(
             .edit()
             .putString(KEY_COLLECTION_MODE, config.collectionMode)
             .putString(KEY_GYRO_MODE, config.gyroMode)
+            .putBoolean(KEY_BARO_ENABLED, config.baroEnabled)
+            .putInt(KEY_BARO_HZ, config.baroHz)
             .apply()
         state.value = config
     }
@@ -34,6 +36,8 @@ class ImuConfigLocalDataSourceImpl @Inject constructor(
         return default.copy(
             collectionMode = preferences.getString(KEY_COLLECTION_MODE, default.collectionMode) ?: default.collectionMode,
             gyroMode = preferences.getString(KEY_GYRO_MODE, default.gyroMode) ?: default.gyroMode,
+            baroEnabled = preferences.getBoolean(KEY_BARO_ENABLED, default.baroEnabled),
+            baroHz = preferences.getInt(KEY_BARO_HZ, default.baroHz),
         )
     }
 
@@ -41,5 +45,7 @@ class ImuConfigLocalDataSourceImpl @Inject constructor(
         const val PREF_NAME = "widyu_imu_config"
         const val KEY_COLLECTION_MODE = "collection_mode"
         const val KEY_GYRO_MODE = "gyro_mode"
+        const val KEY_BARO_ENABLED = "baro_enabled"
+        const val KEY_BARO_HZ = "baro_hz"
     }
 }

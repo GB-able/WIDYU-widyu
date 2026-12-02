@@ -333,6 +333,8 @@ class HeartRatePlugin :
                 dataMap.putFloat("impact_g", (call.argument<Double>("impact_g") ?: 0.0).toFloat())
                 dataMap.putInt("backfill_pre_sec", call.argument<Int>("backfill_pre_sec") ?: 0)
                 dataMap.putInt("backfill_post_sec", call.argument<Int>("backfill_post_sec") ?: 0)
+                dataMap.putBoolean("baro_enabled", call.argument<Boolean>("baro_enabled") ?: true)
+                dataMap.putInt("baro_hz", call.argument<Int>("baro_hz") ?: 10)
                 dataMap.putLong("updated_at_ms", System.currentTimeMillis())
             }
         Wearable

@@ -8,6 +8,8 @@ data class ImuBatch(
     val seq: Long,
     val clock: ClockInfo,
     val acc: AxisSeries,
+    /** 이 묶음이 닫히기 전까지 모인 기압. 재지 않았거나 표본이 없으면 null. */
+    val baro: BaroSeries? = null,
     val gyroMode: String,
     val collectionMode: String,
     /** 서버가 boolean 필수로 받는다. */
@@ -38,6 +40,7 @@ data class ImuBatch(
             "run_id" to runId,
             "clock" to clock.toMap(),
             "acc" to acc.toMap("mg"),
+            "baro" to baro?.toMap(),
             // 자이로·충격 감지는 하지 않는다. 키는 서버 스펙이라 남긴다.
             "gyro" to null,
             "trigger" to null,
@@ -84,4 +87,14 @@ private fun AxisSeries.toMap(valuesKey: String): Map<String, Any?> =
         "dup_dropped" to dupDropped,
         "reordered" to reordered,
         "stale_dropped" to staleDropped,
+    )
+
+/** hPa 는 SensorEvent 값(Float) 그대로 숫자로 싣는다. */
+private fun BaroSeries.toMap(): Map<String, Any?> =
+    mapOf(
+        "fs_hz_requested" to fsHzRequested,
+        "n" to n,
+        "t0_elapsed_ns" to t0ElapsedNs.toString(),
+        "dt_ns" to dtNs.toList(),
+        "hpa" to hpa.toList(),
     )
