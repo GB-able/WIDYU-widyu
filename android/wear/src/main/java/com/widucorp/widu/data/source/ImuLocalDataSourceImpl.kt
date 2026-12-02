@@ -8,7 +8,9 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
 import com.widucorp.widu.data.model.ImuConfig
+import com.widucorp.widu.data.model.BaroSample
 import com.widucorp.widu.data.model.ImuSample
+import com.widucorp.widu.data.model.SensorSample
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 
 class ImuLocalDataSourceImpl @Inject constructor(
@@ -24,8 +27,8 @@ class ImuLocalDataSourceImpl @Inject constructor(
 ) : ImuLocalDataSource {
     override fun samples(
         config: ImuConfig,
-        onDrained: (List<ImuSample>) -> Unit,
-    ): Flow<ImuSample> =
+        onDrained: (List<SensorSample>) -> Unit,
+    ): Flow<SensorSample> =
         flow {
             // 중력이 포함된 원래 가속도. TYPE_LINEAR_ACCELERATION 이 아니다. (A 1.6.2)
             val sensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -36,30 +39,40 @@ class ImuLocalDataSourceImpl @Inject constructor(
             // 배치 한 개치(accHz × batchSec)가 FIFO 에 안 들어가면 FIFO 가 찰 때마다 AP 를 깨운다.
             Log.i(
                 TAG,
-                "Accelerometer ${sensor.name} wakeUp=${sensor.isWakeUpSensor} fifoReserved=${sensor.fifoReservedEventCount} fifoMax=${sensor.fifoMaxEventCount}",
+                "Accelerometer ${sensor.describe()}",
             )
+            // 기종별 기압 센서 유무·최소 간격·FIFO 를 확인하려고 설정과 상관없이 남긴다.
+            val pressure = sensorManager.getDefaultSensor(Sensor.TYPE_PRESSURE)
+            Log.i(TAG, "Pressure ${pressure?.describe() ?: "not available"} enabled=${config.baroEnabled}")
+            val baroSensor = pressure?.takeIf { config.baroEnabled }
 
             val thread = HandlerThread("widyu-imu").apply { start() }
             /** 수집기가 받지 못한 샘플(FIFO 를 비운 것, 취소로 전달되지 못한 것). */
-            val drained = mutableListOf<ImuSample>()
+            val drained = mutableListOf<SensorSample>()
             // 버퍼를 두지 않고, 넘겼지만 취소로 처리되지 못한 샘플도 drained 로 돌린다.
-            val channel = Channel<ImuSample>(Channel.RENDEZVOUS) { synchronized(drained) { drained += it } }
+            val channel = Channel<SensorSample>(Channel.RENDEZVOUS) { synchronized(drained) { drained += it } }
             val flushCompleted = CompletableDeferred<Unit>()
+            val pendingFlushes = AtomicInteger(1)
             val listener =
                 object : SensorEventListener2 {
                     override fun onSensorChanged(event: SensorEvent) {
                         val sample =
-                            ImuSample(
-                                timestampNs = event.timestamp,
-                                x = event.values[0],
-                                y = event.values[1],
-                                z = event.values[2],
-                            )
+                            if (event.sensor.type == Sensor.TYPE_PRESSURE) {
+                                BaroSample(timestampNs = event.timestamp, hpa = event.values[0])
+                            } else {
+                                ImuSample(
+                                    timestampNs = event.timestamp,
+                                    x = event.values[0],
+                                    y = event.values[1],
+                                    z = event.values[2],
+                                )
+                            }
                         if (channel.trySendBlocking(sample).isFailure) synchronized(drained) { drained += sample }
                     }
 
+                    // flush 는 이 리스너에 등록된 센서마다 완료를 알린다. 모두 끝나야 FIFO 가 빈 것이다.
                     override fun onFlushCompleted(sensor: Sensor?) {
-                        flushCompleted.complete(Unit)
+                        if (pendingFlushes.decrementAndGet() <= 0) flushCompleted.complete(Unit)
                     }
 
                     override fun onAccuracyChanged(
@@ -82,6 +95,19 @@ class ImuLocalDataSourceImpl @Inject constructor(
                 thread.quitSafely()
                 return@flow
             }
+            if (baroSensor != null) {
+                // 초당 baroHz 번을 요청하되 센서가 허락하는 가장 짧은 간격보다 짧게는 요청하지 않는다.
+                // 가속도와 같은 지연으로 모아 같은 전달에 실려 오게 한다.
+                val baroRegistered =
+                    sensorManager.registerListener(
+                        listener,
+                        baroSensor,
+                        maxOf(MICROS_PER_SECOND / config.baroHz, baroSensor.minDelay),
+                        config.batchSec * MICROS_PER_SECOND,
+                        Handler(thread.looper),
+                    )
+                if (baroRegistered) pendingFlushes.incrementAndGet() else Log.w(TAG, "Failed to register pressure listener")
+            }
 
             try {
                 for (sample in channel) emit(sample)
@@ -99,6 +125,10 @@ class ImuLocalDataSourceImpl @Inject constructor(
                 }
             }
         }
+
+    private fun Sensor.describe(): String =
+        "$name vendor=$vendor wakeUp=$isWakeUpSensor minDelayUs=$minDelay maxDelayUs=$maxDelay " +
+            "fifoReserved=$fifoReservedEventCount fifoMax=$fifoMaxEventCount"
 
     private companion object {
         const val TAG = "Widyu"

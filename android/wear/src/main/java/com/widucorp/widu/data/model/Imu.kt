@@ -1,7 +1,7 @@
 package com.widucorp.widu.data.model
 
 /**
- * 앞쪽 2개 필드만 서버 `GET /api/v1/sensor/config` 값(폰이 `/imu/config` 로 전달)을 따른다.
+ * 앞쪽 2개 필드와 기압 설정만 서버 `GET /api/v1/sensor/config` 값(폰이 `/imu/config` 로 전달)을 따른다.
  * 측정 주기·배치 길이는 배터리 시험으로 정한 값이라 서버 값을 받지 않는다.
  */
 data class ImuConfig(
@@ -17,15 +17,29 @@ data class ImuConfig(
     /** 이 배수의 seq 마다 큐 길이를 정리한다. */
     val trimEverySeq: Int = 30,
     val clockJumpToleranceMs: Double = 50.0,
+    /** 기압은 서버 설정(`baroEnabled`·`baroFsHz`)을 따른다. 묶음 주기는 가속도와 같은 [batchSec] 이다. */
+    val baroEnabled: Boolean = true,
+    val baroHz: Int = 10,
 )
+
+/** 센서 표본. 시각은 SensorEvent.timestamp(부팅 기준 ns). */
+sealed interface SensorSample {
+    val timestampNs: Long
+}
 
 /** 가속도 샘플(m/s²). */
 data class ImuSample(
-    val timestampNs: Long,
+    override val timestampNs: Long,
     val x: Float,
     val y: Float,
     val z: Float,
-)
+) : SensorSample
+
+/** 기압 샘플(hPa). */
+data class BaroSample(
+    override val timestampNs: Long,
+    val hpa: Float,
+) : SensorSample
 
 /** 단조 시각(부팅 기준)을 벽시계로 환산하기 위한 기준점. */
 data class ClockInfo(
@@ -65,4 +79,19 @@ data class AxisSeries(
     override fun equals(other: Any?): Boolean = this === other
 
     override fun hashCode(): Int = System.identityHashCode(this)
+}
+
+/** 기압 묶음. 시각 표현은 [AxisSeries] 와 같다. 가속도와 표본 수·시작 시각이 달라도 된다. */
+class BaroSeries(
+    val fsHzRequested: Int,
+    val t0ElapsedNs: Long,
+    val dtNs: LongArray,
+    val hpa: FloatArray,
+) {
+    val n: Int get() = hpa.size
+
+    init {
+        require(hpa.isNotEmpty()) { "BaroSeries must not be empty" }
+        require(dtNs.size == hpa.size - 1) { "dt_ns must have n-1 entries" }
+    }
 }
