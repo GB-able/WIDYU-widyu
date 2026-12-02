@@ -6,6 +6,7 @@ import com.widucorp.widu.data.model.HeartRateAccuracyLabel.LOW
 import com.widucorp.widu.data.model.HeartRateAccuracyLabel.NO_CONTACT
 import com.widucorp.widu.data.model.HeartRateAccuracyLabel.UNKNOWN
 import com.widucorp.widu.data.model.HeartRateAccuracyLabel.UNRELIABLE
+import com.widucorp.widu.data.model.HeartRateAvailability
 import com.widucorp.widu.data.model.HeartRateBatch
 import com.widucorp.widu.data.model.HeartRateReading
 import com.widucorp.widu.data.model.HeartRateSample
@@ -200,7 +201,7 @@ class HeartRateRepositoryImplTest {
             // when — 아직 모른다
             emit(70, reading(70, 1_000, HIGH))
             // and — 몸에서 떨어졌다
-            local.events.emit(MeasureResult.Availability(isAvailable = false, isOnBody = false))
+            local.events.emit(offBody())
             runCurrent()
             emit(null, reading(0, 2_000, UNRELIABLE))
 
@@ -257,7 +258,7 @@ class HeartRateRepositoryImplTest {
     fun reliableHeartRateAfterOffBodyRestoresOnBody() =
         testScope.runTest {
             // given — 몸에서 떨어졌다
-            local.events.emit(MeasureResult.Availability(isAvailable = false, isOnBody = false))
+            local.events.emit(offBody())
             runCurrent()
 
             // when — AVAILABLE 콜백 없이 믿을 만한 심박이 다시 온다
@@ -273,7 +274,7 @@ class HeartRateRepositoryImplTest {
     fun unreliableHeartRateAfterOffBodyKeepsOffBody() =
         testScope.runTest {
             // given
-            local.events.emit(MeasureResult.Availability(isAvailable = false, isOnBody = false))
+            local.events.emit(offBody())
             runCurrent()
 
             // when
@@ -353,7 +354,7 @@ class HeartRateRepositoryImplTest {
             emitWithoutAdvancing(71, reading(71, 2_000, HIGH))
 
             // when — 보내기 전에 벗고, 그 뒤 심박이 와서 게이트가 열린다
-            local.events.emit(MeasureResult.Availability(isAvailable = false, isOnBody = false))
+            local.events.emit(offBody())
             runCurrent()
             emit(null, reading(0, 3_000, UNRELIABLE))
 
@@ -381,6 +382,51 @@ class HeartRateRepositoryImplTest {
             onBodyStateHolder.wearState(true) shouldBe "WORN_INVALID"
         }
 
+    @Test
+    @DisplayName("측정 가능 상태 변화는 빈 배치를 만들지 않고 다음 심박 배치에 샘플과 같은 시계로 실린다")
+    fun availabilityRidesOnTheNextBatch() =
+        testScope.runTest {
+            // given — 심박을 못 잡는 동안 상태만 바뀐다
+            local.events.emit(availability("ACQUIRING", 1_000))
+            local.events.emit(availability("UNAVAILABLE", 2_000))
+            nowMs += SEND_INTERVAL_MS
+            advanceTimeBy(10_000)
+            runCurrent()
+            remote.sentBatches.size shouldBe 0
+
+            // when — 심박이 다시 온다
+            local.events.emit(availability("AVAILABLE", 3_000))
+            emit(70, reading(70, 4_000, HIGH))
+            emit(71, reading(71, 9_000, HIGH))
+
+            // then — 첫 배치에만 실린다
+            remote.sentBatches.map { it.availability } shouldBe
+                listOf(
+                    listOf(
+                        HeartRateAvailability(EPOCH_MS + 1_000, "ACQUIRING"),
+                        HeartRateAvailability(EPOCH_MS + 2_000, "UNAVAILABLE"),
+                        HeartRateAvailability(EPOCH_MS + 3_000, "AVAILABLE"),
+                    ),
+                    emptyList(),
+                )
+        }
+
+    @Test
+    @DisplayName("측정 가능 상태 변화가 60개를 넘으면 넘친 것은 다음 배치로 넘긴다")
+    fun availabilityOverflowMovesToTheNextBatch() =
+        testScope.runTest {
+            // given
+            repeat(61) { local.events.emit(availability("ACQUIRING", it.toLong())) }
+
+            // when
+            emit(70, reading(70, 1_000, HIGH))
+            emit(71, reading(71, 2_000, HIGH))
+
+            // then
+            remote.sentBatches.map { it.availability.size } shouldBe listOf(60, 1)
+            remote.sentBatches[1].availability.single().tsMs shouldBe EPOCH_MS + 60
+        }
+
     /** 전송 주기만큼 시간이 지난 뒤 묶음이 온다 — 게이트가 열려 바로 보낸다. */
     private suspend fun emit(
         value: Int?,
@@ -397,6 +443,13 @@ class HeartRateRepositoryImplTest {
         local.events.emit(MeasureResult.HeartRate(value, readings.toList()))
         scheduler.runCurrent()
     }
+
+    private fun offBody() = MeasureResult.Availability(isAvailable = false, isOnBody = false, state = "UNAVAILABLE_DEVICE_OFF_BODY", elapsedNs = 0L)
+
+    private fun availability(
+        state: String,
+        elapsedMs: Long,
+    ) = MeasureResult.Availability(isAvailable = state == "AVAILABLE", state = state, elapsedNs = elapsedMs * 1_000_000L)
 
     private fun reading(
         bpm: Int,

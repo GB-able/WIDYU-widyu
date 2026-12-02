@@ -21,6 +21,8 @@ fun List<SampleDataPoint<Double>>.latestHeartRate(): Int? =
         }.maxByOrNull { sample -> sample.timeDurationFromBoot }
         ?.value
         ?.toInt()
+        // 0 이면 HeartRate 생성자가 던져 콜백 스레드에서 묶음 전체를 잃는다. 화면 값만 비우고 샘플은 보낸다.
+        ?.takeIf { it > 0 }
 
 fun SampleDataPoint<Double>.toReading(): HeartRateReading =
     HeartRateReading(
