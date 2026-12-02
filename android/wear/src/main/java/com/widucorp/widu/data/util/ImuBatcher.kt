@@ -11,6 +11,7 @@ import com.widucorp.widu.data.model.ImuSample
  * - 앞서 닫은 묶음의 마지막 시각보다 같거나 이른 샘플은 버린다(stale). 묶음 사이 겹침·역행을 막는다.
  * - 열린 묶음에 이미 있는 시각의 샘플은 버린다(dup). 먼저 온 값을 남긴다.
  * - 열린 묶음 범위 안에 늦게 온 샘플은 받아 두고, 닫을 때 시각순으로 정렬한다(reordered).
+ *   다만 열린 묶음 최소 시각보다 [MAX_GAP_NS] 넘게 이르면 묶음 안 간격이 한도를 넘으므로 stale 로 버린다.
  * - 묶음은 길이([batchNs])와 큰 간격([MAX_GAP_NS])으로만 닫는다. 닫는 샘플이 다음 묶음의 첫 샘플이 된다.
  *   닫는 판정은 열린 묶음의 최대 시각보다 늦은 샘플에만 한다. 그래야 다음 묶음이 닫은 묶음보다 늘 뒤에 온다.
  *   그래서 늦게 온 샘플이 최소 시각을 당기면 묶음이 [batchNs] 를 조금 넘을 수 있다.
@@ -43,6 +44,12 @@ class ImuBatcher(
         }
         if (ts in timestamps) {
             dupDropped++
+            return null
+        }
+        // 열린 묶음 앞쪽에 늦게 온 샘플이 최소 시각과 너무 벌어지면 묶음 안 간격이 한도를 넘는다. 지난 샘플로 본다.
+        // 묶음 안쪽에 끼는 샘플은 간격을 줄이기만 하므로 이 경우만 막으면 된다.
+        if (samples.isNotEmpty() && ts < minTs && minTs - ts > MAX_GAP_NS) {
+            staleDropped++
             return null
         }
         val closed =

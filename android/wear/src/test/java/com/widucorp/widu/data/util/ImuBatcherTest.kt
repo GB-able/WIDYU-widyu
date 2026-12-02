@@ -137,15 +137,15 @@ class ImuBatcherTest {
     @Test
     @DisplayName("늦게 온 샘플이 묶음 길이를 넘겨도 열린 묶음의 최대 시각보다 이르면 닫지 않는다")
     fun lateSampleNeverStartsTheNextBatch() {
-        // given — 늦게 온 0ms 가 최소 시각을 당겨 [0, 980ms] 가 열려 있다
+        // given — 늦게 온 0ms 가 최소 시각을 당겨 [0, 1010ms] 가 열려 있다
         val batcher = ImuBatcher(batchNs, 50)
         batcher.add(acc(20_000_000L))
-        batcher.add(acc(980_000_000L))
+        batcher.add(acc(1_010_000_000L))
         batcher.add(acc(0L))
 
-        // when — 묶음 길이는 넘지만 최대 시각보다 이른 샘플
-        val closedByLate = batcher.add(acc(970_000_000L))
-        val closedByNext = batcher.add(acc(1_000_000_000L))
+        // when — 최소 시각과의 차이는 묶음 길이를 넘지만 최대 시각보다 이른 샘플
+        val closedByLate = batcher.add(acc(1_005_000_000L))
+        val closedByNext = batcher.add(acc(1_020_000_000L))
         val next = batcher.flush()
 
         // then — 다음 묶음은 닫은 묶음의 최대 시각보다 뒤에서 시작한다
@@ -154,7 +154,27 @@ class ImuBatcherTest {
         closedByNext.n shouldBe 4
         closedByNext.dtNs.all { it > 0 } shouldBe true
         next.shouldNotBeNull()
-        next.t0ElapsedNs shouldBe 1_000_000_000L
+        next.t0ElapsedNs shouldBe 1_020_000_000L
+    }
+
+    @Test
+    @DisplayName("열린 묶음 앞쪽에 늦게 온 샘플이 간격 한도를 넘기면 지난 샘플로 버린다")
+    fun lateSampleBeyondMaxGapIsDropped() {
+        // given — 5초 묶음에서 [0, 0.98s] 를 닫고 [10s] 가 열려 있다
+        val batcher = ImuBatcher(batchNs = 5_000_000_000L, fsHzRequested = 50)
+        batcher.add(acc(0L))
+        batcher.add(acc(980_000_000L))
+        batcher.add(acc(10_000_000_000L))
+
+        // when — 닫은 묶음보다 늦지만 열린 묶음 최소 시각과 4.29초 넘게 떨어진 샘플
+        batcher.add(acc(5_000_000_000L))
+        val series = batcher.flush()
+
+        // then
+        series.shouldNotBeNull()
+        series.t0ElapsedNs shouldBe 10_000_000_000L
+        series.n shouldBe 1
+        series.staleDropped shouldBe 1
     }
 
     @Test
