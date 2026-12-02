@@ -27,6 +27,9 @@ abstract class HeartRateBatch with _$HeartRateBatch implements SensorUpload {
     @JsonKey(name: 'wear_state') String? wearState,
     @JsonKey(name: 'watch_battery_pct') int? watchBatteryPct,
     @JsonKey(name: 'phone_received_at_ms') int? phoneReceivedAtMs,
+
+    /// 심박 측정 가능 상태 변화. 예전 워치는 보내지 않아 null 이다. 다시 직렬화할 때 빠지지 않도록 그대로 넘긴다.
+    @JsonKey(toJson: listToJson) List<HeartRateAvailability>? availability,
     @JsonKey(toJson: nestedToJson) ResendInfo? resend,
   }) = _HeartRateBatch;
 
@@ -46,4 +49,16 @@ abstract class HeartRateSample with _$HeartRateSample {
 
   factory HeartRateSample.fromJson(Map<String, dynamic> json) =>
       _$HeartRateSampleFromJson(json);
+}
+
+/// 측정 가능 상태가 바뀐 시각(epoch ms)과 Health Services `DataTypeAvailability` 이름.
+@freezed
+abstract class HeartRateAvailability with _$HeartRateAvailability {
+  const factory HeartRateAvailability({
+    @JsonKey(name: 'ts_ms') required int tsMs,
+    required String state,
+  }) = _HeartRateAvailability;
+
+  factory HeartRateAvailability.fromJson(Map<String, dynamic> json) =>
+      _$HeartRateAvailabilityFromJson(json);
 }

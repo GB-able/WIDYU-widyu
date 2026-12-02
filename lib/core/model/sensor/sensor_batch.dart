@@ -130,5 +130,5 @@ abstract interface class SensorUpload {
 Map<String, dynamic>? nestedToJson(dynamic value) =>
     value?.toJson() as Map<String, dynamic>?;
 
-List<Map<String, dynamic>> listToJson(List<dynamic> values) =>
-    values.map((value) => value.toJson() as Map<String, dynamic>).toList();
+List<Map<String, dynamic>>? listToJson(List<dynamic>? values) =>
+    values?.map((value) => value.toJson() as Map<String, dynamic>).toList();

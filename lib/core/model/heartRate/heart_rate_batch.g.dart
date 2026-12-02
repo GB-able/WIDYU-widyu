@@ -25,6 +25,10 @@ _HeartRateBatch _$HeartRateBatchFromJson(Map<String, dynamic> json) =>
       wearState: json['wear_state'] as String?,
       watchBatteryPct: (json['watch_battery_pct'] as num?)?.toInt(),
       phoneReceivedAtMs: (json['phone_received_at_ms'] as num?)?.toInt(),
+      availability: (json['availability'] as List<dynamic>?)
+          ?.map(
+              (e) => HeartRateAvailability.fromJson(e as Map<String, dynamic>))
+          .toList(),
       resend: json['resend'] == null
           ? null
           : ResendInfo.fromJson(json['resend'] as Map<String, dynamic>),
@@ -47,6 +51,7 @@ Map<String, dynamic> _$HeartRateBatchToJson(_HeartRateBatch instance) =>
       'wear_state': instance.wearState,
       'watch_battery_pct': instance.watchBatteryPct,
       'phone_received_at_ms': instance.phoneReceivedAtMs,
+      'availability': listToJson(instance.availability),
       'resend': nestedToJson(instance.resend),
     };
 
@@ -62,4 +67,18 @@ Map<String, dynamic> _$HeartRateSampleToJson(_HeartRateSample instance) =>
       'bpm': instance.bpm,
       'ts_ms': instance.tsMs,
       'accuracy': instance.accuracy,
+    };
+
+_HeartRateAvailability _$HeartRateAvailabilityFromJson(
+        Map<String, dynamic> json) =>
+    _HeartRateAvailability(
+      tsMs: (json['ts_ms'] as num).toInt(),
+      state: json['state'] as String,
+    );
+
+Map<String, dynamic> _$HeartRateAvailabilityToJson(
+        _HeartRateAvailability instance) =>
+    <String, dynamic>{
+      'ts_ms': instance.tsMs,
+      'state': instance.state,
     };

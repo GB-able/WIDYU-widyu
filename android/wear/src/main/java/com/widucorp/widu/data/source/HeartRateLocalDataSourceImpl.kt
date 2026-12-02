@@ -1,5 +1,6 @@
 package com.widucorp.widu.data.source
 
+import android.os.SystemClock
 import android.util.Log
 import androidx.concurrent.futures.await
 import androidx.health.services.client.ExerciseUpdateCallback
@@ -64,6 +65,8 @@ class HeartRateLocalDataSourceImpl @Inject constructor(
                                             DataTypeAvailability.UNAVAILABLE_DEVICE_OFF_BODY -> false
                                             else -> null
                                         },
+                                    state = availability.name,
+                                    elapsedNs = SystemClock.elapsedRealtimeNanos(),
                                 ),
                             )
                         }

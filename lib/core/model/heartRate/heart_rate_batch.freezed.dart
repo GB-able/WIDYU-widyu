@@ -43,6 +43,10 @@ mixin _$HeartRateBatch {
   int? get watchBatteryPct;
   @JsonKey(name: 'phone_received_at_ms')
   int? get phoneReceivedAtMs;
+
+  /// 심박 측정 가능 상태 변화. 예전 워치는 보내지 않아 null 이다. 다시 직렬화할 때 빠지지 않도록 그대로 넘긴다.
+  @JsonKey(toJson: listToJson)
+  List<HeartRateAvailability>? get availability;
   @JsonKey(toJson: nestedToJson)
   ResendInfo? get resend;
 
@@ -83,6 +87,8 @@ mixin _$HeartRateBatch {
                 other.watchBatteryPct == watchBatteryPct) &&
             (identical(other.phoneReceivedAtMs, phoneReceivedAtMs) ||
                 other.phoneReceivedAtMs == phoneReceivedAtMs) &&
+            const DeepCollectionEquality()
+                .equals(other.availability, availability) &&
             (identical(other.resend, resend) || other.resend == resend));
   }
 
@@ -105,11 +111,12 @@ mixin _$HeartRateBatch {
       wearState,
       watchBatteryPct,
       phoneReceivedAtMs,
+      const DeepCollectionEquality().hash(availability),
       resend);
 
   @override
   String toString() {
-    return 'HeartRateBatch(v: $v, stream: $stream, batchId: $batchId, deviceId: $deviceId, sessionId: $sessionId, seq: $seq, studyId: $studyId, participationId: $participationId, runId: $runId, clock: $clock, samples: $samples, onBody: $onBody, wearState: $wearState, watchBatteryPct: $watchBatteryPct, phoneReceivedAtMs: $phoneReceivedAtMs, resend: $resend)';
+    return 'HeartRateBatch(v: $v, stream: $stream, batchId: $batchId, deviceId: $deviceId, sessionId: $sessionId, seq: $seq, studyId: $studyId, participationId: $participationId, runId: $runId, clock: $clock, samples: $samples, onBody: $onBody, wearState: $wearState, watchBatteryPct: $watchBatteryPct, phoneReceivedAtMs: $phoneReceivedAtMs, availability: $availability, resend: $resend)';
   }
 }
 
@@ -135,6 +142,7 @@ abstract mixin class $HeartRateBatchCopyWith<$Res> {
       @JsonKey(name: 'wear_state') String? wearState,
       @JsonKey(name: 'watch_battery_pct') int? watchBatteryPct,
       @JsonKey(name: 'phone_received_at_ms') int? phoneReceivedAtMs,
+      @JsonKey(toJson: listToJson) List<HeartRateAvailability>? availability,
       @JsonKey(toJson: nestedToJson) ResendInfo? resend});
 
   $ClockInfoCopyWith<$Res> get clock;
@@ -169,6 +177,7 @@ class _$HeartRateBatchCopyWithImpl<$Res>
     Object? wearState = freezed,
     Object? watchBatteryPct = freezed,
     Object? phoneReceivedAtMs = freezed,
+    Object? availability = freezed,
     Object? resend = freezed,
   }) {
     return _then(_self.copyWith(
@@ -232,6 +241,10 @@ class _$HeartRateBatchCopyWithImpl<$Res>
           ? _self.phoneReceivedAtMs
           : phoneReceivedAtMs // ignore: cast_nullable_to_non_nullable
               as int?,
+      availability: freezed == availability
+          ? _self.availability
+          : availability // ignore: cast_nullable_to_non_nullable
+              as List<HeartRateAvailability>?,
       resend: freezed == resend
           ? _self.resend
           : resend // ignore: cast_nullable_to_non_nullable
@@ -373,6 +386,8 @@ extension HeartRateBatchPatterns on HeartRateBatch {
             @JsonKey(name: 'wear_state') String? wearState,
             @JsonKey(name: 'watch_battery_pct') int? watchBatteryPct,
             @JsonKey(name: 'phone_received_at_ms') int? phoneReceivedAtMs,
+            @JsonKey(toJson: listToJson)
+            List<HeartRateAvailability>? availability,
             @JsonKey(toJson: nestedToJson) ResendInfo? resend)?
         $default, {
     required TResult orElse(),
@@ -396,6 +411,7 @@ extension HeartRateBatchPatterns on HeartRateBatch {
             _that.wearState,
             _that.watchBatteryPct,
             _that.phoneReceivedAtMs,
+            _that.availability,
             _that.resend);
       case _:
         return orElse();
@@ -433,6 +449,8 @@ extension HeartRateBatchPatterns on HeartRateBatch {
             @JsonKey(name: 'wear_state') String? wearState,
             @JsonKey(name: 'watch_battery_pct') int? watchBatteryPct,
             @JsonKey(name: 'phone_received_at_ms') int? phoneReceivedAtMs,
+            @JsonKey(toJson: listToJson)
+            List<HeartRateAvailability>? availability,
             @JsonKey(toJson: nestedToJson) ResendInfo? resend)
         $default,
   ) {
@@ -455,6 +473,7 @@ extension HeartRateBatchPatterns on HeartRateBatch {
             _that.wearState,
             _that.watchBatteryPct,
             _that.phoneReceivedAtMs,
+            _that.availability,
             _that.resend);
       case _:
         throw StateError('Unexpected subclass');
@@ -491,6 +510,8 @@ extension HeartRateBatchPatterns on HeartRateBatch {
             @JsonKey(name: 'wear_state') String? wearState,
             @JsonKey(name: 'watch_battery_pct') int? watchBatteryPct,
             @JsonKey(name: 'phone_received_at_ms') int? phoneReceivedAtMs,
+            @JsonKey(toJson: listToJson)
+            List<HeartRateAvailability>? availability,
             @JsonKey(toJson: nestedToJson) ResendInfo? resend)?
         $default,
   ) {
@@ -513,6 +534,7 @@ extension HeartRateBatchPatterns on HeartRateBatch {
             _that.wearState,
             _that.watchBatteryPct,
             _that.phoneReceivedAtMs,
+            _that.availability,
             _that.resend);
       case _:
         return null;
@@ -539,8 +561,11 @@ class _HeartRateBatch implements HeartRateBatch {
       @JsonKey(name: 'wear_state') this.wearState,
       @JsonKey(name: 'watch_battery_pct') this.watchBatteryPct,
       @JsonKey(name: 'phone_received_at_ms') this.phoneReceivedAtMs,
+      @JsonKey(toJson: listToJson)
+      final List<HeartRateAvailability>? availability,
       @JsonKey(toJson: nestedToJson) this.resend})
-      : _samples = samples;
+      : _samples = samples,
+        _availability = availability;
   factory _HeartRateBatch.fromJson(Map<String, dynamic> json) =>
       _$HeartRateBatchFromJson(json);
 
@@ -596,6 +621,21 @@ class _HeartRateBatch implements HeartRateBatch {
   @override
   @JsonKey(name: 'phone_received_at_ms')
   final int? phoneReceivedAtMs;
+
+  /// 심박 측정 가능 상태 변화. 예전 워치는 보내지 않아 null 이다. 다시 직렬화할 때 빠지지 않도록 그대로 넘긴다.
+  final List<HeartRateAvailability>? _availability;
+
+  /// 심박 측정 가능 상태 변화. 예전 워치는 보내지 않아 null 이다. 다시 직렬화할 때 빠지지 않도록 그대로 넘긴다.
+  @override
+  @JsonKey(toJson: listToJson)
+  List<HeartRateAvailability>? get availability {
+    final value = _availability;
+    if (value == null) return null;
+    if (_availability is EqualUnmodifiableListView) return _availability;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
   @override
   @JsonKey(toJson: nestedToJson)
   final ResendInfo? resend;
@@ -641,6 +681,8 @@ class _HeartRateBatch implements HeartRateBatch {
                 other.watchBatteryPct == watchBatteryPct) &&
             (identical(other.phoneReceivedAtMs, phoneReceivedAtMs) ||
                 other.phoneReceivedAtMs == phoneReceivedAtMs) &&
+            const DeepCollectionEquality()
+                .equals(other._availability, _availability) &&
             (identical(other.resend, resend) || other.resend == resend));
   }
 
@@ -663,11 +705,12 @@ class _HeartRateBatch implements HeartRateBatch {
       wearState,
       watchBatteryPct,
       phoneReceivedAtMs,
+      const DeepCollectionEquality().hash(_availability),
       resend);
 
   @override
   String toString() {
-    return 'HeartRateBatch(v: $v, stream: $stream, batchId: $batchId, deviceId: $deviceId, sessionId: $sessionId, seq: $seq, studyId: $studyId, participationId: $participationId, runId: $runId, clock: $clock, samples: $samples, onBody: $onBody, wearState: $wearState, watchBatteryPct: $watchBatteryPct, phoneReceivedAtMs: $phoneReceivedAtMs, resend: $resend)';
+    return 'HeartRateBatch(v: $v, stream: $stream, batchId: $batchId, deviceId: $deviceId, sessionId: $sessionId, seq: $seq, studyId: $studyId, participationId: $participationId, runId: $runId, clock: $clock, samples: $samples, onBody: $onBody, wearState: $wearState, watchBatteryPct: $watchBatteryPct, phoneReceivedAtMs: $phoneReceivedAtMs, availability: $availability, resend: $resend)';
   }
 }
 
@@ -695,6 +738,7 @@ abstract mixin class _$HeartRateBatchCopyWith<$Res>
       @JsonKey(name: 'wear_state') String? wearState,
       @JsonKey(name: 'watch_battery_pct') int? watchBatteryPct,
       @JsonKey(name: 'phone_received_at_ms') int? phoneReceivedAtMs,
+      @JsonKey(toJson: listToJson) List<HeartRateAvailability>? availability,
       @JsonKey(toJson: nestedToJson) ResendInfo? resend});
 
   @override
@@ -731,6 +775,7 @@ class __$HeartRateBatchCopyWithImpl<$Res>
     Object? wearState = freezed,
     Object? watchBatteryPct = freezed,
     Object? phoneReceivedAtMs = freezed,
+    Object? availability = freezed,
     Object? resend = freezed,
   }) {
     return _then(_HeartRateBatch(
@@ -794,6 +839,10 @@ class __$HeartRateBatchCopyWithImpl<$Res>
           ? _self.phoneReceivedAtMs
           : phoneReceivedAtMs // ignore: cast_nullable_to_non_nullable
               as int?,
+      availability: freezed == availability
+          ? _self._availability
+          : availability // ignore: cast_nullable_to_non_nullable
+              as List<HeartRateAvailability>?,
       resend: freezed == resend
           ? _self.resend
           : resend // ignore: cast_nullable_to_non_nullable
@@ -1168,6 +1217,327 @@ class __$HeartRateSampleCopyWithImpl<$Res>
       accuracy: null == accuracy
           ? _self.accuracy
           : accuracy // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+mixin _$HeartRateAvailability {
+  @JsonKey(name: 'ts_ms')
+  int get tsMs;
+  String get state;
+
+  /// Create a copy of HeartRateAvailability
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $HeartRateAvailabilityCopyWith<HeartRateAvailability> get copyWith =>
+      _$HeartRateAvailabilityCopyWithImpl<HeartRateAvailability>(
+          this as HeartRateAvailability, _$identity);
+
+  /// Serializes this HeartRateAvailability to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is HeartRateAvailability &&
+            (identical(other.tsMs, tsMs) || other.tsMs == tsMs) &&
+            (identical(other.state, state) || other.state == state));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, tsMs, state);
+
+  @override
+  String toString() {
+    return 'HeartRateAvailability(tsMs: $tsMs, state: $state)';
+  }
+}
+
+/// @nodoc
+abstract mixin class $HeartRateAvailabilityCopyWith<$Res> {
+  factory $HeartRateAvailabilityCopyWith(HeartRateAvailability value,
+          $Res Function(HeartRateAvailability) _then) =
+      _$HeartRateAvailabilityCopyWithImpl;
+  @useResult
+  $Res call({@JsonKey(name: 'ts_ms') int tsMs, String state});
+}
+
+/// @nodoc
+class _$HeartRateAvailabilityCopyWithImpl<$Res>
+    implements $HeartRateAvailabilityCopyWith<$Res> {
+  _$HeartRateAvailabilityCopyWithImpl(this._self, this._then);
+
+  final HeartRateAvailability _self;
+  final $Res Function(HeartRateAvailability) _then;
+
+  /// Create a copy of HeartRateAvailability
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? tsMs = null,
+    Object? state = null,
+  }) {
+    return _then(_self.copyWith(
+      tsMs: null == tsMs
+          ? _self.tsMs
+          : tsMs // ignore: cast_nullable_to_non_nullable
+              as int,
+      state: null == state
+          ? _self.state
+          : state // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [HeartRateAvailability].
+extension HeartRateAvailabilityPatterns on HeartRateAvailability {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_HeartRateAvailability value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _HeartRateAvailability() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_HeartRateAvailability value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _HeartRateAvailability():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_HeartRateAvailability value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _HeartRateAvailability() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(@JsonKey(name: 'ts_ms') int tsMs, String state)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _HeartRateAvailability() when $default != null:
+        return $default(_that.tsMs, _that.state);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(@JsonKey(name: 'ts_ms') int tsMs, String state) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _HeartRateAvailability():
+        return $default(_that.tsMs, _that.state);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(@JsonKey(name: 'ts_ms') int tsMs, String state)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _HeartRateAvailability() when $default != null:
+        return $default(_that.tsMs, _that.state);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _HeartRateAvailability implements HeartRateAvailability {
+  const _HeartRateAvailability(
+      {@JsonKey(name: 'ts_ms') required this.tsMs, required this.state});
+  factory _HeartRateAvailability.fromJson(Map<String, dynamic> json) =>
+      _$HeartRateAvailabilityFromJson(json);
+
+  @override
+  @JsonKey(name: 'ts_ms')
+  final int tsMs;
+  @override
+  final String state;
+
+  /// Create a copy of HeartRateAvailability
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$HeartRateAvailabilityCopyWith<_HeartRateAvailability> get copyWith =>
+      __$HeartRateAvailabilityCopyWithImpl<_HeartRateAvailability>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$HeartRateAvailabilityToJson(
+      this,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _HeartRateAvailability &&
+            (identical(other.tsMs, tsMs) || other.tsMs == tsMs) &&
+            (identical(other.state, state) || other.state == state));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, tsMs, state);
+
+  @override
+  String toString() {
+    return 'HeartRateAvailability(tsMs: $tsMs, state: $state)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$HeartRateAvailabilityCopyWith<$Res>
+    implements $HeartRateAvailabilityCopyWith<$Res> {
+  factory _$HeartRateAvailabilityCopyWith(_HeartRateAvailability value,
+          $Res Function(_HeartRateAvailability) _then) =
+      __$HeartRateAvailabilityCopyWithImpl;
+  @override
+  @useResult
+  $Res call({@JsonKey(name: 'ts_ms') int tsMs, String state});
+}
+
+/// @nodoc
+class __$HeartRateAvailabilityCopyWithImpl<$Res>
+    implements _$HeartRateAvailabilityCopyWith<$Res> {
+  __$HeartRateAvailabilityCopyWithImpl(this._self, this._then);
+
+  final _HeartRateAvailability _self;
+  final $Res Function(_HeartRateAvailability) _then;
+
+  /// Create a copy of HeartRateAvailability
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? tsMs = null,
+    Object? state = null,
+  }) {
+    return _then(_HeartRateAvailability(
+      tsMs: null == tsMs
+          ? _self.tsMs
+          : tsMs // ignore: cast_nullable_to_non_nullable
+              as int,
+      state: null == state
+          ? _self.state
+          : state // ignore: cast_nullable_to_non_nullable
               as String,
     ));
   }

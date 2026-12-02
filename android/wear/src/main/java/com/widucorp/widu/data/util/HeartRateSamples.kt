@@ -21,7 +21,7 @@ fun List<HeartRateReading>.toBatchSamples(clock: ClockInfo): List<List<HeartRate
             val valid = reading.bpm in VALID_BPM
             HeartRateSample(
                 bpm = if (valid) reading.bpm else 0,
-                tsMs = clock.anchorEpochMs + Math.floorDiv(reading.elapsedNs - clock.anchorElapsedNs, NANOS_PER_MILLI),
+                tsMs = clock.epochMsOf(reading.elapsedNs),
                 accuracy =
                     if (valid || reading.accuracy == HeartRateAccuracyLabel.NO_CONTACT) {
                         reading.accuracy
@@ -33,3 +33,6 @@ fun List<HeartRateReading>.toBatchSamples(clock: ClockInfo): List<List<HeartRate
         .distinctBy { it.tsMs }
         .asReversed()
         .chunked(MAX_SAMPLES_PER_BATCH)
+
+/** 부팅 기준 경과 시각을 앵커로 환산한 epoch ms. */
+fun ClockInfo.epochMsOf(elapsedNs: Long): Long = anchorEpochMs + Math.floorDiv(elapsedNs - anchorElapsedNs, NANOS_PER_MILLI)
