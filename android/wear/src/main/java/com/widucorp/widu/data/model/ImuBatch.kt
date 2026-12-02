@@ -80,4 +80,8 @@ private fun AxisSeries.toMap(valuesKey: String): Map<String, Any?> =
         "t0_elapsed_ns" to t0ElapsedNs.toString(),
         "dt_ns" to dtNs.toList(),
         valuesKey to values.map { it.toList() },
+        // 0 도 0 으로 보낸다. 서버는 필드가 없으면 '세지 않음'(NULL)으로 따로 저장한다.
+        "dup_dropped" to dupDropped,
+        "reordered" to reordered,
+        "stale_dropped" to staleDropped,
     )

@@ -48,6 +48,12 @@ data class AxisSeries(
     val t0ElapsedNs: Long,
     val dtNs: LongArray,
     val values: List<IntArray>,
+    /** 이 묶음을 만드는 동안 열린 묶음에 이미 있는 시각이라 버린 표본 수. */
+    val dupDropped: Int = 0,
+    /** 실린 표본 중 도착 순서에서 바로 앞 표본보다 시각이 일러 정렬로 자리를 옮긴 수. 버린 수가 아니다. */
+    val reordered: Int = 0,
+    /** 이 묶음을 만드는 동안 앞서 닫은 묶음의 마지막 시각보다 같거나 일러 버린 표본 수. */
+    val staleDropped: Int = 0,
 ) {
     val n: Int get() = values.size
 
