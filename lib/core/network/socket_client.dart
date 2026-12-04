@@ -118,7 +118,11 @@ class SocketClient {
       _stompClient = client;
       client.activate();
       Timer(_connectTimeout, () {
-        if (isCurrent() && !client.connected) _onLost('connect timeout');
+        if (!isCurrent() || client.connected) return;
+        // 늦게 온 CONNECTED 가 구독 핸들을 남기지 않도록 먼저 떼어 내고 정리한다.
+        _stompClient = null;
+        client.deactivate();
+        _onLost('connect timeout');
       });
     } finally {
       _activating = false;
