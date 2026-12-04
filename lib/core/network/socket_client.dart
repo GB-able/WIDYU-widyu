@@ -45,6 +45,9 @@ class SocketClient {
   static const Duration _initialReconnectDelay = Duration(seconds: 5);
   static const Duration _maxReconnectDelay = Duration(seconds: 60);
 
+  /// 토큰 발급·연결·CONNECTED 수신 중 하나가 응답 없이 멈추면 재연결이 영영 멈추므로(#185) 이 안에 끝나지 않으면 끊김으로 본다.
+  static const Duration _connectTimeout = Duration(seconds: 15);
+
   /// IMU 전송 가능 여부. 연결만이 아니라 [_sensorResultDestination] 구독까지 끝나야 true 가 된다.
   Stream<bool> get connectionState => _connectionStateController.stream;
 
@@ -68,7 +71,8 @@ class SocketClient {
     if (provider == null || !_wantConnection || _activating) return;
     _activating = true;
     try {
-      final token = await provider();
+      final token =
+          await provider().timeout(_connectTimeout, onTimeout: () => null);
       if (!_wantConnection) return;
       if (token == null) {
         WiduLog.socket.w('소켓 토큰 발급 실패');
@@ -113,6 +117,9 @@ class SocketClient {
       );
       _stompClient = client;
       client.activate();
+      Timer(_connectTimeout, () {
+        if (isCurrent() && !client.connected) _onLost('connect timeout');
+      });
     } finally {
       _activating = false;
     }
@@ -122,16 +129,26 @@ class SocketClient {
     if (!_wantConnection || _reconnectTimer != null) return;
     final delay = _reconnectDelay;
     WiduLog.socket.i('${delay.inSeconds}초 후 재연결');
-    _reconnectTimer = Timer(delay, () {
-      _reconnectTimer = null;
-      // 현재 클라이언트에서 먼저 떼어 낸 뒤 정리해야 그 정리에서 나온 콜백이 무시된다.
-      final old = _stompClient;
-      _stompClient = null;
-      old?.deactivate();
-      _activate();
-    });
+    _reconnectTimer = Timer(delay, _reconnect);
     final next = delay * 2;
     _reconnectDelay = next > _maxReconnectDelay ? _maxReconnectDelay : next;
+  }
+
+  void _reconnect() {
+    _reconnectTimer = null;
+    // 현재 클라이언트에서 먼저 떼어 낸 뒤 정리해야 그 정리에서 나온 콜백이 무시된다.
+    final old = _stompClient;
+    _stompClient = null;
+    old?.deactivate();
+    _activate();
+  }
+
+  /// 앱 복귀 때 끊겨서 재연결을 기다리는 중이면 백오프를 건너뛰고 바로 붙는다.
+  void reconnectNow() {
+    if (!_wantConnection || _reconnectTimer == null) return;
+    _reconnectTimer!.cancel();
+    _reconnectDelay = _initialReconnectDelay;
+    _reconnect();
   }
 
   bool sendLocation(Map<String, dynamic> json) => _send(
