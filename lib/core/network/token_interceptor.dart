@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:widyu/core/log/log.dart';
 import 'package:widyu/core/model/token/token_pair.dart';
+import 'package:widyu/core/network/api_client.dart';
 import 'package:widyu/core/network/token_manager.dart';
 
 class TokenInterceptor extends Interceptor {
@@ -14,7 +14,7 @@ class TokenInterceptor extends Interceptor {
 
   TokenInterceptor() {
     _dio = Dio(BaseOptions(
-      baseUrl: dotenv.env['BASE_URL']!,
+      baseUrl: '${ApiClient.baseUrl}${ApiClient.apiPrefix}',
       headers: {'Content-Type': 'application/json'},
     ));
   }
@@ -110,7 +110,8 @@ class TokenInterceptor extends Interceptor {
       throw Exception('Token refresh failed: ${response.statusCode}');
     }
 
-    final tokens = TokenPair.fromJson(response.data!);
+    final tokens =
+        TokenPair.fromJson(response.data!['data'] as Map<String, dynamic>);
     await _tokenManager.setToken(tokens.accessToken, tokens.refreshToken);
 
     return tokens.accessToken;
