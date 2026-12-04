@@ -43,11 +43,14 @@ class TokenInterceptor extends Interceptor {
     handler.next(options);
   }
 
+  /// ApiClient 는 모든 상태 코드를 정상 응답으로 받으므로(validateStatus) 401 도 여기로 온다(#186).
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) async {
-    final tokenType = err.requestOptions.extra['tokenType'] as TokenType;
-    if (err.response?.statusCode != 401 || tokenType != TokenType.access) {
-      return super.onError(err, handler);
+  void onResponse(
+      Response<dynamic> response, ResponseInterceptorHandler handler) async {
+    final options = response.requestOptions;
+    final tokenType = options.extra['tokenType'] as TokenType?;
+    if (response.statusCode != 401 || tokenType != TokenType.access) {
+      return handler.next(response);
     }
 
     final String newAccessToken;
@@ -55,26 +58,35 @@ class TokenInterceptor extends Interceptor {
       newAccessToken = await (_reissuing ??=
           _reissueOrLogout().whenComplete(() => _reissuing = null));
     } catch (_) {
-      return super.onError(err, handler);
+      return handler.next(response);
     }
 
     try {
-      err.requestOptions.headers['Authorization'] = 'Bearer $newAccessToken';
-      handler.resolve(await _dio.fetch<dynamic>(err.requestOptions));
+      options.headers['Authorization'] = 'Bearer $newAccessToken';
+      handler.next(await _dio.fetch<dynamic>(options));
     } on DioException catch (retryError) {
-      handler.next(retryError);
+      handler.reject(retryError);
     }
   }
 
   Future<String> _reissueOrLogout() async {
+    final refreshToken = await _tokenManager.refreshToken;
     try {
-      final token = await _reissue();
+      final token = await _reissue(refreshToken);
       WiduLog.network.i('토큰 재발급 성공');
       return token;
     } catch (e, stack) {
       final rejected = e is _NoRefreshToken ||
           (e is DioException && e.response?.statusCode == 401);
       if (rejected) {
+        // 앱과 백그라운드 서비스는 isolate 가 달라 재발급이 겹칠 수 있다. 다른 쪽이 먼저 바꿨으면 그 토큰을 쓴다.
+        final storedRefresh = await _tokenManager.refreshToken;
+        final storedAccess = await _tokenManager.accessToken;
+        if (storedRefresh != null &&
+            storedRefresh != refreshToken &&
+            storedAccess != null) {
+          return storedAccess;
+        }
         WiduLog.network.w('리프레시 토큰 거절로 토큰 삭제', error: e, stackTrace: stack);
         await _tokenManager.removeAll();
       } else {
@@ -84,8 +96,7 @@ class TokenInterceptor extends Interceptor {
     }
   }
 
-  Future<String> _reissue() async {
-    final refreshToken = await _tokenManager.refreshToken;
+  Future<String> _reissue(String? refreshToken) async {
     if (refreshToken == null) {
       throw _NoRefreshToken();
     }
