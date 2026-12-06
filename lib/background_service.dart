@@ -267,6 +267,8 @@ Future<void> _onStart(ServiceInstance service) async {
     });
   }
 
+  service.on('reconnectSocket').listen((_) => socketClient.reconnectNow());
+
   service.on('stopService').listen((event) async {
     await shutdown();
   });
@@ -300,6 +302,8 @@ Future<void> _startBackgroundService() async {
     if (_stopTimedOut) {
       throw StateError('이전 백그라운드 서비스 종료를 아직 확인하지 못했습니다.');
     }
+    // 앱 복귀 등으로 다시 불리면 서비스 isolate 의 끊긴 소켓을 바로 다시 붙인다(#185).
+    service.invoke('reconnectSocket');
     return;
   }
   _stopTimedOut = false;
