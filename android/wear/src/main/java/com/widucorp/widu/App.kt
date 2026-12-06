@@ -1,7 +1,34 @@
 package com.widucorp.widu
 
 import android.app.Application
+import android.util.Log
+import com.google.android.gms.wearable.PutDataMapRequest
+import com.google.android.gms.wearable.Wearable
+import com.widucorp.widu.data.source.DeviceInfoLocalDataSource
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 
 @HiltAndroidApp
-class App : Application()
+class App : Application() {
+    @Inject lateinit var deviceInfo: DeviceInfoLocalDataSource
+
+    override fun onCreate() {
+        super.onCreate()
+        // 폰이 하트비트 watch.app_ver 로 읽는다. 워치를 바꿔도 옛 항목이 남으므로 device_id 로 골라 읽게 함께 싣는다.
+        // 값이 같으면 Data Layer 가 다시 동기화하지 않는다.
+        val request =
+            PutDataMapRequest.create(WATCH_INFO_PATH).apply {
+                dataMap.putString(DEVICE_ID_KEY, deviceInfo.deviceId())
+                dataMap.putString(APP_VER_KEY, BuildConfig.VERSION_NAME)
+            }
+        Wearable.getDataClient(this)
+            .putDataItem(request.asPutDataRequest())
+            .addOnFailureListener { Log.w("Widyu", "Failed to put watch info", it) }
+    }
+
+    companion object {
+        private const val WATCH_INFO_PATH = "/watch/info"
+        private const val DEVICE_ID_KEY = "device_id"
+        private const val APP_VER_KEY = "app_ver"
+    }
+}

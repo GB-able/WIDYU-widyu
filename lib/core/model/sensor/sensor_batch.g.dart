@@ -21,6 +21,9 @@ _SensorBatch _$SensorBatchFromJson(Map<String, dynamic> json) => _SensorBatch(
       acc: json['acc'] == null
           ? null
           : AccSeries.fromJson(json['acc'] as Map<String, dynamic>),
+      baro: json['baro'] == null
+          ? null
+          : BaroSeries.fromJson(json['baro'] as Map<String, dynamic>),
       gyro: json['gyro'] == null
           ? null
           : GyroSeries.fromJson(json['gyro'] as Map<String, dynamic>),
@@ -55,6 +58,7 @@ Map<String, dynamic> _$SensorBatchToJson(_SensorBatch instance) =>
       'run_id': instance.runId,
       'clock': nestedToJson(instance.clock),
       'acc': nestedToJson(instance.acc),
+      'baro': nestedToJson(instance.baro),
       'gyro': nestedToJson(instance.gyro),
       'trigger': nestedToJson(instance.trigger),
       'gyro_backfill': instance.gyroBackfill,
@@ -80,6 +84,9 @@ _AccSeries _$AccSeriesFromJson(Map<String, dynamic> json) => _AccSeries(
           .map((e) =>
               (e as List<dynamic>).map((e) => (e as num).toInt()).toList())
           .toList(),
+      dupDropped: (json['dup_dropped'] as num?)?.toInt(),
+      reordered: (json['reordered'] as num?)?.toInt(),
+      staleDropped: (json['stale_dropped'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$AccSeriesToJson(_AccSeries instance) =>
@@ -89,6 +96,30 @@ Map<String, dynamic> _$AccSeriesToJson(_AccSeries instance) =>
       't0_elapsed_ns': instance.t0ElapsedNs,
       'dt_ns': instance.dtNs,
       'mg': instance.mg,
+      'dup_dropped': instance.dupDropped,
+      'reordered': instance.reordered,
+      'stale_dropped': instance.staleDropped,
+    };
+
+_BaroSeries _$BaroSeriesFromJson(Map<String, dynamic> json) => _BaroSeries(
+      fsHzRequested: (json['fs_hz_requested'] as num).toInt(),
+      n: (json['n'] as num).toInt(),
+      t0ElapsedNs: json['t0_elapsed_ns'] as String,
+      dtNs: (json['dt_ns'] as List<dynamic>)
+          .map((e) => (e as num).toInt())
+          .toList(),
+      hpa: (json['hpa'] as List<dynamic>)
+          .map((e) => (e as num).toDouble())
+          .toList(),
+    );
+
+Map<String, dynamic> _$BaroSeriesToJson(_BaroSeries instance) =>
+    <String, dynamic>{
+      'fs_hz_requested': instance.fsHzRequested,
+      'n': instance.n,
+      't0_elapsed_ns': instance.t0ElapsedNs,
+      'dt_ns': instance.dtNs,
+      'hpa': instance.hpa,
     };
 
 _GyroSeries _$GyroSeriesFromJson(Map<String, dynamic> json) => _GyroSeries(

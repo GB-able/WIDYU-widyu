@@ -33,7 +33,9 @@ mixin _$SensorBatch {
   @JsonKey(toJson: nestedToJson)
   ClockInfo get clock;
   @JsonKey(toJson: nestedToJson)
-  AccSeries? get acc;
+  AccSeries? get acc; // 기압(hPa). 가속도와 같은 clock 기준이고, 재지 않으면 null.
+  @JsonKey(toJson: nestedToJson)
+  BaroSeries? get baro;
   @JsonKey(toJson: nestedToJson)
   GyroSeries? get gyro;
   @JsonKey(toJson: nestedToJson)
@@ -89,6 +91,7 @@ mixin _$SensorBatch {
             (identical(other.runId, runId) || other.runId == runId) &&
             (identical(other.clock, clock) || other.clock == clock) &&
             (identical(other.acc, acc) || other.acc == acc) &&
+            (identical(other.baro, baro) || other.baro == baro) &&
             (identical(other.gyro, gyro) || other.gyro == gyro) &&
             (identical(other.trigger, trigger) || other.trigger == trigger) &&
             (identical(other.gyroBackfill, gyroBackfill) ||
@@ -127,6 +130,7 @@ mixin _$SensorBatch {
         runId,
         clock,
         acc,
+        baro,
         gyro,
         trigger,
         gyroBackfill,
@@ -143,7 +147,7 @@ mixin _$SensorBatch {
 
   @override
   String toString() {
-    return 'SensorBatch(v: $v, stream: $stream, source: $source, batchId: $batchId, deviceId: $deviceId, sessionId: $sessionId, seq: $seq, studyId: $studyId, participationId: $participationId, runId: $runId, clock: $clock, acc: $acc, gyro: $gyro, trigger: $trigger, gyroBackfill: $gyroBackfill, backfillFor: $backfillFor, resend: $resend, collectionMode: $collectionMode, gyroMode: $gyroMode, onBody: $onBody, wearState: $wearState, missingReason: $missingReason, watchBatteryPct: $watchBatteryPct, phoneReceivedAtMs: $phoneReceivedAtMs)';
+    return 'SensorBatch(v: $v, stream: $stream, source: $source, batchId: $batchId, deviceId: $deviceId, sessionId: $sessionId, seq: $seq, studyId: $studyId, participationId: $participationId, runId: $runId, clock: $clock, acc: $acc, baro: $baro, gyro: $gyro, trigger: $trigger, gyroBackfill: $gyroBackfill, backfillFor: $backfillFor, resend: $resend, collectionMode: $collectionMode, gyroMode: $gyroMode, onBody: $onBody, wearState: $wearState, missingReason: $missingReason, watchBatteryPct: $watchBatteryPct, phoneReceivedAtMs: $phoneReceivedAtMs)';
   }
 }
 
@@ -166,6 +170,7 @@ abstract mixin class $SensorBatchCopyWith<$Res> {
       @JsonKey(name: 'run_id') String? runId,
       @JsonKey(toJson: nestedToJson) ClockInfo clock,
       @JsonKey(toJson: nestedToJson) AccSeries? acc,
+      @JsonKey(toJson: nestedToJson) BaroSeries? baro,
       @JsonKey(toJson: nestedToJson) GyroSeries? gyro,
       @JsonKey(toJson: nestedToJson) ImpactTrigger? trigger,
       @JsonKey(name: 'gyro_backfill') bool gyroBackfill,
@@ -181,6 +186,7 @@ abstract mixin class $SensorBatchCopyWith<$Res> {
 
   $ClockInfoCopyWith<$Res> get clock;
   $AccSeriesCopyWith<$Res>? get acc;
+  $BaroSeriesCopyWith<$Res>? get baro;
   $GyroSeriesCopyWith<$Res>? get gyro;
   $ImpactTriggerCopyWith<$Res>? get trigger;
   $ResendInfoCopyWith<$Res>? get resend;
@@ -210,6 +216,7 @@ class _$SensorBatchCopyWithImpl<$Res> implements $SensorBatchCopyWith<$Res> {
     Object? runId = freezed,
     Object? clock = null,
     Object? acc = freezed,
+    Object? baro = freezed,
     Object? gyro = freezed,
     Object? trigger = freezed,
     Object? gyroBackfill = null,
@@ -272,6 +279,10 @@ class _$SensorBatchCopyWithImpl<$Res> implements $SensorBatchCopyWith<$Res> {
           ? _self.acc
           : acc // ignore: cast_nullable_to_non_nullable
               as AccSeries?,
+      baro: freezed == baro
+          ? _self.baro
+          : baro // ignore: cast_nullable_to_non_nullable
+              as BaroSeries?,
       gyro: freezed == gyro
           ? _self.gyro
           : gyro // ignore: cast_nullable_to_non_nullable
@@ -344,6 +355,20 @@ class _$SensorBatchCopyWithImpl<$Res> implements $SensorBatchCopyWith<$Res> {
 
     return $AccSeriesCopyWith<$Res>(_self.acc!, (value) {
       return _then(_self.copyWith(acc: value));
+    });
+  }
+
+  /// Create a copy of SensorBatch
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $BaroSeriesCopyWith<$Res>? get baro {
+    if (_self.baro == null) {
+      return null;
+    }
+
+    return $BaroSeriesCopyWith<$Res>(_self.baro!, (value) {
+      return _then(_self.copyWith(baro: value));
     });
   }
 
@@ -496,6 +521,7 @@ extension SensorBatchPatterns on SensorBatch {
             @JsonKey(name: 'run_id') String? runId,
             @JsonKey(toJson: nestedToJson) ClockInfo clock,
             @JsonKey(toJson: nestedToJson) AccSeries? acc,
+            @JsonKey(toJson: nestedToJson) BaroSeries? baro,
             @JsonKey(toJson: nestedToJson) GyroSeries? gyro,
             @JsonKey(toJson: nestedToJson) ImpactTrigger? trigger,
             @JsonKey(name: 'gyro_backfill') bool gyroBackfill,
@@ -527,6 +553,7 @@ extension SensorBatchPatterns on SensorBatch {
             _that.runId,
             _that.clock,
             _that.acc,
+            _that.baro,
             _that.gyro,
             _that.trigger,
             _that.gyroBackfill,
@@ -572,6 +599,7 @@ extension SensorBatchPatterns on SensorBatch {
             @JsonKey(name: 'run_id') String? runId,
             @JsonKey(toJson: nestedToJson) ClockInfo clock,
             @JsonKey(toJson: nestedToJson) AccSeries? acc,
+            @JsonKey(toJson: nestedToJson) BaroSeries? baro,
             @JsonKey(toJson: nestedToJson) GyroSeries? gyro,
             @JsonKey(toJson: nestedToJson) ImpactTrigger? trigger,
             @JsonKey(name: 'gyro_backfill') bool gyroBackfill,
@@ -602,6 +630,7 @@ extension SensorBatchPatterns on SensorBatch {
             _that.runId,
             _that.clock,
             _that.acc,
+            _that.baro,
             _that.gyro,
             _that.trigger,
             _that.gyroBackfill,
@@ -646,6 +675,7 @@ extension SensorBatchPatterns on SensorBatch {
             @JsonKey(name: 'run_id') String? runId,
             @JsonKey(toJson: nestedToJson) ClockInfo clock,
             @JsonKey(toJson: nestedToJson) AccSeries? acc,
+            @JsonKey(toJson: nestedToJson) BaroSeries? baro,
             @JsonKey(toJson: nestedToJson) GyroSeries? gyro,
             @JsonKey(toJson: nestedToJson) ImpactTrigger? trigger,
             @JsonKey(name: 'gyro_backfill') bool gyroBackfill,
@@ -676,6 +706,7 @@ extension SensorBatchPatterns on SensorBatch {
             _that.runId,
             _that.clock,
             _that.acc,
+            _that.baro,
             _that.gyro,
             _that.trigger,
             _that.gyroBackfill,
@@ -710,6 +741,7 @@ class _SensorBatch implements SensorBatch {
       @JsonKey(name: 'run_id') this.runId,
       @JsonKey(toJson: nestedToJson) required this.clock,
       @JsonKey(toJson: nestedToJson) this.acc,
+      @JsonKey(toJson: nestedToJson) this.baro,
       @JsonKey(toJson: nestedToJson) this.gyro,
       @JsonKey(toJson: nestedToJson) this.trigger,
       @JsonKey(name: 'gyro_backfill') this.gyroBackfill = false,
@@ -760,6 +792,10 @@ class _SensorBatch implements SensorBatch {
   @override
   @JsonKey(toJson: nestedToJson)
   final AccSeries? acc;
+// 기압(hPa). 가속도와 같은 clock 기준이고, 재지 않으면 null.
+  @override
+  @JsonKey(toJson: nestedToJson)
+  final BaroSeries? baro;
   @override
   @JsonKey(toJson: nestedToJson)
   final GyroSeries? gyro;
@@ -832,6 +868,7 @@ class _SensorBatch implements SensorBatch {
             (identical(other.runId, runId) || other.runId == runId) &&
             (identical(other.clock, clock) || other.clock == clock) &&
             (identical(other.acc, acc) || other.acc == acc) &&
+            (identical(other.baro, baro) || other.baro == baro) &&
             (identical(other.gyro, gyro) || other.gyro == gyro) &&
             (identical(other.trigger, trigger) || other.trigger == trigger) &&
             (identical(other.gyroBackfill, gyroBackfill) ||
@@ -870,6 +907,7 @@ class _SensorBatch implements SensorBatch {
         runId,
         clock,
         acc,
+        baro,
         gyro,
         trigger,
         gyroBackfill,
@@ -886,7 +924,7 @@ class _SensorBatch implements SensorBatch {
 
   @override
   String toString() {
-    return 'SensorBatch(v: $v, stream: $stream, source: $source, batchId: $batchId, deviceId: $deviceId, sessionId: $sessionId, seq: $seq, studyId: $studyId, participationId: $participationId, runId: $runId, clock: $clock, acc: $acc, gyro: $gyro, trigger: $trigger, gyroBackfill: $gyroBackfill, backfillFor: $backfillFor, resend: $resend, collectionMode: $collectionMode, gyroMode: $gyroMode, onBody: $onBody, wearState: $wearState, missingReason: $missingReason, watchBatteryPct: $watchBatteryPct, phoneReceivedAtMs: $phoneReceivedAtMs)';
+    return 'SensorBatch(v: $v, stream: $stream, source: $source, batchId: $batchId, deviceId: $deviceId, sessionId: $sessionId, seq: $seq, studyId: $studyId, participationId: $participationId, runId: $runId, clock: $clock, acc: $acc, baro: $baro, gyro: $gyro, trigger: $trigger, gyroBackfill: $gyroBackfill, backfillFor: $backfillFor, resend: $resend, collectionMode: $collectionMode, gyroMode: $gyroMode, onBody: $onBody, wearState: $wearState, missingReason: $missingReason, watchBatteryPct: $watchBatteryPct, phoneReceivedAtMs: $phoneReceivedAtMs)';
   }
 }
 
@@ -911,6 +949,7 @@ abstract mixin class _$SensorBatchCopyWith<$Res>
       @JsonKey(name: 'run_id') String? runId,
       @JsonKey(toJson: nestedToJson) ClockInfo clock,
       @JsonKey(toJson: nestedToJson) AccSeries? acc,
+      @JsonKey(toJson: nestedToJson) BaroSeries? baro,
       @JsonKey(toJson: nestedToJson) GyroSeries? gyro,
       @JsonKey(toJson: nestedToJson) ImpactTrigger? trigger,
       @JsonKey(name: 'gyro_backfill') bool gyroBackfill,
@@ -928,6 +967,8 @@ abstract mixin class _$SensorBatchCopyWith<$Res>
   $ClockInfoCopyWith<$Res> get clock;
   @override
   $AccSeriesCopyWith<$Res>? get acc;
+  @override
+  $BaroSeriesCopyWith<$Res>? get baro;
   @override
   $GyroSeriesCopyWith<$Res>? get gyro;
   @override
@@ -960,6 +1001,7 @@ class __$SensorBatchCopyWithImpl<$Res> implements _$SensorBatchCopyWith<$Res> {
     Object? runId = freezed,
     Object? clock = null,
     Object? acc = freezed,
+    Object? baro = freezed,
     Object? gyro = freezed,
     Object? trigger = freezed,
     Object? gyroBackfill = null,
@@ -1022,6 +1064,10 @@ class __$SensorBatchCopyWithImpl<$Res> implements _$SensorBatchCopyWith<$Res> {
           ? _self.acc
           : acc // ignore: cast_nullable_to_non_nullable
               as AccSeries?,
+      baro: freezed == baro
+          ? _self.baro
+          : baro // ignore: cast_nullable_to_non_nullable
+              as BaroSeries?,
       gyro: freezed == gyro
           ? _self.gyro
           : gyro // ignore: cast_nullable_to_non_nullable
@@ -1101,6 +1147,20 @@ class __$SensorBatchCopyWithImpl<$Res> implements _$SensorBatchCopyWith<$Res> {
   /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
+  $BaroSeriesCopyWith<$Res>? get baro {
+    if (_self.baro == null) {
+      return null;
+    }
+
+    return $BaroSeriesCopyWith<$Res>(_self.baro!, (value) {
+      return _then(_self.copyWith(baro: value));
+    });
+  }
+
+  /// Create a copy of SensorBatch
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
   $GyroSeriesCopyWith<$Res>? get gyro {
     if (_self.gyro == null) {
       return null;
@@ -1149,7 +1209,13 @@ mixin _$AccSeries {
   String get t0ElapsedNs;
   @JsonKey(name: 'dt_ns')
   List<int> get dtNs;
-  List<List<int>> get mg;
+  List<List<int>>
+      get mg; // 워치가 버리거나 바로잡은 표본 수. 옛 워치 앱은 보내지 않으므로 null(서버는 '세지 않음'으로 저장).
+  @JsonKey(name: 'dup_dropped')
+  int? get dupDropped;
+  int? get reordered;
+  @JsonKey(name: 'stale_dropped')
+  int? get staleDropped;
 
   /// Create a copy of AccSeries
   /// with the given fields replaced by the non-null parameter values.
@@ -1172,7 +1238,13 @@ mixin _$AccSeries {
             (identical(other.t0ElapsedNs, t0ElapsedNs) ||
                 other.t0ElapsedNs == t0ElapsedNs) &&
             const DeepCollectionEquality().equals(other.dtNs, dtNs) &&
-            const DeepCollectionEquality().equals(other.mg, mg));
+            const DeepCollectionEquality().equals(other.mg, mg) &&
+            (identical(other.dupDropped, dupDropped) ||
+                other.dupDropped == dupDropped) &&
+            (identical(other.reordered, reordered) ||
+                other.reordered == reordered) &&
+            (identical(other.staleDropped, staleDropped) ||
+                other.staleDropped == staleDropped));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1183,11 +1255,14 @@ mixin _$AccSeries {
       n,
       t0ElapsedNs,
       const DeepCollectionEquality().hash(dtNs),
-      const DeepCollectionEquality().hash(mg));
+      const DeepCollectionEquality().hash(mg),
+      dupDropped,
+      reordered,
+      staleDropped);
 
   @override
   String toString() {
-    return 'AccSeries(fsHzRequested: $fsHzRequested, n: $n, t0ElapsedNs: $t0ElapsedNs, dtNs: $dtNs, mg: $mg)';
+    return 'AccSeries(fsHzRequested: $fsHzRequested, n: $n, t0ElapsedNs: $t0ElapsedNs, dtNs: $dtNs, mg: $mg, dupDropped: $dupDropped, reordered: $reordered, staleDropped: $staleDropped)';
   }
 }
 
@@ -1201,7 +1276,10 @@ abstract mixin class $AccSeriesCopyWith<$Res> {
       int n,
       @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
       @JsonKey(name: 'dt_ns') List<int> dtNs,
-      List<List<int>> mg});
+      List<List<int>> mg,
+      @JsonKey(name: 'dup_dropped') int? dupDropped,
+      int? reordered,
+      @JsonKey(name: 'stale_dropped') int? staleDropped});
 }
 
 /// @nodoc
@@ -1221,6 +1299,9 @@ class _$AccSeriesCopyWithImpl<$Res> implements $AccSeriesCopyWith<$Res> {
     Object? t0ElapsedNs = null,
     Object? dtNs = null,
     Object? mg = null,
+    Object? dupDropped = freezed,
+    Object? reordered = freezed,
+    Object? staleDropped = freezed,
   }) {
     return _then(_self.copyWith(
       fsHzRequested: null == fsHzRequested
@@ -1243,6 +1324,18 @@ class _$AccSeriesCopyWithImpl<$Res> implements $AccSeriesCopyWith<$Res> {
           ? _self.mg
           : mg // ignore: cast_nullable_to_non_nullable
               as List<List<int>>,
+      dupDropped: freezed == dupDropped
+          ? _self.dupDropped
+          : dupDropped // ignore: cast_nullable_to_non_nullable
+              as int?,
+      reordered: freezed == reordered
+          ? _self.reordered
+          : reordered // ignore: cast_nullable_to_non_nullable
+              as int?,
+      staleDropped: freezed == staleDropped
+          ? _self.staleDropped
+          : staleDropped // ignore: cast_nullable_to_non_nullable
+              as int?,
     ));
   }
 }
@@ -1345,15 +1438,25 @@ extension AccSeriesPatterns on AccSeries {
             int n,
             @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
             @JsonKey(name: 'dt_ns') List<int> dtNs,
-            List<List<int>> mg)?
+            List<List<int>> mg,
+            @JsonKey(name: 'dup_dropped') int? dupDropped,
+            int? reordered,
+            @JsonKey(name: 'stale_dropped') int? staleDropped)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _AccSeries() when $default != null:
-        return $default(_that.fsHzRequested, _that.n, _that.t0ElapsedNs,
-            _that.dtNs, _that.mg);
+        return $default(
+            _that.fsHzRequested,
+            _that.n,
+            _that.t0ElapsedNs,
+            _that.dtNs,
+            _that.mg,
+            _that.dupDropped,
+            _that.reordered,
+            _that.staleDropped);
       case _:
         return orElse();
     }
@@ -1379,14 +1482,24 @@ extension AccSeriesPatterns on AccSeries {
             int n,
             @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
             @JsonKey(name: 'dt_ns') List<int> dtNs,
-            List<List<int>> mg)
+            List<List<int>> mg,
+            @JsonKey(name: 'dup_dropped') int? dupDropped,
+            int? reordered,
+            @JsonKey(name: 'stale_dropped') int? staleDropped)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _AccSeries():
-        return $default(_that.fsHzRequested, _that.n, _that.t0ElapsedNs,
-            _that.dtNs, _that.mg);
+        return $default(
+            _that.fsHzRequested,
+            _that.n,
+            _that.t0ElapsedNs,
+            _that.dtNs,
+            _that.mg,
+            _that.dupDropped,
+            _that.reordered,
+            _that.staleDropped);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -1411,14 +1524,24 @@ extension AccSeriesPatterns on AccSeries {
             int n,
             @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
             @JsonKey(name: 'dt_ns') List<int> dtNs,
-            List<List<int>> mg)?
+            List<List<int>> mg,
+            @JsonKey(name: 'dup_dropped') int? dupDropped,
+            int? reordered,
+            @JsonKey(name: 'stale_dropped') int? staleDropped)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _AccSeries() when $default != null:
-        return $default(_that.fsHzRequested, _that.n, _that.t0ElapsedNs,
-            _that.dtNs, _that.mg);
+        return $default(
+            _that.fsHzRequested,
+            _that.n,
+            _that.t0ElapsedNs,
+            _that.dtNs,
+            _that.mg,
+            _that.dupDropped,
+            _that.reordered,
+            _that.staleDropped);
       case _:
         return null;
     }
@@ -1433,7 +1556,10 @@ class _AccSeries implements AccSeries {
       required this.n,
       @JsonKey(name: 't0_elapsed_ns') required this.t0ElapsedNs,
       @JsonKey(name: 'dt_ns') required final List<int> dtNs,
-      required final List<List<int>> mg})
+      required final List<List<int>> mg,
+      @JsonKey(name: 'dup_dropped') this.dupDropped,
+      this.reordered,
+      @JsonKey(name: 'stale_dropped') this.staleDropped})
       : _dtNs = dtNs,
         _mg = mg;
   factory _AccSeries.fromJson(Map<String, dynamic> json) =>
@@ -1464,6 +1590,16 @@ class _AccSeries implements AccSeries {
     return EqualUnmodifiableListView(_mg);
   }
 
+// 워치가 버리거나 바로잡은 표본 수. 옛 워치 앱은 보내지 않으므로 null(서버는 '세지 않음'으로 저장).
+  @override
+  @JsonKey(name: 'dup_dropped')
+  final int? dupDropped;
+  @override
+  final int? reordered;
+  @override
+  @JsonKey(name: 'stale_dropped')
+  final int? staleDropped;
+
   /// Create a copy of AccSeries
   /// with the given fields replaced by the non-null parameter values.
   @override
@@ -1490,7 +1626,13 @@ class _AccSeries implements AccSeries {
             (identical(other.t0ElapsedNs, t0ElapsedNs) ||
                 other.t0ElapsedNs == t0ElapsedNs) &&
             const DeepCollectionEquality().equals(other._dtNs, _dtNs) &&
-            const DeepCollectionEquality().equals(other._mg, _mg));
+            const DeepCollectionEquality().equals(other._mg, _mg) &&
+            (identical(other.dupDropped, dupDropped) ||
+                other.dupDropped == dupDropped) &&
+            (identical(other.reordered, reordered) ||
+                other.reordered == reordered) &&
+            (identical(other.staleDropped, staleDropped) ||
+                other.staleDropped == staleDropped));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1501,11 +1643,14 @@ class _AccSeries implements AccSeries {
       n,
       t0ElapsedNs,
       const DeepCollectionEquality().hash(_dtNs),
-      const DeepCollectionEquality().hash(_mg));
+      const DeepCollectionEquality().hash(_mg),
+      dupDropped,
+      reordered,
+      staleDropped);
 
   @override
   String toString() {
-    return 'AccSeries(fsHzRequested: $fsHzRequested, n: $n, t0ElapsedNs: $t0ElapsedNs, dtNs: $dtNs, mg: $mg)';
+    return 'AccSeries(fsHzRequested: $fsHzRequested, n: $n, t0ElapsedNs: $t0ElapsedNs, dtNs: $dtNs, mg: $mg, dupDropped: $dupDropped, reordered: $reordered, staleDropped: $staleDropped)';
   }
 }
 
@@ -1522,7 +1667,10 @@ abstract mixin class _$AccSeriesCopyWith<$Res>
       int n,
       @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
       @JsonKey(name: 'dt_ns') List<int> dtNs,
-      List<List<int>> mg});
+      List<List<int>> mg,
+      @JsonKey(name: 'dup_dropped') int? dupDropped,
+      int? reordered,
+      @JsonKey(name: 'stale_dropped') int? staleDropped});
 }
 
 /// @nodoc
@@ -1542,6 +1690,9 @@ class __$AccSeriesCopyWithImpl<$Res> implements _$AccSeriesCopyWith<$Res> {
     Object? t0ElapsedNs = null,
     Object? dtNs = null,
     Object? mg = null,
+    Object? dupDropped = freezed,
+    Object? reordered = freezed,
+    Object? staleDropped = freezed,
   }) {
     return _then(_AccSeries(
       fsHzRequested: null == fsHzRequested
@@ -1564,6 +1715,447 @@ class __$AccSeriesCopyWithImpl<$Res> implements _$AccSeriesCopyWith<$Res> {
           ? _self._mg
           : mg // ignore: cast_nullable_to_non_nullable
               as List<List<int>>,
+      dupDropped: freezed == dupDropped
+          ? _self.dupDropped
+          : dupDropped // ignore: cast_nullable_to_non_nullable
+              as int?,
+      reordered: freezed == reordered
+          ? _self.reordered
+          : reordered // ignore: cast_nullable_to_non_nullable
+              as int?,
+      staleDropped: freezed == staleDropped
+          ? _self.staleDropped
+          : staleDropped // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ));
+  }
+}
+
+/// @nodoc
+mixin _$BaroSeries {
+  @JsonKey(name: 'fs_hz_requested')
+  int get fsHzRequested;
+  int get n;
+  @JsonKey(name: 't0_elapsed_ns')
+  String get t0ElapsedNs;
+  @JsonKey(name: 'dt_ns')
+  List<int> get dtNs;
+  List<double> get hpa;
+
+  /// Create a copy of BaroSeries
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $BaroSeriesCopyWith<BaroSeries> get copyWith =>
+      _$BaroSeriesCopyWithImpl<BaroSeries>(this as BaroSeries, _$identity);
+
+  /// Serializes this BaroSeries to a JSON map.
+  Map<String, dynamic> toJson();
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is BaroSeries &&
+            (identical(other.fsHzRequested, fsHzRequested) ||
+                other.fsHzRequested == fsHzRequested) &&
+            (identical(other.n, n) || other.n == n) &&
+            (identical(other.t0ElapsedNs, t0ElapsedNs) ||
+                other.t0ElapsedNs == t0ElapsedNs) &&
+            const DeepCollectionEquality().equals(other.dtNs, dtNs) &&
+            const DeepCollectionEquality().equals(other.hpa, hpa));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      fsHzRequested,
+      n,
+      t0ElapsedNs,
+      const DeepCollectionEquality().hash(dtNs),
+      const DeepCollectionEquality().hash(hpa));
+
+  @override
+  String toString() {
+    return 'BaroSeries(fsHzRequested: $fsHzRequested, n: $n, t0ElapsedNs: $t0ElapsedNs, dtNs: $dtNs, hpa: $hpa)';
+  }
+}
+
+/// @nodoc
+abstract mixin class $BaroSeriesCopyWith<$Res> {
+  factory $BaroSeriesCopyWith(
+          BaroSeries value, $Res Function(BaroSeries) _then) =
+      _$BaroSeriesCopyWithImpl;
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'fs_hz_requested') int fsHzRequested,
+      int n,
+      @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
+      @JsonKey(name: 'dt_ns') List<int> dtNs,
+      List<double> hpa});
+}
+
+/// @nodoc
+class _$BaroSeriesCopyWithImpl<$Res> implements $BaroSeriesCopyWith<$Res> {
+  _$BaroSeriesCopyWithImpl(this._self, this._then);
+
+  final BaroSeries _self;
+  final $Res Function(BaroSeries) _then;
+
+  /// Create a copy of BaroSeries
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? fsHzRequested = null,
+    Object? n = null,
+    Object? t0ElapsedNs = null,
+    Object? dtNs = null,
+    Object? hpa = null,
+  }) {
+    return _then(_self.copyWith(
+      fsHzRequested: null == fsHzRequested
+          ? _self.fsHzRequested
+          : fsHzRequested // ignore: cast_nullable_to_non_nullable
+              as int,
+      n: null == n
+          ? _self.n
+          : n // ignore: cast_nullable_to_non_nullable
+              as int,
+      t0ElapsedNs: null == t0ElapsedNs
+          ? _self.t0ElapsedNs
+          : t0ElapsedNs // ignore: cast_nullable_to_non_nullable
+              as String,
+      dtNs: null == dtNs
+          ? _self.dtNs
+          : dtNs // ignore: cast_nullable_to_non_nullable
+              as List<int>,
+      hpa: null == hpa
+          ? _self.hpa
+          : hpa // ignore: cast_nullable_to_non_nullable
+              as List<double>,
+    ));
+  }
+}
+
+/// Adds pattern-matching-related methods to [BaroSeries].
+extension BaroSeriesPatterns on BaroSeries {
+  /// A variant of `map` that fallback to returning `orElse`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>(
+    TResult Function(_BaroSeries value)? $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BaroSeries() when $default != null:
+        return $default(_that);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// Callbacks receives the raw object, upcasted.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case final Subclass2 value:
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>(
+    TResult Function(_BaroSeries value) $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BaroSeries():
+        return $default(_that);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `map` that fallback to returning `null`.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case final Subclass value:
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>(
+    TResult? Function(_BaroSeries value)? $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BaroSeries() when $default != null:
+        return $default(_that);
+      case _:
+        return null;
+    }
+  }
+
+  /// A variant of `when` that fallback to an `orElse` callback.
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return orElse();
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'fs_hz_requested') int fsHzRequested,
+            int n,
+            @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
+            @JsonKey(name: 'dt_ns') List<int> dtNs,
+            List<double> hpa)?
+        $default, {
+    required TResult orElse(),
+  }) {
+    final _that = this;
+    switch (_that) {
+      case _BaroSeries() when $default != null:
+        return $default(_that.fsHzRequested, _that.n, _that.t0ElapsedNs,
+            _that.dtNs, _that.hpa);
+      case _:
+        return orElse();
+    }
+  }
+
+  /// A `switch`-like method, using callbacks.
+  ///
+  /// As opposed to `map`, this offers destructuring.
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case Subclass2(:final field2):
+  ///     return ...;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>(
+    TResult Function(
+            @JsonKey(name: 'fs_hz_requested') int fsHzRequested,
+            int n,
+            @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
+            @JsonKey(name: 'dt_ns') List<int> dtNs,
+            List<double> hpa)
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BaroSeries():
+        return $default(_that.fsHzRequested, _that.n, _that.t0ElapsedNs,
+            _that.dtNs, _that.hpa);
+      case _:
+        throw StateError('Unexpected subclass');
+    }
+  }
+
+  /// A variant of `when` that fallback to returning `null`
+  ///
+  /// It is equivalent to doing:
+  /// ```dart
+  /// switch (sealedClass) {
+  ///   case Subclass(:final field):
+  ///     return ...;
+  ///   case _:
+  ///     return null;
+  /// }
+  /// ```
+
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>(
+    TResult? Function(
+            @JsonKey(name: 'fs_hz_requested') int fsHzRequested,
+            int n,
+            @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
+            @JsonKey(name: 'dt_ns') List<int> dtNs,
+            List<double> hpa)?
+        $default,
+  ) {
+    final _that = this;
+    switch (_that) {
+      case _BaroSeries() when $default != null:
+        return $default(_that.fsHzRequested, _that.n, _that.t0ElapsedNs,
+            _that.dtNs, _that.hpa);
+      case _:
+        return null;
+    }
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _BaroSeries implements BaroSeries {
+  const _BaroSeries(
+      {@JsonKey(name: 'fs_hz_requested') required this.fsHzRequested,
+      required this.n,
+      @JsonKey(name: 't0_elapsed_ns') required this.t0ElapsedNs,
+      @JsonKey(name: 'dt_ns') required final List<int> dtNs,
+      required final List<double> hpa})
+      : _dtNs = dtNs,
+        _hpa = hpa;
+  factory _BaroSeries.fromJson(Map<String, dynamic> json) =>
+      _$BaroSeriesFromJson(json);
+
+  @override
+  @JsonKey(name: 'fs_hz_requested')
+  final int fsHzRequested;
+  @override
+  final int n;
+  @override
+  @JsonKey(name: 't0_elapsed_ns')
+  final String t0ElapsedNs;
+  final List<int> _dtNs;
+  @override
+  @JsonKey(name: 'dt_ns')
+  List<int> get dtNs {
+    if (_dtNs is EqualUnmodifiableListView) return _dtNs;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_dtNs);
+  }
+
+  final List<double> _hpa;
+  @override
+  List<double> get hpa {
+    if (_hpa is EqualUnmodifiableListView) return _hpa;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_hpa);
+  }
+
+  /// Create a copy of BaroSeries
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  _$BaroSeriesCopyWith<_BaroSeries> get copyWith =>
+      __$BaroSeriesCopyWithImpl<_BaroSeries>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$BaroSeriesToJson(
+      this,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _BaroSeries &&
+            (identical(other.fsHzRequested, fsHzRequested) ||
+                other.fsHzRequested == fsHzRequested) &&
+            (identical(other.n, n) || other.n == n) &&
+            (identical(other.t0ElapsedNs, t0ElapsedNs) ||
+                other.t0ElapsedNs == t0ElapsedNs) &&
+            const DeepCollectionEquality().equals(other._dtNs, _dtNs) &&
+            const DeepCollectionEquality().equals(other._hpa, _hpa));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      fsHzRequested,
+      n,
+      t0ElapsedNs,
+      const DeepCollectionEquality().hash(_dtNs),
+      const DeepCollectionEquality().hash(_hpa));
+
+  @override
+  String toString() {
+    return 'BaroSeries(fsHzRequested: $fsHzRequested, n: $n, t0ElapsedNs: $t0ElapsedNs, dtNs: $dtNs, hpa: $hpa)';
+  }
+}
+
+/// @nodoc
+abstract mixin class _$BaroSeriesCopyWith<$Res>
+    implements $BaroSeriesCopyWith<$Res> {
+  factory _$BaroSeriesCopyWith(
+          _BaroSeries value, $Res Function(_BaroSeries) _then) =
+      __$BaroSeriesCopyWithImpl;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'fs_hz_requested') int fsHzRequested,
+      int n,
+      @JsonKey(name: 't0_elapsed_ns') String t0ElapsedNs,
+      @JsonKey(name: 'dt_ns') List<int> dtNs,
+      List<double> hpa});
+}
+
+/// @nodoc
+class __$BaroSeriesCopyWithImpl<$Res> implements _$BaroSeriesCopyWith<$Res> {
+  __$BaroSeriesCopyWithImpl(this._self, this._then);
+
+  final _BaroSeries _self;
+  final $Res Function(_BaroSeries) _then;
+
+  /// Create a copy of BaroSeries
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? fsHzRequested = null,
+    Object? n = null,
+    Object? t0ElapsedNs = null,
+    Object? dtNs = null,
+    Object? hpa = null,
+  }) {
+    return _then(_BaroSeries(
+      fsHzRequested: null == fsHzRequested
+          ? _self.fsHzRequested
+          : fsHzRequested // ignore: cast_nullable_to_non_nullable
+              as int,
+      n: null == n
+          ? _self.n
+          : n // ignore: cast_nullable_to_non_nullable
+              as int,
+      t0ElapsedNs: null == t0ElapsedNs
+          ? _self.t0ElapsedNs
+          : t0ElapsedNs // ignore: cast_nullable_to_non_nullable
+              as String,
+      dtNs: null == dtNs
+          ? _self._dtNs
+          : dtNs // ignore: cast_nullable_to_non_nullable
+              as List<int>,
+      hpa: null == hpa
+          ? _self._hpa
+          : hpa // ignore: cast_nullable_to_non_nullable
+              as List<double>,
     ));
   }
 }

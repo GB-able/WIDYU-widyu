@@ -14,12 +14,21 @@ data class HeartRateSample(
     val accuracy: String,
 )
 
+/** 심박 측정 가능 상태가 바뀐 기록. [tsMs] 는 샘플과 같은 앵커로 환산한 epoch ms 다. (서버 LLD-0200) */
+data class HeartRateAvailability(
+    val tsMs: Long,
+    val state: String,
+)
+
 /** 서버가 받는 정확도 값. 아직 모르면 null 대신 [UNKNOWN] 을 보낸다. */
 object HeartRateAccuracyLabel {
     const val HIGH = "HIGH"
     const val MEDIUM = "MEDIUM"
     const val LOW = "LOW"
     const val UNRELIABLE = "UNRELIABLE"
+
+    /** 센서가 피부에 닿지 않음(헐겁게 참). bpm 0 이어도 서버가 받으며, 저장만 하고 판정에는 쓰지 않는다. */
+    const val NO_CONTACT = "NO_CONTACT"
     const val UNKNOWN = "UNKNOWN"
 }
 
@@ -35,6 +44,8 @@ data class HeartRateBatch(
     /** [com.widucorp.widu.data.util.WearState] 값. */
     val wearState: String,
     val watchBatteryPct: Int? = null,
+    /** 앞 배치 이후 바뀐 측정 가능 상태. 표본이 없는 동안의 변화는 심박이 다시 오는 첫 배치에 실린다. */
+    val availability: List<HeartRateAvailability> = emptyList(),
     val studyId: String? = null,
     val participationId: String? = null,
     val runId: String? = null,
@@ -55,6 +66,7 @@ data class HeartRateBatch(
             "on_body" to onBody,
             "wear_state" to wearState,
             "watch_battery_pct" to watchBatteryPct,
+            "availability" to availability.map { mapOf("ts_ms" to it.tsMs, "state" to it.state) },
             "resend" to null,
         )
 

@@ -18,6 +18,8 @@ class SensorConfigLocalDataSourceImpl implements SensorConfigLocalDataSource {
         'impact_g': config.impactThresholdG,
         'backfill_pre_sec': config.backfillBeforeSec,
         'backfill_post_sec': config.backfillAfterSec,
+        'baro_enabled': config.baroEnabled,
+        'baro_hz': config.baroFsHz,
       });
     } on PlatformException catch (error) {
       WiduLog.data.w('워치로 센서 설정 전송 실패 code=${error.code}');

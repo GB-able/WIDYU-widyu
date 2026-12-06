@@ -1,6 +1,7 @@
 package com.widucorp.widu.data.util
 
 import com.widucorp.widu.data.model.ClockInfo
+import com.widucorp.widu.data.model.HeartRateAvailability
 import com.widucorp.widu.data.model.HeartRateBatch
 import com.widucorp.widu.data.model.HeartRateSample
 import io.kotest.matchers.shouldBe
@@ -27,6 +28,7 @@ class HeartRateBatchTest {
             onBody = true,
             wearState = "WORN_VALID",
             watchBatteryPct = 63,
+            availability = listOf(HeartRateAvailability(1_759_999_990_000L, "UNAVAILABLE_DEVICE_OFF_BODY")),
         )
 
     @Test
@@ -39,7 +41,7 @@ class HeartRateBatchTest {
         map.keys shouldBe
             setOf(
                 "v", "stream", "batch_id", "device_id", "session_id", "seq", "study_id", "participation_id", "run_id",
-                "clock", "samples", "on_body", "wear_state", "watch_battery_pct", "resend",
+                "clock", "samples", "on_body", "wear_state", "watch_battery_pct", "availability", "resend",
             )
         map["v"] shouldBe 2
         map["stream"] shouldBe "hr"
@@ -48,7 +50,7 @@ class HeartRateBatchTest {
     }
 
     @Test
-    @DisplayName("기준점 나노초는 10진 문자열, 샘플은 bpm·ts_ms·accuracy 를 모두 싣는다")
+    @DisplayName("기준점 나노초는 10진 문자열, 샘플은 bpm·ts_ms·accuracy, 측정 가능 상태는 ts_ms·state 를 싣는다")
     fun clockAndSampleShapes() {
         // when
         val map = batch.toMap()
@@ -60,5 +62,6 @@ class HeartRateBatchTest {
                 mapOf("bpm" to 82, "ts_ms" to 1_760_000_000_000L, "accuracy" to "UNKNOWN"),
                 mapOf("bpm" to 83, "ts_ms" to 1_760_000_001_000L, "accuracy" to "HIGH"),
             )
+        map["availability"] shouldBe listOf(mapOf("ts_ms" to 1_759_999_990_000L, "state" to "UNAVAILABLE_DEVICE_OFF_BODY"))
     }
 }

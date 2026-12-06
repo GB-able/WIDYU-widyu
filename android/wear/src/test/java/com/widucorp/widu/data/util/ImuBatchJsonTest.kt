@@ -1,6 +1,7 @@
 package com.widucorp.widu.data.util
 
 import com.widucorp.widu.data.model.AxisSeries
+import com.widucorp.widu.data.model.BaroSeries
 import com.widucorp.widu.data.model.ClockInfo
 import com.widucorp.widu.data.model.ImuBatch
 import io.kotest.matchers.collections.shouldContainAll
@@ -84,6 +85,18 @@ class ImuBatchJsonTest {
     }
 
     @Test
+    @DisplayName("버리거나 바로잡은 표본 수는 0 이어도 acc 안에 싣는다")
+    fun dropCountsLiveInsideAccEvenWhenZero() {
+        // when
+        val acc = batch.toMap()["acc"] as Map<*, *>
+
+        // then
+        acc["dup_dropped"] shouldBe 0
+        acc["reordered"] shouldBe 0
+        acc["stale_dropped"] shouldBe 0
+    }
+
+    @Test
     @DisplayName("boot_id 와 clock_mapping_id 는 clock 안에만 둔다")
     fun clockIdentifiersLiveOnlyInsideClock() {
         // when
@@ -121,5 +134,33 @@ class ImuBatchJsonTest {
         map["gyro_mode"] shouldBe "continuous"
         map["collection_mode"] shouldBe "product"
         map["watch_battery_pct"] shouldBe 63
+    }
+
+    @Test
+    @DisplayName("기압은 acc 와 같은 모양에 값 배열 이름만 hpa 이고, 없으면 null 로 싣는다")
+    fun baroShape() {
+        // given
+        val withBaro =
+            batch.copy(
+                baro =
+                    BaroSeries(
+                        fsHzRequested = 10,
+                        t0ElapsedNs = 993_847_112_340_001L,
+                        dtNs = longArrayOf(100_000_000L, 100_000_000L),
+                        hpa = floatArrayOf(1013.25f, 1013.26f, 1013.31f),
+                    ),
+            )
+
+        // when
+        val baro = withBaro.toMap()["baro"] as Map<*, *>
+
+        // then
+        baro["fs_hz_requested"] shouldBe 10
+        baro["n"] shouldBe 3
+        baro["t0_elapsed_ns"] shouldBe "993847112340001"
+        baro["dt_ns"] shouldBe listOf(100_000_000L, 100_000_000L)
+        baro["hpa"] shouldBe listOf(1013.25f, 1013.26f, 1013.31f)
+        batch.toMap().containsKey("baro") shouldBe true
+        batch.toMap()["baro"] shouldBe null
     }
 }

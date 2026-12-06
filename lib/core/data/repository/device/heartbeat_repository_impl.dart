@@ -142,12 +142,20 @@ class HeartbeatRepositoryImpl implements HeartbeatRepository {
               'connected': true,
               'device_id': _watchDeviceId,
               'battery_pct': _watchBatteryPct,
+              'app_ver': await _watchAppVersion(),
               'on_body': _watchOnBody,
               'last_hr_ts_ms': _lastHrTsMs,
               'last_imu_ts_ms': _lastImuTsMs,
             }..removeWhere((_, value) => value == null))
           : {'connected': false},
     };
+  }
+
+  /// 하트비트 watch.device_id 와 같은 워치의 버전만 싣는다. 배치를 아직 못 받았으면 생략한다.
+  Future<String?> _watchAppVersion() async {
+    final deviceId = _watchDeviceId;
+    if (deviceId == null) return null;
+    return _deviceStatusLocalDataSource.watchAppVersion(deviceId);
   }
 
   static int _max(int? current, int next) =>

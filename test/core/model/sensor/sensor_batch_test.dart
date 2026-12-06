@@ -35,6 +35,16 @@ Map<String, dynamic> _steadyBatch() => {
           [22, -979, 108],
           [21, -981, 109],
         ],
+        'dup_dropped': 1,
+        'reordered': 0,
+        'stale_dropped': 2,
+      },
+      'baro': {
+        'fs_hz_requested': 10,
+        'n': 3,
+        't0_elapsed_ns': '993847112340001',
+        'dt_ns': [100000000, 100000000],
+        'hpa': [1013.25, 1013.26, 1013.31],
       },
       'gyro': null,
       'trigger': null,
@@ -78,7 +88,13 @@ Map<String, dynamic> _impactBatch() => {
           [10, 20, 900],
           [11, 21, 901],
         ],
+        // 세지 않은 옛 워치 앱. 서버는 null 을 '세지 않음'으로 저장한다.
+        'dup_dropped': null,
+        'reordered': null,
+        'stale_dropped': null,
       },
+      // 기압을 재지 않는 워치.
+      'baro': null,
       'gyro': {
         'fs_hz_requested': 50,
         'n': 2,
@@ -144,6 +160,9 @@ Map<String, dynamic> _heartRateBatch() => {
       'wear_state': 'WORN_VALID',
       'watch_battery_pct': 63,
       'phone_received_at_ms': null,
+      'availability': [
+        {'ts_ms': 1759999990000, 'state': 'UNAVAILABLE_DEVICE_OFF_BODY'},
+      ],
       'resend': null,
     };
 
@@ -160,6 +179,40 @@ void main() {
       expect(SensorBatch.fromJson(json).toJson(), json);
     });
 
+    test('버린 표본 수 키가 없는 옛 워치 배치는 null 로 읽는다', () {
+      final json = _steadyBatch();
+      (json['acc'] as Map<String, dynamic>)
+        ..remove('dup_dropped')
+        ..remove('reordered')
+        ..remove('stale_dropped');
+      final acc = SensorBatch.fromJson(json).acc!;
+
+      expect(acc.dupDropped, isNull);
+      expect(acc.reordered, isNull);
+      expect(acc.staleDropped, isNull);
+    });
+
+    test('정수로 온 기압 값도 double 로 읽고 숫자로 다시 싣는다', () {
+      final json = _steadyBatch();
+      (json['baro'] as Map<String, dynamic>)['hpa'] = [1013, 1014, 1013];
+      final batch = SensorBatch.fromJson(json);
+
+      expect(batch.baro!.hpa, [1013.0, 1014.0, 1013.0]);
+      final baro = batch.toJson()['baro'] as Map<String, dynamic>;
+      expect(baro['hpa'], everyElement(isA<num>()));
+      expect(baro['t0_elapsed_ns'], '993847112340001');
+      expect(baro['n'], 3);
+      expect(baro['dt_ns'], [100000000, 100000000]);
+    });
+
+    test('baro 키가 없는 옛 워치 배치는 null 로 다시 싣는다', () {
+      final json = _steadyBatch()..remove('baro');
+      final roundTrip = SensorBatch.fromJson(json).toJson();
+
+      expect(roundTrip.containsKey('baro'), isTrue);
+      expect(roundTrip['baro'], isNull);
+    });
+
     test('심박 배치는 원본 Map 과 같고 IMU 전용 필드·memberId 가 없다', () {
       final json = _heartRateBatch();
       final roundTrip = HeartRateBatch.fromJson(json).toJson();
@@ -167,6 +220,7 @@ void main() {
       expect(roundTrip, json);
       for (final key in [
         'acc',
+        'baro',
         'gyro',
         'collection_mode',
         'gyro_mode',
@@ -180,6 +234,12 @@ void main() {
       final json = _heartRateBatch()..remove('wear_state');
 
       expect(HeartRateBatch.fromJson(json).wearState, isNull);
+    });
+
+    test('availability 가 없는 예전 워치의 심박 배치는 null 로 다시 싣는다', () {
+      final json = _heartRateBatch()..remove('availability');
+
+      expect(HeartRateBatch.fromJson(json).toJson()['availability'], isNull);
     });
 
     test('폐기 레코드는 원본 Map 과 같다', () {
@@ -201,6 +261,11 @@ void main() {
     final roundTripped = batch.toJson();
     expect((roundTripped['clock'] as Map)['anchor_elapsed_ns'], isA<String>());
     expect((roundTripped['acc'] as Map)['t0_elapsed_ns'], isA<String>());
+    expect(
+      (SensorBatch.fromJson(_steadyBatch()).toJson()['baro']
+          as Map)['t0_elapsed_ns'],
+      isA<String>(),
+    );
     expect((roundTripped['trigger'] as Map)['event_elapsed_ns'], isA<String>());
   });
 

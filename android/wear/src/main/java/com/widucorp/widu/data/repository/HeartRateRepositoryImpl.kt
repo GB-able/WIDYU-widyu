@@ -2,6 +2,7 @@ package com.widucorp.widu.data.repository
 
 import android.util.Log
 import com.widucorp.widu.data.model.ClockInfo
+import com.widucorp.widu.data.model.HeartRateAvailability
 import com.widucorp.widu.data.model.HeartRateBatch
 import com.widucorp.widu.data.model.HeartRateReading
 import com.widucorp.widu.data.model.HeartRateStatus
@@ -14,6 +15,7 @@ import com.widucorp.widu.data.util.ClockMapper
 import com.widucorp.widu.data.util.DropReason
 import com.widucorp.widu.data.util.OnBodyStateHolder
 import com.widucorp.widu.data.util.SendGate
+import com.widucorp.widu.data.util.epochMsOf
 import com.widucorp.widu.data.util.newUlid
 import com.widucorp.widu.data.util.toBatchSamples
 import com.widucorp.widu.data.util.toRanges
@@ -57,26 +59,38 @@ class HeartRateRepositoryImpl @Inject constructor(
             // 잠금 안에서는 suspend 하지 않는다. synchronized 는 대기 중 취소되지 않는다.
             val pending = mutableListOf<PendingReadings>()
 
+            // 심박을 못 잡는 동안에는 표본이 오지 않는다. 그 사이 바뀐 측정 가능 상태를 남겨 「못 잼」과 「전송 빠짐」을 가르게 한다.
+            // [pending] 잠금 아래에서만 만진다.
+            val pendingAvailability = mutableListOf<MeasureResult.Availability>()
+
             suspend fun flush() {
                 val batches =
                     synchronized(pending) {
                         // 앵커 갱신과 겹쳐도 샘플 환산과 배치 clock 이 같은 앵커를 쓰도록 한 번만 읽는다.
                         val batchClock = clock
                         val groups = pending.toList().also { pending.clear() }
-                        groups.flatMap { group ->
-                            group.readings.toBatchSamples(batchClock).map { samples ->
-                                HeartRateBatch(
-                                    batchId = newUlid(),
-                                    deviceId = deviceInfoLocalDataSource.deviceId(),
-                                    sessionId = sessionId,
-                                    seq = seq++,
-                                    clock = batchClock,
-                                    samples = samples,
-                                    onBody = group.onBody,
-                                    wearState = group.wearState,
-                                    watchBatteryPct = deviceInfoLocalDataSource.batteryPercent(),
-                                )
+                        val built =
+                            groups.flatMap { group ->
+                                group.readings.toBatchSamples(batchClock).map { samples ->
+                                    HeartRateBatch(
+                                        batchId = newUlid(),
+                                        deviceId = deviceInfoLocalDataSource.deviceId(),
+                                        sessionId = sessionId,
+                                        seq = seq++,
+                                        clock = batchClock,
+                                        samples = samples,
+                                        onBody = group.onBody,
+                                        wearState = group.wearState,
+                                        watchBatteryPct = deviceInfoLocalDataSource.batteryPercent(),
+                                    )
+                                }
                             }
+                        // 서버는 표본 없는 배치를 받지 않으므로 배치가 없으면 다음 flush 까지 둔다.
+                        // 61개부터는 배치 전체가 거절되니 넘치면 다음 배치로 넘긴다.
+                        built.map { batch ->
+                            val taken = pendingAvailability.take(MAX_AVAILABILITY_PER_BATCH)
+                            pendingAvailability.subList(0, taken.size).clear()
+                            batch.copy(availability = taken.map { HeartRateAvailability(batchClock.epochMsOf(it.elapsedNs), it.state) })
                         }
                     }
                 withContext(ioDispatcher) { batches.forEach { transmit(it) } }
@@ -101,7 +115,7 @@ class HeartRateRepositoryImpl @Inject constructor(
                             // 착용이 false 로 굳는다(10/27·10/31·11/1 실측). 믿을 만한 심박(HIGH·MEDIUM)이 왔으면 몸에 찬 것으로 본다.
                             if (measureResult.value != null) onBodyStateHolder.update(true)
                             // 착용 판정은 전송을 기다리지 않고 받은 즉시 갱신한다. IMU 배치의 wear_state 도 이 값을 쓴다.
-                            // 정규화한 샘플 기준이다 — 범위 밖 bpm 은 원래 정확도와 상관없이 UNRELIABLE 로 나간다.
+                            // 정규화한 샘플 기준이다 — 범위 밖 bpm 은 NO_CONTACT 가 아니면 UNRELIABLE 로 나간다.
                             measureResult.readings
                                 .toBatchSamples(clock)
                                 .lastOrNull()
@@ -123,8 +137,10 @@ class HeartRateRepositoryImpl @Inject constructor(
 
                         MeasureResult.SessionSuperseded -> Unit
 
-                        is MeasureResult.Availability ->
-                            measureResult.isOnBody?.let(onBodyStateHolder::update) ?: Unit
+                        is MeasureResult.Availability -> {
+                            synchronized(pending) { pendingAvailability += measureResult }
+                            measureResult.isOnBody?.let(onBodyStateHolder::update)
+                        }
                     }
                 }
             } finally {
@@ -180,5 +196,8 @@ class HeartRateRepositoryImpl @Inject constructor(
         /** 센서가 약 5초마다 한 묶음을 주므로 1시간치. */
         const val QUEUE_MAX = 720
         const val TRIM_EVERY_SEQ = 12L
+
+        /** 서버 상한(LLD-0200). */
+        const val MAX_AVAILABILITY_PER_BATCH = 60
     }
 }

@@ -50,6 +50,19 @@ class DeviceStatusLocalDataSourceImpl implements DeviceStatusLocalDataSource {
   }
 
   @override
+  Future<String?> watchAppVersion(String deviceId) async {
+    try {
+      return await _channel
+          .invokeMethod<String>('watchAppVersion', {'deviceId': deviceId});
+    } on PlatformException catch (error) {
+      WiduLog.data.w('워치 앱 버전 조회 실패 code=${error.code}');
+    } on MissingPluginException {
+      WiduLog.data.w('폰 상태 채널 없음');
+    }
+    return null;
+  }
+
+  @override
   Stream<String> networkType() => _networkTypeChannel
       .receiveBroadcastStream()
       .map((type) => type as String);

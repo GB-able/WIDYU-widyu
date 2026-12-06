@@ -1,15 +1,18 @@
 package com.widucorp.widu.data.repository
 
 import com.widucorp.widu.data.model.AxisSeries
+import com.widucorp.widu.data.model.BaroSample
 import com.widucorp.widu.data.model.ClockInfo
 import com.widucorp.widu.data.model.ImuBatch
 import com.widucorp.widu.data.model.ImuConfig
 import com.widucorp.widu.data.model.ImuSample
+import com.widucorp.widu.data.model.SensorSample
 import com.widucorp.widu.data.source.ClockLocalDataSource
 import com.widucorp.widu.data.source.DeviceInfoLocalDataSource
 import com.widucorp.widu.data.source.ImuConfigLocalDataSource
 import com.widucorp.widu.data.source.ImuLocalDataSource
 import com.widucorp.widu.data.source.ImuRemoteDataSource
+import com.widucorp.widu.data.util.BaroBuffer
 import com.widucorp.widu.data.util.ClockMapper
 import com.widucorp.widu.data.util.DropReason
 import com.widucorp.widu.data.util.ImuBatcher
@@ -51,11 +54,12 @@ class ImuRepositoryImpl @Inject constructor(
             val sessionId = UUID.randomUUID().toString()
             val clockMapper = ClockMapper(config.clockJumpToleranceMs)
             val accBatcher = ImuBatcher(TimeUnit.SECONDS.toNanos(config.batchSec.toLong()), config.accHz)
+            val baroBuffer = BaroBuffer(config.baroHz)
             var clock: ClockInfo = takeClock(clockMapper)
             var seq = 0L
             val rawLog = deviceInfoLocalDataSource.openRawLog()
             /** 수집이 취소될 때 센서 FIFO 에서 비운 샘플. */
-            var drained: List<ImuSample> = emptyList()
+            var drained: List<SensorSample> = emptyList()
             // 모아 두었다가 [SendGate] 신호에 심박과 같은 순간에 보낸다.
             // 잠금 안에서는 suspend 하지 않는다. synchronized 는 대기 중 취소되지 않아 닫힌 배치를 놓치지 않는다.
             val pending = mutableListOf<ImuBatch>()
@@ -90,6 +94,8 @@ class ImuRepositoryImpl @Inject constructor(
                         seq = seq++,
                         clock = clock,
                         acc = series,
+                        // 가속도 묶음이 닫힐 때까지 모인 기압을 같이 싣는다. 같은 clock 으로 서버가 환산한다.
+                        baro = baroBuffer.take(),
                         gyroMode = config.gyroMode,
                         collectionMode = config.collectionMode,
                         onBody = onBody,
@@ -106,10 +112,17 @@ class ImuRepositoryImpl @Inject constructor(
                 sendGate.onData()
             }
 
-            fun batch(sample: ImuSample): AxisSeries? {
-                rawLog?.appendLine("${sample.timestampNs},${sample.x},${sample.y},${sample.z}")
-                return accBatcher.add(sample)
-            }
+            fun batch(sample: SensorSample): AxisSeries? =
+                when (sample) {
+                    is BaroSample -> {
+                        baroBuffer.add(sample)
+                        null
+                    }
+                    is ImuSample -> {
+                        rawLog?.appendLine("${sample.timestampNs},${sample.x},${sample.y},${sample.z}")
+                        accBatcher.add(sample)
+                    }
+                }
 
             try {
                 imuLocalDataSource.samples(config) { drained = it }.collect { sample -> batch(sample)?.let { emitAcc(it) } }

@@ -21,6 +21,8 @@ abstract class SensorBatch with _$SensorBatch implements SensorUpload {
     @JsonKey(name: 'run_id') String? runId,
     @JsonKey(toJson: nestedToJson) required ClockInfo clock,
     @JsonKey(toJson: nestedToJson) AccSeries? acc,
+    // 기압(hPa). 가속도와 같은 clock 기준이고, 재지 않으면 null.
+    @JsonKey(toJson: nestedToJson) BaroSeries? baro,
     @JsonKey(toJson: nestedToJson) GyroSeries? gyro,
     @JsonKey(toJson: nestedToJson) ImpactTrigger? trigger,
     @JsonKey(name: 'gyro_backfill') @Default(false) bool gyroBackfill,
@@ -47,10 +49,28 @@ abstract class AccSeries with _$AccSeries {
     @JsonKey(name: 't0_elapsed_ns') required String t0ElapsedNs,
     @JsonKey(name: 'dt_ns') required List<int> dtNs,
     required List<List<int>> mg,
+    // 워치가 버리거나 바로잡은 표본 수. 옛 워치 앱은 보내지 않으므로 null(서버는 '세지 않음'으로 저장).
+    @JsonKey(name: 'dup_dropped') int? dupDropped,
+    int? reordered,
+    @JsonKey(name: 'stale_dropped') int? staleDropped,
   }) = _AccSeries;
 
   factory AccSeries.fromJson(Map<String, dynamic> json) =>
       _$AccSeriesFromJson(json);
+}
+
+@freezed
+abstract class BaroSeries with _$BaroSeries {
+  const factory BaroSeries({
+    @JsonKey(name: 'fs_hz_requested') required int fsHzRequested,
+    required int n,
+    @JsonKey(name: 't0_elapsed_ns') required String t0ElapsedNs,
+    @JsonKey(name: 'dt_ns') required List<int> dtNs,
+    required List<double> hpa,
+  }) = _BaroSeries;
+
+  factory BaroSeries.fromJson(Map<String, dynamic> json) =>
+      _$BaroSeriesFromJson(json);
 }
 
 @freezed
@@ -126,5 +146,5 @@ abstract interface class SensorUpload {
 Map<String, dynamic>? nestedToJson(dynamic value) =>
     value?.toJson() as Map<String, dynamic>?;
 
-List<Map<String, dynamic>> listToJson(List<dynamic> values) =>
-    values.map((value) => value.toJson() as Map<String, dynamic>).toList();
+List<Map<String, dynamic>>? listToJson(List<dynamic>? values) =>
+    values?.map((value) => value.toJson() as Map<String, dynamic>).toList();

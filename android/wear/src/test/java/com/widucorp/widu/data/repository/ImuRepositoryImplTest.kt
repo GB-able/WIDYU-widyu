@@ -1,9 +1,11 @@
 package com.widucorp.widu.data.repository
 
+import com.widucorp.widu.data.model.BaroSample
 import com.widucorp.widu.data.model.ClockAnchor
 import com.widucorp.widu.data.model.ImuBatch
 import com.widucorp.widu.data.model.ImuConfig
 import com.widucorp.widu.data.model.ImuSample
+import com.widucorp.widu.data.model.SensorSample
 import com.widucorp.widu.data.source.ClockLocalDataSource
 import com.widucorp.widu.data.source.DeviceInfoLocalDataSource
 import com.widucorp.widu.data.source.ImuConfigLocalDataSource
@@ -103,6 +105,29 @@ class ImuRepositoryImplTest {
             // 끝낼 때 열려 있던 배치(마지막 샘플)도 이어서 보낸다
             remote.sentBatches.map { it.seq } shouldBe listOf(0L, 1L)
             remote.sentBatches.first() shouldBe collected.single()
+        }
+
+    @Test
+    @DisplayName("가속도 묶음이 닫힐 때까지 모인 기압을 그 묶음에 싣고, 기압이 없던 묶음은 null 이다")
+    fun attachesBaroToTheClosingAccBatch() =
+        testScope.runTest {
+            // given
+            start()
+
+            // when — 0초 가속도, 기압 2개(역순 도착), 1초 가속도(묶음 0 닫힘), 2초 가속도(묶음 1 닫힘)
+            emitSampleAt(seconds = 0)
+            local.samples.emit(BaroSample(ONE_SECOND_NS / 2, 1013.5f))
+            local.samples.emit(BaroSample(ONE_SECOND_NS / 4, 1013.25f))
+            emitSampleAt(seconds = 1)
+            emitSampleAt(seconds = 2)
+
+            // then
+            val baro = collected[0].baro!!
+            baro.t0ElapsedNs shouldBe ONE_SECOND_NS / 4
+            baro.dtNs.toList() shouldBe listOf(ONE_SECOND_NS / 4)
+            baro.hpa.toList() shouldBe listOf(1013.25f, 1013.5f)
+            baro.fsHzRequested shouldBe 10
+            collected[1].baro shouldBe null
         }
 
     @Test
@@ -317,15 +342,15 @@ class ImuRepositoryImplTest {
     }
 
     private class FakeImuLocalDataSource : ImuLocalDataSource {
-        val samples = MutableSharedFlow<ImuSample>()
+        val samples = MutableSharedFlow<SensorSample>()
 
         /** 취소될 때 센서 FIFO 에서 비워 넘길 샘플. */
-        var drainedOnCancel: List<ImuSample> = emptyList()
+        var drainedOnCancel: List<SensorSample> = emptyList()
 
         override fun samples(
             config: ImuConfig,
-            onDrained: (List<ImuSample>) -> Unit,
-        ): Flow<ImuSample> = samples.onCompletion { onDrained(drainedOnCancel) }
+            onDrained: (List<SensorSample>) -> Unit,
+        ): Flow<SensorSample> = samples.onCompletion { onDrained(drainedOnCancel) }
     }
 
     private class FakeClockLocalDataSource : ClockLocalDataSource {
