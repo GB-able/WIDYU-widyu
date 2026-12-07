@@ -41,6 +41,7 @@ fun PermissionGate(
     val context = LocalContext.current
     val permissionState by permissionViewModel.permissionState.collectAsStateWithLifecycle()
     val onboardingScrollState = rememberScrollState()
+    val restrictedScrollState = rememberScrollState()
 
     var showRuntimePermissionDialog by rememberSaveable { mutableStateOf(false) }
     var showBackgroundPermissionDialog by rememberSaveable { mutableStateOf(false) }
@@ -169,6 +170,7 @@ fun PermissionGate(
                         else -> false
                     }
                 PermissionRestrictedScreen(
+                    scrollState = restrictedScrollState,
                     buttonText = if (goToSettings) "설정으로 이동" else "권한 허용",
                     onActionClick = {
                         when {

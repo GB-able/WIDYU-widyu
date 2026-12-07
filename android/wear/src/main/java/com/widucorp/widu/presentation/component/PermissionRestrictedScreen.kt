@@ -1,5 +1,6 @@
 package com.widucorp.widu.presentation.component
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -22,6 +23,7 @@ import com.widucorp.widu.presentation.theme.WidyuTheme
 
 @Composable
 fun PermissionRestrictedScreen(
+    scrollState: ScrollState,
     buttonText: String,
     onActionClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -31,7 +33,7 @@ fun PermissionRestrictedScreen(
             modifier =
                 modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .padding(horizontal = 16.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -80,6 +82,10 @@ fun PermissionRestrictedScreen(
 @Composable
 private fun PermissionRestrictedScreenPreview() {
     WidyuTheme {
-        PermissionRestrictedScreen(buttonText = "권한 허용", onActionClick = {})
+        PermissionRestrictedScreen(
+            scrollState = rememberScrollState(),
+            buttonText = "권한 허용",
+            onActionClick = {},
+        )
     }
 }
