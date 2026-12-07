@@ -12,6 +12,7 @@ import 'package:widyu/app/route/user_session_scope.dart';
 import 'package:widyu/core/log/log.dart';
 import 'package:widyu/core/network/token_manager.dart';
 import 'package:widyu/core/ui/widget/bot_nav.dart';
+import 'package:widyu/core/ui/widget/tab_slide_container.dart';
 import 'package:widyu/core/util/show_toast.dart';
 import 'package:widyu/feature/album/album_screen.dart';
 import 'package:widyu/feature/album/manage_post/manage_post_screen.dart';
@@ -122,9 +123,11 @@ class CustomRouter {
             route: AppRoute.medicationCamera,
             builder: (_, state) => state.extra is Map
                 ? MedicationCameraScreen(
-                    group: Map<String, dynamic>.from(state.extra as Map))
+                    group: Map<String, dynamic>.from(state.extra as Map),
+                  )
                 : const Scaffold(
-                    body: Center(child: Text('복용 정보를 확인할 수 없어요.'))),
+                    body: Center(child: Text('복용 정보를 확인할 수 없어요.')),
+                  ),
           ),
           CustomGoRoute.fadeRoute(
             route: AppRoute.safetyCheck,
@@ -132,7 +135,12 @@ class CustomRouter {
                 ? SafetyCheckScreen(incidentId: state.extra as String)
                 : const Scaffold(body: Center(child: Text('확인 요청을 찾을 수 없어요.'))),
           ),
-          StatefulShellRoute.indexedStack(
+          StatefulShellRoute(
+            navigatorContainerBuilder: (context, navigationShell, children) =>
+                TabSlideContainer(
+                  currentIndex: navigationShell.currentIndex,
+                  children: children,
+                ),
             branches: [
               StatefulShellBranch(
                 routes: [
