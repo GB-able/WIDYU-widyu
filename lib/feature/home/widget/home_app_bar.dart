@@ -16,17 +16,9 @@ class _HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
         '위듀',
         style: MyTypo.kccTitle.copyWith(color: MyColor.black),
       ),
-      actions: [
-        GestureDetector(
-          onTap: () => context.push(AppRoute.notification.path),
-          child: WiduIcon(
-            icon: Assets.icons.ic22Notification,
-            width: 22,
-            height: 22,
-            color: MyColor.black,
-          ),
-        ),
-        const SizedBox(width: 16),
+      actions: const [
+        NotificationBell(color: MyColor.black),
+        SizedBox(width: 16),
       ],
     );
   }

@@ -183,13 +183,6 @@ MyPageRepository myPageRepository(Ref ref) => MyPageRepositoryImpl(
       remoteDataSource: MyPageRemoteDataSourceImpl(apiClient: ApiClient()),
     );
 
-@Riverpod(keepAlive: true)
-NotificationRepository notificationRepository(Ref ref) =>
-    NotificationRepositoryImpl(
-      remoteDataSource:
-          NotificationRemoteDataSourceImpl(apiClient: ApiClient()),
-    );
-
 /// 걸음 데이터베이스·Health 설정을 세션이 바뀌어도 다시 하지 않도록 앱 수명으로 둔다.
 @Riverpod(keepAlive: true)
 WalkLocalDataSource walkLocalDataSource(Ref ref) => WalkLocalDataSourceImpl();
@@ -210,6 +203,16 @@ FcmTokenService fcmTokenService(Ref ref) {
 PointRepository pointRepository(Ref ref) {
   final repository = PointRepositoryImpl(
     remoteDataSource: PointRemoteDataSourceImpl(apiClient: ApiClient()),
+  );
+  ref.onDispose(repository.dispose);
+  return repository;
+}
+
+@riverpod
+NotificationRepository notificationRepository(Ref ref) {
+  final repository = NotificationRepositoryImpl(
+    remoteDataSource: NotificationRemoteDataSourceImpl(apiClient: ApiClient()),
+    signals: ref.watch(refreshSignalsProvider),
   );
   ref.onDispose(repository.dispose);
   return repository;

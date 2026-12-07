@@ -8,8 +8,10 @@ import 'package:widyu/core/data/repository/goal/walk_repository.dart';
 import 'package:widyu/core/data/repository/heartRate/heart_rate_repository.dart';
 import 'package:widyu/core/data/repository/home/home_repository.dart';
 import 'package:widyu/core/data/repository/location/location_repository.dart';
-import 'package:widyu/core/data/repository/notification/notification_repository.dart';
+import 'package:widyu/core/data/repository/notification/notification_repository_impl.dart';
+import 'package:widyu/core/data/source/notification/notification_remote_data_source.dart';
 import 'package:widyu/core/di/providers.dart';
+import 'package:widyu/core/model/api/api_response.dart';
 import 'package:widyu/core/model/api/api_result.dart';
 import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
 import 'package:widyu/core/model/heartRate/heart_rate_response.dart';
@@ -17,7 +19,6 @@ import 'package:widyu/core/model/home/senior_card.dart';
 import 'package:widyu/core/model/location/user_location.dart';
 import 'package:widyu/core/model/myPage/user/user.dart';
 import 'package:widyu/core/model/notification/notification.dart' as model;
-import 'package:widyu/core/model/notification/notification_category.dart';
 import 'package:widyu/core/model/notification/notification_page.dart';
 import 'package:widyu/core/model/permission/permission_recovery_prompt.dart';
 import 'package:widyu/core/util/background_location_notice_controller.dart';
@@ -65,14 +66,14 @@ class _Home extends Fake implements HomeRepository {
   }
 }
 
-class _Notification extends Fake implements NotificationRepository {
-  ApiResult<NotificationPage> page = const ApiResult.failure('unused');
+class _Notification extends Fake implements NotificationRemoteDataSource {
+  ApiResponse<NotificationPage> page = _failure('unused');
   Completer<void>? pending;
-  Completer<ApiResult<void>>? read;
+  Completer<ApiResponse<void>>? read;
   int fetches = 0;
 
   @override
-  Future<ApiResult<NotificationPage>> fetchNotificationPage(
+  Future<ApiResponse<NotificationPage>> fetchNotificationPage(
     int? cursor, {
     String? category,
   }) async {
@@ -82,12 +83,12 @@ class _Notification extends Fake implements NotificationRepository {
   }
 
   @override
-  Future<ApiResult<void>> readNotification(int notificationId) => read!.future;
-
-  @override
-  Future<ApiResult<List<NotificationCategory>>>
-      fetchNotificationCategories() async => const ApiResult.failure('unused');
+  Future<ApiResponse<void>> readNotification(int notificationId) =>
+      read!.future;
 }
+
+ApiResponse<T> _failure<T>(String message) =>
+    ApiResponse(statusCode: 500, code: 'ERROR', message: message);
 
 class _HeartRate extends Fake implements HeartRateRepository {
   // 테스트 하나가 끝나면 함께 버려지는 가짜 스트림이라 닫지 않는다.
@@ -179,7 +180,15 @@ class _Harness {
     container = ProviderContainer.test(overrides: [
       homeRepositoryProvider.overrideWithValue(home),
       userRepositoryProvider.overrideWithValue(user),
-      notificationRepositoryProvider.overrideWithValue(notification),
+      // 안 읽은 알림 상태는 저장소가 관리하므로 실제 저장소에 가짜 데이터 소스를 넣는다.
+      notificationRepositoryProvider.overrideWith((ref) {
+        final repository = NotificationRepositoryImpl(
+          remoteDataSource: notification,
+          signals: ref.watch(refreshSignalsProvider),
+        );
+        ref.onDispose(repository.dispose);
+        return repository;
+      }),
       heartRateRepositoryProvider.overrideWithValue(heartRate),
       locationRepositoryProvider.overrideWithValue(location),
       walkRepositoryProvider.overrideWithValue(walk),
@@ -211,6 +220,8 @@ class _Harness {
         return true;
       }),
     ]);
+    // 앱에서 UserSessionScope가 하듯 세션 저장소를 붙잡아 둔다.
+    container.listen(notificationRepositoryProvider, (_, __) {});
     container.listen(homeViewModelProvider, (_, __) {});
     vm = container.read(homeViewModelProvider.notifier);
   }
@@ -544,17 +555,21 @@ void main() {
     test('알림 읽음 실패 응답 전에 폐기되면 목록을 되돌리지 않는다', () async {
       final h = _Harness();
       h.notification
-        ..page = const ApiResult.success(NotificationPage(
-          notifications: [
-            model.Notification(
-              notificationId: 1,
-              category: 'GOAL',
-              title: '알림',
-              createdAt: '',
-            ),
-          ],
-          hasNext: false,
-        ))
+        ..page = ApiResponse(
+            statusCode: 200,
+            code: 'OK',
+            message: '',
+            data: const NotificationPage(
+              notifications: [
+                model.Notification(
+                  notificationId: 1,
+                  category: 'GOAL',
+                  title: '알림',
+                  createdAt: '',
+                ),
+              ],
+              hasNext: false,
+            ))
         ..read = Completer();
       await h.initialize();
       expect(h.state.notifications, hasLength(1));
@@ -562,7 +577,7 @@ void main() {
       final read = h.vm.markNotificationAsRead(1);
       expect(h.state.notifications, isEmpty);
       h.dispose();
-      h.notification.read!.complete(const ApiResult.failure('error'));
+      h.notification.read!.complete(_failure('error'));
       // 가드가 없으면 폐기된 state를 읽다가 예외가 난다.
       await read;
       expect(h.events, isEmpty);

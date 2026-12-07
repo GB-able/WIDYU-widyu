@@ -11,6 +11,7 @@ import 'package:widyu/core/ui/widget/widu_icon.dart';
 import 'package:widyu/feature/album/calendar/calendar_tab_view.dart';
 import 'package:widyu/feature/album/feed/feed_tab_view.dart';
 import 'package:widyu/feature/album/photo/photo_tab_view.dart';
+import 'package:widyu/feature/notification/notification_bell.dart';
 import 'package:widyu/gen/assets.gen.dart';
 
 class AlbumScreen extends ConsumerStatefulWidget {
@@ -45,19 +46,11 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(
+      appBar: const CustomAppBar(
         canBack: false,
         title: '앨범 위듀',
         actions: [
-          GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () => context.push(AppRoute.notification.path),
-            child: WiduIcon(
-              icon: Assets.icons.ic22Notification,
-              width: 22,
-              color: MyColor.grey600,
-            ),
-          ),
+          NotificationBell(color: MyColor.grey600),
         ],
       ),
       body: SafeArea(

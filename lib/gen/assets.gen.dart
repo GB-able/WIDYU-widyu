@@ -196,10 +196,6 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ic_22_more.svg
   SvgGenImage get ic22More => const SvgGenImage('assets/icons/ic_22_more.svg');
 
-  /// File path: assets/icons/ic_22_notification.svg
-  SvgGenImage get ic22Notification =>
-      const SvgGenImage('assets/icons/ic_22_notification.svg');
-
   /// File path: assets/icons/ic_24_album.svg
   SvgGenImage get ic24Album =>
       const SvgGenImage('assets/icons/ic_24_album.svg');
@@ -278,6 +274,10 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ic_24_notification.svg
   SvgGenImage get ic24Notification =>
       const SvgGenImage('assets/icons/ic_24_notification.svg');
+
+  /// File path: assets/icons/ic_24_notification_badge.svg
+  SvgGenImage get ic24NotificationBadge =>
+      const SvgGenImage('assets/icons/ic_24_notification_badge.svg');
 
   /// File path: assets/icons/ic_24_phone.svg
   SvgGenImage get ic24Phone =>
@@ -395,7 +395,6 @@ class $AssetsIconsGen {
         ic22ChevronRight,
         ic22Close,
         ic22More,
-        ic22Notification,
         ic24Album,
         ic24ArrowLeftBold,
         ic24Back,
@@ -417,6 +416,7 @@ class $AssetsIconsGen {
         ic24Location,
         ic24More,
         ic24Notification,
+        ic24NotificationBadge,
         ic24Phone,
         ic24Plus,
         ic24PlusOrange,
@@ -495,25 +495,9 @@ class $AssetsImagesGen {
   AssetGenImage get img238Medicine =>
       const AssetGenImage('assets/images/img_238_medicine.png');
 
-  /// File path: assets/images/img_24_album.png
-  AssetGenImage get img24Album =>
-      const AssetGenImage('assets/images/img_24_album.png');
-
   /// File path: assets/images/img_24_health.png
   AssetGenImage get img24Health =>
       const AssetGenImage('assets/images/img_24_health.png');
-
-  /// File path: assets/images/img_24_location.png
-  AssetGenImage get img24Location =>
-      const AssetGenImage('assets/images/img_24_location.png');
-
-  /// File path: assets/images/img_24_medicine.png
-  AssetGenImage get img24Medicine =>
-      const AssetGenImage('assets/images/img_24_medicine.png');
-
-  /// File path: assets/images/img_24_walk.png
-  AssetGenImage get img24Walk =>
-      const AssetGenImage('assets/images/img_24_walk.png');
 
   /// File path: assets/images/img_24_warning.png
   AssetGenImage get img24Warning =>
@@ -610,11 +594,7 @@ class $AssetsImagesGen {
         img20Point,
         img238Calendar,
         img238Medicine,
-        img24Album,
         img24Health,
-        img24Location,
-        img24Medicine,
-        img24Walk,
         img24Warning,
         img288LogoSplash,
         img28Point,

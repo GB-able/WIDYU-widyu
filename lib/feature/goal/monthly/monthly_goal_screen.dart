@@ -4,9 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:table_calendar/table_calendar.dart';
-import 'package:widyu/app/route/app_route.dart';
 import 'package:widyu/core/di/providers.dart';
 import 'package:widyu/core/model/goal/hospital/daily_health_schedule.dart';
 import 'package:widyu/core/model/goal/monthly/daily_medicine_schedule.dart';
@@ -24,6 +22,7 @@ import 'package:widyu/feature/goal/monthly/monthly_goal_view_model.dart';
 import 'package:widyu/feature/goal/widget/health_timeline_card.dart';
 import 'package:widyu/feature/goal/widget/medicine_timeline_card.dart';
 import 'package:widyu/feature/goal/widget/walk_donut_card.dart';
+import 'package:widyu/feature/notification/notification_bell.dart';
 import 'package:widyu/gen/assets.gen.dart';
 
 part 'widget/monthly_calendar.dart';
@@ -150,18 +149,10 @@ class _MonthlyGoalScreenState extends ConsumerState<MonthlyGoalScreen>
 
     return Scaffold(
       backgroundColor: MyColor.white,
-      appBar: CustomAppBar(
+      appBar: const CustomAppBar(
         title: '월간 목표',
         actions: [
-          GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () => context.push(AppRoute.notification.path),
-            child: WiduIcon(
-              icon: Assets.icons.ic22Notification,
-              width: 22,
-              color: MyColor.grey600,
-            ),
-          ),
+          NotificationBell(color: MyColor.grey600),
         ],
       ),
       body: Stack(

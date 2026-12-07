@@ -8,11 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:widyu/core/data/repository/goal/goal_repository.dart';
 import 'package:widyu/core/data/repository/goal/medication_repository.dart';
+import 'package:widyu/core/data/repository/notification/notification_repository.dart';
 import 'package:widyu/core/di/providers.dart';
 import 'package:widyu/core/model/api/api_result.dart';
 import 'package:widyu/core/model/goal/hospital/daily_health_schedule.dart';
 import 'package:widyu/core/model/goal/monthly/daily_medicine_schedule.dart';
 import 'package:widyu/core/model/goal/monthly/walk_daily.dart';
+import 'package:widyu/core/model/notification/notification.dart' as model;
 import 'package:widyu/core/util/refresh_signals.dart';
 import 'package:widyu/feature/goal/monthly/monthly_goal_screen.dart';
 import 'package:widyu/feature/goal/monthly/monthly_goal_ui_state.dart';
@@ -53,6 +55,15 @@ class _Goal extends Fake implements GoalRepository {
     required int month,
   }) async =>
       walksFail ? const ApiResult.failure('실패') : const ApiResult.success([]);
+}
+
+class _Notification extends Fake implements NotificationRepository {
+  @override
+  Stream<List<model.Notification>> get unreadNotifications =>
+      const Stream.empty();
+
+  @override
+  List<model.Notification> get currentUnreadNotifications => const [];
 }
 
 class _Medication extends Fake implements MedicationRepository {
@@ -106,6 +117,8 @@ void main() {
         overrides: [
           goalRepositoryProvider.overrideWithValue(_Goal()),
           medicationRepositoryProvider.overrideWithValue(_Medication()),
+          // 앱 바 알림 뱃지가 실제 서버로 조회하지 않게 막는다.
+          notificationRepositoryProvider.overrideWithValue(_Notification()),
         ],
         child: const MaterialApp(home: MonthlyGoalScreen()),
       ));
@@ -314,6 +327,8 @@ void main() {
         overrides: [
           goalRepositoryProvider.overrideWithValue(goal),
           medicationRepositoryProvider.overrideWithValue(_Medication()),
+          // 앱 바 알림 뱃지가 실제 서버로 조회하지 않게 막는다.
+          notificationRepositoryProvider.overrideWithValue(_Notification()),
         ],
         child: const MaterialApp(home: MonthlyGoalScreen()),
       ));
