@@ -29,10 +29,20 @@ class NotificationRepositoryImpl implements NotificationRepository {
     unawaited(Future.microtask(refreshUnread));
   }
 
+  /// 남은 안 읽은 알림이 이 개수 이하가 되면 다음 페이지를 미리 받는다.
+  /// 비기 전에 이어 붙여 배너와 뱃지가 깜빡이지 않게 한다.
+  static const _prefetchThreshold = 3;
+
   // 읽음 처리로 빼는 즉시 배너와 뱃지에 반영되도록 동기로 전달한다.
   final _unread =
       BehaviorSubject<List<Notification>>.seeded(const [], sync: true);
   Future<bool>? _fetchingUnread;
+  Future<void>? _fetchingMoreUnread;
+  int? _nextUnreadCursor;
+  // 첫 페이지를 다시 받을 때마다 올라간다. 그 전에 시작한 다음 페이지 응답은 버린다.
+  int _unreadGeneration = 0;
+  // 읽음 요청이 끝나지 않은 알림. 그 사이 받은 응답에 섞여 다시 보이지 않게 뺀다.
+  final _reading = <int>{};
   bool _disposed = false;
 
   @override
@@ -54,17 +64,62 @@ class NotificationRepositoryImpl implements NotificationRepository {
   }
 
   @override
-  Future<bool> refreshUnread() => _fetchingUnread ??=
-      _fetchUnread().whenComplete(() => _fetchingUnread = null);
+  Future<bool> refreshUnread() =>
+      _fetchingUnread ??= _fetchUnread().whenComplete(() {
+        _fetchingUnread = null;
+        _prefetchUnreadIfLow();
+      });
 
   Future<bool> _fetchUnread() async {
     if (_disposed) return false;
+    final generation = ++_unreadGeneration;
     final result = await fetchNotificationPage(null, category: 'UNREAD');
-    if (_disposed || result is! Success) return false;
+    if (_disposed || generation != _unreadGeneration || result is! Success) {
+      return false;
+    }
 
-    _emitUnread((result as Success<NotificationPage>).data.notifications);
+    final page = (result as Success<NotificationPage>).data;
+    _nextUnreadCursor = page.hasNext ? page.nextCursor : null;
+    _emitUnread(_withoutReading(page.notifications));
     return true;
   }
+
+  void _prefetchUnreadIfLow() {
+    if (_disposed ||
+        _nextUnreadCursor == null ||
+        _fetchingUnread != null ||
+        _fetchingMoreUnread != null ||
+        currentUnreadNotifications.length > _prefetchThreshold) {
+      return;
+    }
+    _fetchingMoreUnread = _fetchMoreUnread(_nextUnreadCursor!)
+        .whenComplete(() => _fetchingMoreUnread = null);
+  }
+
+  Future<void> _fetchMoreUnread(int cursor) async {
+    final generation = _unreadGeneration;
+    final result = await fetchNotificationPage(cursor, category: 'UNREAD');
+    if (_disposed || generation != _unreadGeneration || result is! Success) {
+      return;
+    }
+
+    final page = (result as Success<NotificationPage>).data;
+    _nextUnreadCursor = page.hasNext ? page.nextCursor : null;
+    final current = currentUnreadNotifications;
+    final shown = current.map((it) => it.notificationId).toSet();
+    _emitUnread([
+      ...current,
+      ..._withoutReading(page.notifications)
+          .where((it) => !shown.contains(it.notificationId)),
+    ]);
+    // 받은 페이지가 읽는 중인 알림뿐이었으면 남은 개수가 여전히 적다.
+    scheduleMicrotask(_prefetchUnreadIfLow);
+  }
+
+  List<Notification> _withoutReading(List<Notification> notifications) =>
+      notifications
+          .where((it) => !_reading.contains(it.notificationId))
+          .toList();
 
   @override
   Future<ApiResult<List<NotificationSetting>>>
@@ -94,16 +149,17 @@ class NotificationRepositoryImpl implements NotificationRepository {
     final index =
         unread.indexWhere((it) => it.notificationId == notificationId);
     final removed = index == -1 ? null : unread[index];
-    if (removed != null) _emitUnread([...unread]..removeAt(index));
+    _reading.add(notificationId);
+    if (removed != null) {
+      _emitUnread([...unread]..removeAt(index));
+      _prefetchUnreadIfLow();
+    }
 
     final result =
         await _remoteDataSource.readNotification(notificationId).toApiResult();
+    _reading.remove(notificationId);
     if (result is Success) {
       WiduLog.data.i('알림 읽음 처리 성공 notificationId=$notificationId');
-      // 첫 페이지를 다 읽었어도 뒤에 안 읽은 알림이 남아 있을 수 있다.
-      if (removed != null && currentUnreadNotifications.isEmpty) {
-        unawaited(refreshUnread());
-      }
       return result;
     }
     if (removed != null && !_disposed) {
