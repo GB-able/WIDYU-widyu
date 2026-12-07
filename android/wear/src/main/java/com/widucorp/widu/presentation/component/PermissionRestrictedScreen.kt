@@ -1,6 +1,5 @@
 package com.widucorp.widu.presentation.component
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,11 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Button
 import androidx.wear.compose.material.ButtonDefaults
 import androidx.wear.compose.material.Text
+import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import com.widucorp.widu.presentation.theme.WidyuTheme
 
 @Composable
@@ -75,10 +74,7 @@ fun PermissionRestrictedScreen(
     }
 }
 
-@Preview(
-    showBackground = true,
-    uiMode = Configuration.UI_MODE_TYPE_WATCH,
-)
+@WearPreviewDevices
 @Composable
 private fun PermissionRestrictedScreenPreview() {
     WidyuTheme {

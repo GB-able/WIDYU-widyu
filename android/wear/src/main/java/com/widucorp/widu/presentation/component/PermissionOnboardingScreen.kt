@@ -1,6 +1,5 @@
 package com.widucorp.widu.presentation.component
 
-import android.content.res.Configuration
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,12 +22,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Button
 import androidx.wear.compose.material.ButtonDefaults
 import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
+import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import com.widucorp.widu.R
 import com.widucorp.widu.presentation.theme.WidyuTheme
 
@@ -50,7 +49,10 @@ fun PermissionOnboardingScreen(
         Text(
             text = "필수 권한 안내",
             color = WidyuTheme.colors.white,
-            style = WidyuTheme.typography.semibold16.toTextStyle(),
+            style =
+                WidyuTheme.typography.semibold16
+                    .copy(fontSize = 15.dp, lineHeight = 21.dp)
+                    .toTextStyle(),
         )
 
         Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceSmall))
@@ -69,12 +71,11 @@ fun PermissionOnboardingScreen(
         Column(
             modifier =
                 Modifier
-                    .size(width = 128.dp, height = 64.dp)
+                    .width(137.dp)
                     .background(
                         color = WidyuTheme.colors.gray900,
                         shape = RoundedCornerShape(10.dp),
-                    ).padding(WidyuTheme.spacing.spaceSmall),
-            verticalArrangement = Arrangement.Center,
+                    ).padding(WidyuTheme.spacing.spaceLarge),
         ) {
             PermissionContent(
                 resId = R.drawable.ic_notification,
@@ -82,7 +83,7 @@ fun PermissionOnboardingScreen(
                 description = "측정 상태 알림",
             )
 
-            Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceXSmall))
+            Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceMedium))
 
             PermissionContent(
                 resId = R.drawable.ic_heart_rate,
@@ -118,7 +119,10 @@ fun PermissionOnboardingScreen(
             Text(
                 text = "확인",
                 color = WidyuTheme.colors.white,
-                style = WidyuTheme.typography.semibold12.toTextStyle(),
+                style =
+                    WidyuTheme.typography.semibold12
+                        .copy(fontSize = 13.dp, lineHeight = 21.dp)
+                        .toTextStyle(),
             )
         }
     }
@@ -148,7 +152,10 @@ private fun PermissionContent(
             Text(
                 text = title,
                 color = WidyuTheme.colors.white,
-                style = WidyuTheme.typography.semibold10.toTextStyle(),
+                style =
+                    WidyuTheme.typography.semibold10
+                        .copy(fontSize = 11.dp, lineHeight = 16.dp)
+                        .toTextStyle(),
             )
 
             Spacer(modifier = Modifier.height(WidyuTheme.spacing.space2XSmall))
@@ -156,16 +163,16 @@ private fun PermissionContent(
             Text(
                 text = description,
                 color = WidyuTheme.colors.gray500,
-                style = WidyuTheme.typography.medium8.toTextStyle(),
+                style =
+                    WidyuTheme.typography.medium8
+                        .copy(fontSize = 9.dp, lineHeight = 13.dp)
+                        .toTextStyle(),
             )
         }
     }
 }
 
-@Preview(
-    showBackground = true,
-    uiMode = Configuration.UI_MODE_TYPE_WATCH,
-)
+@WearPreviewDevices
 @Composable
 private fun PermissionOnboardingScreenPreview() {
     WidyuTheme {
