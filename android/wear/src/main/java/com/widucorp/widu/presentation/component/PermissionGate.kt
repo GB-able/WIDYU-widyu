@@ -127,7 +127,7 @@ fun PermissionGate(
         },
         onDismiss = { showBackgroundPermissionDialog = false },
         title = "항상 허용 권한 요청",
-        description = "앱을 닫아도 심박수를 측정하려면\n심박수 데이터 접근을\n'항상 허용'으로 설정해야 해요.\n설정으로 이동해 주세요.",
+        description = "앱을 닫아도\n심박수를 측정하려면\n심박수 데이터 접근을\n'항상 허용'으로\n설정해야 해요.\n설정으로 이동해 주세요.",
     )
 
     PermissionDialog(
@@ -138,7 +138,7 @@ fun PermissionGate(
         },
         onDismiss = { showRuntimePermissionDialog = false },
         title = "권한 설정 필요",
-        description = "심박수 측정을 위해\n알림과 심박수 권한이 필요해요.\n설정으로 이동해\n권한을 허용해 주세요.",
+        description = "심박수 측정을 위해\n알림과 심박수\n권한이 필요해요.\n설정으로 이동해\n권한을 허용해 주세요.",
     )
 
     when (permissionState) {

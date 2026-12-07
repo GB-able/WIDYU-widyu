@@ -26,50 +26,52 @@ fun PermissionRestrictedScreen(
     onActionClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = "권한이 필요해요",
-            color = WidyuTheme.colors.white,
-            style = WidyuTheme.typography.semibold16.toTextStyle(),
-        )
-
-        Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceSmall))
-
-        Text(
-            text = "심박수 측정 기능을\n사용할 수 없어요.\n알림과 심박수 권한을\n허용해 주세요.",
-            color = WidyuTheme.colors.gray500,
-            style =
-                WidyuTheme.typography.medium12
-                    .copy(lineHeight = 16.dp, textAlign = TextAlign.Center)
-                    .toTextStyle(),
-        )
-
-        Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceMedium))
-
-        Button(
-            onClick = onActionClick,
-            modifier = Modifier.size(width = 100.dp, height = 28.dp),
-            colors =
-                ButtonDefaults.buttonColors(
-                    backgroundColor = WidyuTheme.colors.primary,
-                    disabledBackgroundColor = WidyuTheme.colors.gray500,
-                    contentColor = WidyuTheme.colors.white,
-                    disabledContentColor = WidyuTheme.colors.white,
-                ),
+    PermissionContentScale {
+        Column(
+            modifier =
+                modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = buttonText,
+                text = "권한이 필요해요",
                 color = WidyuTheme.colors.white,
-                style = WidyuTheme.typography.semibold12.toTextStyle(),
+                style = WidyuTheme.typography.semibold16.toTextStyle(),
             )
+
+            Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceSmall))
+
+            Text(
+                text = "심박수 측정 기능을\n사용할 수 없어요.\n알림과 심박수 권한을\n허용해 주세요.",
+                color = WidyuTheme.colors.gray500,
+                style =
+                    WidyuTheme.typography.medium12
+                        .copy(lineHeight = 16.dp, textAlign = TextAlign.Center)
+                        .toTextStyle(),
+            )
+
+            Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceMedium))
+
+            Button(
+                onClick = onActionClick,
+                modifier = Modifier.size(width = 100.dp, height = 28.dp),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        backgroundColor = WidyuTheme.colors.primary,
+                        disabledBackgroundColor = WidyuTheme.colors.gray500,
+                        contentColor = WidyuTheme.colors.white,
+                        disabledContentColor = WidyuTheme.colors.white,
+                    ),
+            ) {
+                Text(
+                    text = buttonText,
+                    color = WidyuTheme.colors.white,
+                    style = WidyuTheme.typography.semibold12.toTextStyle(),
+                )
+            }
         }
     }
 }

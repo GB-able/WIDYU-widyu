@@ -16,15 +16,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.Button
 import androidx.wear.compose.material.ButtonDefaults
@@ -34,20 +31,13 @@ import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import com.widucorp.widu.R
 import com.widucorp.widu.presentation.theme.WidyuTheme
 
-// 고정 배율이라 큰 워치(약 225dp)에서는 화면 대비 조금 작다. 맞추려면 screenWidthDp 기준으로 계산한다
-private const val CONTENT_SCALE = 1.2f
-
 @Composable
 fun PermissionOnboardingScreen(
     scrollState: ScrollState,
     onConfirmClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 디자인(396px 프레임 ÷ 2)을 그대로 옮기면 실제 워치에서 작게 보여 비율을 유지한 채 전체를 키운다
-    val density = LocalDensity.current
-    CompositionLocalProvider(
-        LocalDensity provides Density(density.density * CONTENT_SCALE, density.fontScale),
-    ) {
+    PermissionContentScale {
         Column(
             modifier =
                 modifier
