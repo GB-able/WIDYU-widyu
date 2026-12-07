@@ -30,6 +30,7 @@ import 'package:widyu/core/util/medication_verification_launcher.dart';
 import 'package:widyu/core/util/show_toast.dart';
 import 'package:widyu/feature/home/home_ui_event.dart';
 import 'package:widyu/feature/home/home_view_model.dart';
+import 'package:widyu/feature/notification/notification_bell.dart';
 import 'package:widyu/feature/permission/permission_ui_model.dart';
 import 'package:widyu/gen/assets.gen.dart';
 

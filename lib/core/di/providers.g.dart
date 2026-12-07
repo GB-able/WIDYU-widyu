@@ -572,50 +572,6 @@ final class MyPageRepositoryProvider extends $FunctionalProvider<
 
 String _$myPageRepositoryHash() => r'1910e80d8cbee0798a544ac86c7ac52db86c5a5b';
 
-@ProviderFor(notificationRepository)
-final notificationRepositoryProvider = NotificationRepositoryProvider._();
-
-final class NotificationRepositoryProvider extends $FunctionalProvider<
-    NotificationRepository,
-    NotificationRepository,
-    NotificationRepository> with $Provider<NotificationRepository> {
-  NotificationRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'notificationRepositoryProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
-
-  @override
-  String debugGetCreateSourceHash() => _$notificationRepositoryHash();
-
-  @$internal
-  @override
-  $ProviderElement<NotificationRepository> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  NotificationRepository create(Ref ref) {
-    return notificationRepository(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(NotificationRepository value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<NotificationRepository>(value),
-    );
-  }
-}
-
-String _$notificationRepositoryHash() =>
-    r'e59172e6296123e2fe2b667dda942d13de4c4ddb';
-
 /// 걸음 데이터베이스·Health 설정을 세션이 바뀌어도 다시 하지 않도록 앱 수명으로 둔다.
 
 @ProviderFor(walkLocalDataSource)
@@ -744,6 +700,50 @@ final class PointRepositoryProvider extends $FunctionalProvider<PointRepository,
 }
 
 String _$pointRepositoryHash() => r'9611fb3a6463d798c96bfe675ec44adef3812bee';
+
+@ProviderFor(notificationRepository)
+final notificationRepositoryProvider = NotificationRepositoryProvider._();
+
+final class NotificationRepositoryProvider extends $FunctionalProvider<
+    NotificationRepository,
+    NotificationRepository,
+    NotificationRepository> with $Provider<NotificationRepository> {
+  NotificationRepositoryProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'notificationRepositoryProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$notificationRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<NotificationRepository> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  NotificationRepository create(Ref ref) {
+    return notificationRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NotificationRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NotificationRepository>(value),
+    );
+  }
+}
+
+String _$notificationRepositoryHash() =>
+    r'243015f356e7715da3cfa345a7139c831f61851b';
 
 @ProviderFor(userRepository)
 final userRepositoryProvider = UserRepositoryProvider._();

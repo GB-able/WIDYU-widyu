@@ -8,7 +8,6 @@ import 'package:widyu/core/data/repository/location/location_repository.dart';
 import 'package:widyu/core/data/repository/notification/notification_repository.dart';
 import 'package:widyu/core/data/repository/user/user_repository.dart';
 import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/log/log.dart';
 import 'package:widyu/core/model/api/api_result.dart';
 import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
 import 'package:widyu/core/model/heartRate/heart_rate_response.dart';
@@ -16,7 +15,6 @@ import 'package:widyu/core/model/heartRate/heart_rate_status.dart';
 import 'package:widyu/core/model/home/medication_status.dart';
 import 'package:widyu/core/model/home/senior_card.dart';
 import 'package:widyu/core/model/location/user_location.dart';
-import 'package:widyu/core/model/notification/notification_page.dart';
 import 'package:widyu/core/model/notification/notification_type.dart';
 import 'package:widyu/core/model/permission/permission_recovery_prompt.dart';
 import 'package:widyu/core/model/permission/permission_type.dart';
@@ -97,6 +95,13 @@ class HomeViewModel extends _$HomeViewModel {
 
   void _start() {
     if (!ref.mounted) return;
+    // 배너는 앱 바 뱃지와 같은 안 읽은 알림을 본다. 알림 화면에서 읽은 것도 여기로 들어온다.
+    // 구독하면 최신 값이 바로 전달되므로 build() 중에 state를 쓰지 않도록 build() 뒤에 구독한다.
+    final unread = _notificationRepository.unreadNotifications.listen(
+      (notifications) =>
+          state = state.copyWith(notifications: notifications.toUiModel()),
+    );
+    ref.onDispose(unread.cancel);
     final userLoading = _observeUser();
     _observeWatchConnection();
     unawaited(Future.wait([
@@ -113,20 +118,16 @@ class HomeViewModel extends _$HomeViewModel {
         .medicationChanges
         .listen((_) => unawaited(_fetchSeniorCard()));
     ref.onDispose(medicationChanges.cancel);
-    // 보호자가 건강 일정·걷기 목표를 바꿨으면 카드를, 화면에 보이는 푸시가 오면 알림을 다시 받는다.
+    // 보호자가 건강 일정·걷기 목표를 바꿨으면 카드를 다시 받는다. 알림은 UnreadNotifications가 다시 받는다.
     final signals = ref.read(refreshSignalsProvider);
     final pushes = signals.messages.listen((message) {
       if (NotificationType.anyMatches(_seniorCardTypes, message.data)) {
         unawaited(_fetchSeniorCard(silent: true));
       }
-      if (message.notification != null) {
-        unawaited(_fetchNotification(silent: true));
-      }
     });
     ref.onDispose(pushes.cancel);
     final resumes = signals.resumes.listen((_) {
       unawaited(_fetchSeniorCard(silent: true));
-      unawaited(_fetchNotification(silent: true));
     });
     ref.onDispose(resumes.cancel);
     // 갱신용 타이머
@@ -235,27 +236,11 @@ class HomeViewModel extends _$HomeViewModel {
   }
 
   Future<void> markNotificationAsRead(int notificationId) async {
-    final previous = state.notifications;
-    final index = previous.indexWhere(
-      (it) => it.notificationId == notificationId,
-    );
-    if (index == -1) return;
-
-    final removed = previous[index];
-    state = state.copyWith(notifications: [...previous]..removeAt(index));
-
     final result =
         await _notificationRepository.readNotification(notificationId);
-    if (result is Success) {
-      WiduLog.ui.i('알림 읽음 처리 성공 notificationId=$notificationId');
-      return;
+    if (result is! Success && ref.mounted) {
+      _emit(const MarkNotificationAsReadFailure());
     }
-    if (!ref.mounted) return;
-
-    final current = [...state.notifications];
-    current.insert(index.clamp(0, current.length), removed);
-    _emit(const MarkNotificationAsReadFailure());
-    state = state.copyWith(notifications: current);
   }
 
   /// 건강 일정 장소로 향하는 카카오맵 길찾기를 연다.
@@ -356,19 +341,10 @@ class HomeViewModel extends _$HomeViewModel {
     });
   }
 
-  /// [silent]이면 로딩 표시와 실패 토스트 없이 갱신한다.
-  Future<void> _fetchNotification({bool silent = false}) async {
-    if (!silent) state = state.copyWith(isNotificationLoading: true);
-
-    final result = await _notificationRepository.fetchNotificationPage(null);
+  Future<void> _fetchNotification() async {
+    final success = await _notificationRepository.refreshUnread();
     if (!ref.mounted) return;
-    if (result is Success) {
-      final data = (result as Success<NotificationPage>).data;
-      final notifications = data.notifications;
-      state = state.copyWith(notifications: notifications.toUiModel());
-    } else if (!silent) {
-      _emit(const FetchNotificationFailure());
-    }
+    if (!success) _emit(const FetchNotificationFailure());
     state = state.copyWith(isNotificationLoading: false);
   }
 

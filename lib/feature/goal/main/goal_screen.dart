@@ -29,6 +29,7 @@ import 'package:widyu/feature/goal/main/goal_ui_state.dart';
 import 'package:widyu/feature/goal/main/goal_view_model.dart';
 import 'package:widyu/feature/goal/widget/goal_timeline.dart';
 import 'package:widyu/feature/goal/widget/icon_tile.dart';
+import 'package:widyu/feature/notification/notification_bell.dart';
 import 'package:widyu/gen/assets.gen.dart';
 
 part 'widget/goal_app_bar.dart';
