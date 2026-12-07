@@ -1,5 +1,6 @@
 package com.widucorp.widu.presentation.component
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -29,6 +30,7 @@ import com.widucorp.widu.presentation.theme.WidyuTheme
 @Composable
 fun PermissionDialog(
     showDialog: Boolean,
+    scrollState: ScrollState,
     onNavigateClick: () -> Unit,
     onDismiss: () -> Unit,
     title: String,
@@ -42,6 +44,7 @@ fun PermissionDialog(
     ) {
         PermissionContentScale {
             PermissionDialogContent(
+                scrollState = scrollState,
                 onNavigateClick = onNavigateClick,
                 title = title,
                 description = description,
@@ -53,6 +56,7 @@ fun PermissionDialog(
 
 @Composable
 private fun PermissionDialogContent(
+    scrollState: ScrollState,
     onNavigateClick: () -> Unit,
     title: String,
     description: String,
@@ -61,7 +65,7 @@ private fun PermissionDialogContent(
     Column(
         modifier =
             modifier
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(horizontal = 16.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -120,6 +124,7 @@ private fun PermissionDialogPreview() {
     WidyuTheme {
         PermissionDialog(
             showDialog = true,
+            scrollState = rememberScrollState(),
             onNavigateClick = {},
             onDismiss = {},
             title = "항상 허용 권한 요청",

@@ -42,6 +42,8 @@ fun PermissionGate(
     val permissionState by permissionViewModel.permissionState.collectAsStateWithLifecycle()
     val onboardingScrollState = rememberScrollState()
     val restrictedScrollState = rememberScrollState()
+    val backgroundDialogScrollState = rememberScrollState()
+    val runtimeDialogScrollState = rememberScrollState()
 
     var showRuntimePermissionDialog by rememberSaveable { mutableStateOf(false) }
     var showBackgroundPermissionDialog by rememberSaveable { mutableStateOf(false) }
@@ -122,6 +124,7 @@ fun PermissionGate(
 
     PermissionDialog(
         showDialog = showBackgroundPermissionDialog,
+        scrollState = backgroundDialogScrollState,
         onNavigateClick = {
             openAppSettings(context)
             showBackgroundPermissionDialog = false
@@ -133,6 +136,7 @@ fun PermissionGate(
 
     PermissionDialog(
         showDialog = showRuntimePermissionDialog,
+        scrollState = runtimeDialogScrollState,
         onNavigateClick = {
             openAppSettings(context)
             showRuntimePermissionDialog = false
