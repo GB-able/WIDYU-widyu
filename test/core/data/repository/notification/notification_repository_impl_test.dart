@@ -46,6 +46,7 @@ class _Source extends Fake implements NotificationRemoteDataSource {
 
 void main() {
   late _Source source;
+  late StreamController<void> resumes;
   late NotificationRepositoryImpl repository;
   late List<List<int>> emitted;
 
@@ -55,11 +56,12 @@ void main() {
 
   setUp(() async {
     source = _Source();
+    resumes = StreamController<void>.broadcast();
     repository = NotificationRepositoryImpl(
       remoteDataSource: source,
-      signals: const RefreshSignals(
-        messages: Stream<RemoteMessage>.empty(),
-        resumes: Stream<void>.empty(),
+      signals: RefreshSignals(
+        messages: const Stream<RemoteMessage>.empty(),
+        resumes: resumes.stream,
       ),
     );
     emitted = [];
@@ -69,7 +71,10 @@ void main() {
     await pumpEventQueue();
   });
 
-  tearDown(() => repository.dispose());
+  tearDown(() {
+    repository.dispose();
+    unawaited(resumes.close());
+  });
 
   test('남은 알림이 적어지면 커서로 다음 페이지를 받아 이어 붙여 목록이 비지 않는다', () async {
     source.pages[null]!.complete(_page([1, 2, 3, 4], next: 4));
@@ -118,5 +123,23 @@ void main() {
     source.pages[3]!.complete(_page([4, 5]));
     await pumpEventQueue();
     expect(ids(), [10, 11, 12, 13]);
+  });
+
+  test('조회 중에 온 갱신 신호는 끝난 뒤 한 번만 더 조회하고, 일반 호출은 진행 중인 조회에 합친다', () async {
+    unawaited(repository.refreshUnread());
+    expect(source.requested, [null]);
+
+    resumes
+      ..add(null)
+      ..add(null);
+    await pumpEventQueue();
+    source.pages[null]!.complete(_page([1, 2, 3, 4]));
+    await pumpEventQueue();
+    expect(source.requested, [null, null]);
+
+    source.pages[null]!.complete(_page([0, 1, 2, 3, 4]));
+    await pumpEventQueue();
+    expect(source.requested, [null, null]);
+    expect(ids(), [0, 1, 2, 3, 4]);
   });
 }

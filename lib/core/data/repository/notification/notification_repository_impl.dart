@@ -24,7 +24,7 @@ class NotificationRepositoryImpl implements NotificationRepository {
     _refreshes = Rx.merge<void>([
       signals.messages.where((message) => message.notification != null),
       signals.resumes,
-    ]).listen((_) => unawaited(refreshUnread()));
+    ]).listen((_) => _refreshUnreadAfterChange());
     // 세션에서 처음 읽힐 때 생성되므로 바로 불러와 둔다. (홈이 아닌 탭에서 시작해도 뱃지가 보이도록)
     unawaited(Future.microtask(refreshUnread));
   }
@@ -37,6 +37,7 @@ class NotificationRepositoryImpl implements NotificationRepository {
   final _unread =
       BehaviorSubject<List<Notification>>.seeded(const [], sync: true);
   Future<bool>? _fetchingUnread;
+  bool _refreshQueued = false;
   Future<void>? _fetchingMoreUnread;
   int? _nextUnreadCursor;
   // 첫 페이지를 다시 받을 때마다 올라간다. 그 전에 시작한 다음 페이지 응답은 버린다.
@@ -67,8 +68,23 @@ class NotificationRepositoryImpl implements NotificationRepository {
   Future<bool> refreshUnread() =>
       _fetchingUnread ??= _fetchUnread().whenComplete(() {
         _fetchingUnread = null;
-        _prefetchUnreadIfLow();
+        if (_refreshQueued && !_disposed) {
+          _refreshQueued = false;
+          unawaited(refreshUnread());
+        } else {
+          _prefetchUnreadIfLow();
+        }
       });
+
+  /// 새 알림이 생겼을 수 있을 때 부른다. 진행 중인 조회는 그 전에 보낸 요청이라
+  /// 새 알림이 빠졌을 수 있으므로, 끝난 뒤 한 번 더 받는다. 여러 번 와도 한 번으로 합친다.
+  void _refreshUnreadAfterChange() {
+    if (_fetchingUnread != null) {
+      _refreshQueued = true;
+    } else {
+      unawaited(refreshUnread());
+    }
+  }
 
   Future<bool> _fetchUnread() async {
     if (_disposed) return false;
