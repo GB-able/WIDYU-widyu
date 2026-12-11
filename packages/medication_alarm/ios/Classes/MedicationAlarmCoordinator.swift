@@ -124,6 +124,10 @@ final class MedicationAlarmCoordinator {
         switch method {
         case "capabilities": return await capabilities()
         case "requestPermissions":
+            // 직전 시스템 권한 창(알림 등)이 닫히는 동안 앱은 잠깐 inactive 라 active 로 돌아올 때까지 최대 2초 기다린다.
+            for _ in 0..<20 where UIApplication.shared.applicationState != .active {
+                try await Task.sleep(nanoseconds: 100_000_000)
+            }
             guard UIApplication.shared.applicationState == .active else { throw AlarmBridgeError.invalid("FOREGROUND_REQUIRED") }
             if #available(iOS 26.0, *) { _ = try await AlarmManager.shared.requestAuthorization() }
             else { _ = try await center.requestAuthorization(options: [.alert, .sound, .badge]) }

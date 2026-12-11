@@ -118,6 +118,10 @@ class $AssetsIconsGen {
   SvgGenImage get ic18Fitness =>
       const SvgGenImage('assets/icons/ic_18_fitness.svg');
 
+  /// File path: assets/icons/ic_18_layer.svg
+  SvgGenImage get ic18Layer =>
+      const SvgGenImage('assets/icons/ic_18_layer.svg');
+
   /// File path: assets/icons/ic_18_location.svg
   SvgGenImage get ic18Location =>
       const SvgGenImage('assets/icons/ic_18_location.svg');
@@ -374,6 +378,7 @@ class $AssetsIconsGen {
         ic18Delete,
         ic18Edit,
         ic18Fitness,
+        ic18Layer,
         ic18Location,
         ic18More,
         ic18Notification,

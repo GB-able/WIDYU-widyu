@@ -30,7 +30,7 @@ extension PermissionTypeDisplay on PermissionType {
   SvgGenImage get icon => switch (this) {
         PermissionType.notification => Assets.icons.ic18Notification,
         PermissionType.alarm => Assets.icons.ic18Alarm,
-        PermissionType.overlay => Assets.icons.ic18Alarm,
+        PermissionType.overlay => Assets.icons.ic18Layer,
         PermissionType.id => Assets.icons.ic18Profile,
         PermissionType.phone => Assets.icons.ic18Phone,
         PermissionType.location => Assets.icons.ic18Location,
