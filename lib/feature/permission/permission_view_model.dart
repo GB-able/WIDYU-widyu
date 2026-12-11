@@ -28,8 +28,15 @@ class PermissionViewModel extends _$PermissionViewModel {
   static List<PermissionType> get optionalPermissions =>
       _visiblePermissions.where((type) => !type.isRequired).toList();
 
+  /// iOS 에 대응 권한이 없어 Android 에서만 안내하는 권한.
+  static const _androidOnlyPermissions = {
+    PermissionType.overlay,
+    PermissionType.phone,
+  };
+
   static Iterable<PermissionType> get _visiblePermissions =>
-      PermissionType.values.where((type) => Platform.isAndroid || type != PermissionType.overlay);
+      PermissionType.values.where((type) =>
+          Platform.isAndroid || !_androidOnlyPermissions.contains(type));
 
   final _uiEvent = StreamController<PermissionUiEvent>.broadcast();
 

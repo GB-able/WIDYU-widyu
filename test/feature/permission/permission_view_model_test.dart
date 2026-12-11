@@ -81,7 +81,11 @@ void main() {
         ...PermissionViewModel.requiredPermissions,
         ...PermissionViewModel.optionalPermissions,
       },
-      PermissionType.values.where((type) => Platform.isAndroid || type != PermissionType.overlay).toSet(),
+      PermissionType.values
+          .where((type) =>
+              Platform.isAndroid ||
+              (type != PermissionType.overlay && type != PermissionType.phone))
+          .toSet(),
     );
     const initial = [
       PermissionType.notification,
