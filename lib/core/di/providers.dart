@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
@@ -87,11 +88,25 @@ BackgroundLocationNoticeController backgroundLocationNoticeController(
 @Riverpod(keepAlive: true)
 KakaoMapRouteOpener kakaoMapRouteOpener(Ref ref) => KakaoMapLauncher.openRoute;
 
+/// OS 기준 네트워크 연결 여부. 와이파이·셀룰러 등 아무 연결도 없을 때만 false.
+@Riverpod(keepAlive: true)
+Stream<bool> isOnline(Ref ref) async* {
+  final connectivity = Connectivity();
+  bool online(List<ConnectivityResult> results) =>
+      results.any((result) => result != ConnectivityResult.none);
+  yield online(await connectivity.checkConnectivity());
+  yield* connectivity.onConnectivityChanged.map(online);
+}
+
 @Riverpod(keepAlive: true)
 RefreshSignals refreshSignals(Ref ref) {
   final resumes = StreamController<void>.broadcast();
   // onResume은 알림창·권한 팝업에서 돌아와도 불리므로, 백그라운드에서 돌아올 때만 불리는 onShow를 쓴다.
   final listener = AppLifecycleListener(onShow: () => resumes.add(null));
+  // 끊겼다가 다시 연결되면 끊긴 동안 실패한 조회를 다시 한다.
+  ref.listen(isOnlineProvider, (previous, next) {
+    if (previous?.value == false && next.value == true) resumes.add(null);
+  });
   ref.onDispose(() {
     listener.dispose();
     unawaited(resumes.close());

@@ -13,6 +13,7 @@ import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
 import 'package:widyu/core/ui/theme/colors.dart';
 import 'package:widyu/core/ui/theme/typos.dart';
 import 'package:widyu/core/ui/widget/medication_reward_dialog.dart';
+import 'package:widyu/core/ui/widget/network_guard.dart';
 import 'package:widyu/core/ui/widget/point_banner.dart';
 import 'package:widyu/core/ui/widget/skeleton_box.dart';
 import 'package:widyu/core/ui/widget/ui_event_listener.dart';
@@ -68,37 +69,39 @@ class GoalScreen extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: MyColor.white,
         appBar: const _GoalAppBar(),
-        body: Stack(
-          children: [
-            SingleChildScrollView(
-              padding: EdgeInsets.only(
-                bottom: 100 + MediaQuery.of(context).padding.bottom,
-              ),
-              child: Skeletonizer(
-                enabled: uiState.isLoading,
-                // 기기에서 동작 줄이기를 켜면 움직이지 않는 블록만 보여 준다.
-                effect: MediaQuery.disableAnimationsOf(context)
-                    ? const SolidColorEffect(color: MyColor.grey200)
-                    : const WavePulseEffect(),
-                containersColor: MyColor.grey50,
-                // 시안처럼 글자 블록도 모서리를 6으로 둥글린다.
-                textBoneBorderRadius:
-                    TextBoneBorderRadius(BorderRadius.circular(6)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _GoalHeader(point: uiState.point),
-                    _GoalContent(
-                      state: uiState,
-                      onRetry: viewModel.refresh,
-                      onMedicationVerified: viewModel.onMedicationVerified,
-                      findRoute: viewModel.findRoute,
-                    ),
-                  ],
+        body: NetworkGuard(
+          child: Stack(
+            children: [
+              SingleChildScrollView(
+                padding: EdgeInsets.only(
+                  bottom: 100 + MediaQuery.of(context).padding.bottom,
+                ),
+                child: Skeletonizer(
+                  enabled: uiState.isLoading,
+                  // 기기에서 동작 줄이기를 켜면 움직이지 않는 블록만 보여 준다.
+                  effect: MediaQuery.disableAnimationsOf(context)
+                      ? const SolidColorEffect(color: MyColor.grey200)
+                      : const WavePulseEffect(),
+                  containersColor: MyColor.grey50,
+                  // 시안처럼 글자 블록도 모서리를 6으로 둥글린다.
+                  textBoneBorderRadius:
+                      TextBoneBorderRadius(BorderRadius.circular(6)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _GoalHeader(point: uiState.point),
+                      _GoalContent(
+                        state: uiState,
+                        onRetry: viewModel.refresh,
+                        onMedicationVerified: viewModel.onMedicationVerified,
+                        findRoute: viewModel.findRoute,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

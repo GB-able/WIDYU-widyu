@@ -7,6 +7,7 @@ import 'package:widyu/core/ui/theme/colors.dart';
 import 'package:widyu/core/ui/theme/typos.dart';
 import 'package:widyu/core/ui/widget/bot_nav.dart';
 import 'package:widyu/core/ui/widget/custom_app_bar.dart';
+import 'package:widyu/core/ui/widget/network_guard.dart';
 import 'package:widyu/core/ui/widget/widu_icon.dart';
 import 'package:widyu/feature/album/calendar/calendar_tab_view.dart';
 import 'package:widyu/feature/album/feed/feed_tab_view.dart';
@@ -53,45 +54,47 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
           NotificationBell(color: MyColor.grey600),
         ],
       ),
-      body: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.only(
-              bottom: BotNav.height + MediaQuery.of(context).padding.bottom),
-          child: Column(
-            children: [
-              TabBar(
-                controller: _tabController,
-                indicator: const BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: MyColor.primary, width: 3),
+      body: NetworkGuard(
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.only(
+                bottom: BotNav.height + MediaQuery.of(context).padding.bottom),
+            child: Column(
+              children: [
+                TabBar(
+                  controller: _tabController,
+                  indicator: const BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: MyColor.primary, width: 3),
+                    ),
+                  ),
+                  indicatorSize: TabBarIndicatorSize.label,
+                  labelColor: MyColor.primary,
+                  unselectedLabelColor: MyColor.grey500,
+                  labelStyle: MyTypo.tab,
+                  unselectedLabelStyle: MyTypo.tab,
+                  tabs: const [
+                    Tab(text: '피드'),
+                    Tab(text: '앨범'),
+                    Tab(text: '캘린더'),
+                  ],
+                  overlayColor: WidgetStateProperty.all(MyColor.grey100),
+                  dividerColor: Colors.transparent,
+                  dividerHeight: 0,
+                ),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: const [
+                      _KeepAlive(child: FeedTabView()),
+                      _KeepAlive(child: PhotoTabView()),
+                      _KeepAlive(child: CalendarTabView()),
+                    ],
                   ),
                 ),
-                indicatorSize: TabBarIndicatorSize.label,
-                labelColor: MyColor.primary,
-                unselectedLabelColor: MyColor.grey500,
-                labelStyle: MyTypo.tab,
-                unselectedLabelStyle: MyTypo.tab,
-                tabs: const [
-                  Tab(text: '피드'),
-                  Tab(text: '앨범'),
-                  Tab(text: '캘린더'),
-                ],
-                overlayColor: WidgetStateProperty.all(MyColor.grey100),
-                dividerColor: Colors.transparent,
-                dividerHeight: 0,
-              ),
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: const [
-                    _KeepAlive(child: FeedTabView()),
-                    _KeepAlive(child: PhotoTabView()),
-                    _KeepAlive(child: CalendarTabView()),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
