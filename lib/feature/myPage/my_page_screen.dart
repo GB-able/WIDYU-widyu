@@ -9,7 +9,9 @@ import 'package:widyu/core/ui/theme/colors.dart';
 import 'package:widyu/core/ui/theme/typos.dart';
 import 'package:widyu/core/ui/widget/ui_event_listener.dart';
 import 'package:widyu/core/ui/widget/widu_icon.dart';
+import 'package:widyu/core/ui/widget/widyu_dialog.dart';
 import 'package:widyu/core/ui/widget/widyu_divider.dart';
+import 'package:widyu/core/ui/widget/widyu_text_button.dart';
 import 'package:widyu/core/util/show_toast.dart';
 import 'package:widyu/feature/myPage/my_page_ui_event.dart';
 import 'package:widyu/feature/myPage/my_page_view_model.dart';
@@ -18,6 +20,7 @@ import 'package:widyu/gen/assets.gen.dart';
 part 'widget/copyright_view.dart';
 part 'widget/header_content.dart';
 part 'widget/information_menu_view.dart';
+part 'widget/logout_dialog.dart';
 part 'widget/management_menu_view.dart';
 part 'widget/my_page_app_bar.dart';
 part 'widget/my_page_header.dart';
@@ -74,7 +77,11 @@ class MyPageScreen extends ConsumerWidget {
                     // const _SettingMenuView(),
                     _InformationMenuView(
                       appVersion: uiState.appVersion,
-                      onLogout: viewModel.logout,
+                      onLogout: () async {
+                        if (await _LogoutDialog.show(context)) {
+                          await viewModel.logout();
+                        }
+                      },
                     ),
                     const SizedBox(height: 16),
                     const _CopyrightView(),
