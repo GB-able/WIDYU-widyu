@@ -57,15 +57,20 @@ class PermissionViewModel extends _$PermissionViewModel {
 
   /// 전체 권한 안내와 별개로 최초 실행 시 실제 요청할 권한과 순서.
   /// 나머지 권한은 해당 기능을 사용할 때 요청한다.
+  /// 다른 앱 위에 표시는 허용 창 없이 설정으로 바로 이동하므로 여기서 빼고
+  /// 런타임 권한 요청이 끝난 뒤 앱 안내를 거쳐 따로 요청한다.
   static final _initialRequestPermissions = [
     PermissionType.notification,
     PermissionType.alarm,
-    PermissionType.overlay,
     PermissionType.location,
     if (Platform.isAndroid) PermissionType.fitness,
   ];
 
-  Future<void> requestPermissions({required PermissionRecoveryPrompt showPrompt}) async {
+  /// [showOverlayNotice] 는 다른 앱 위에 표시 안내를 띄우고 설정 이동 동의 여부를 돌려준다.
+  Future<void> requestPermissions({
+    required PermissionRecoveryPrompt showPrompt,
+    required Future<bool> Function() showOverlayNotice,
+  }) async {
     if (!ref.mounted || _isFinished || state) return;
 
     state = true;
@@ -74,7 +79,7 @@ class PermissionViewModel extends _$PermissionViewModel {
       final denied = <PermissionType>[];
       final settingsLaunchFailed = <PermissionType>[];
 
-      // 1. 알림 → 알람 → 다른 앱 위에 표시 → 위치 → 신체 활동(Android) 순서로 최초 실행에 필요한 권한만 요청한다.
+      // 1. 알림 → 알람 → 위치 → 신체 활동(Android) 순서로 최초 실행에 필요한 권한만 요청한다.
       await _requestSequentially(
         _initialRequestPermissions,
         denied,
@@ -84,7 +89,11 @@ class PermissionViewModel extends _$PermissionViewModel {
       if (!ref.mounted) return;
       WiduLog.ui.i('권한 요청 완료 denied=${denied.map((e) => e.name).toList()}');
 
-      // 2. 거절된 권한 안내는 요청이 모두 끝난 뒤 한 번만 발행한다.
+      // 2. 다른 앱 위에 표시는 안내에 동의했을 때만 설정을 연다. (Android 전용)
+      final overlayGranted = await _requestOverlay(showOverlayNotice);
+      if (!ref.mounted) return;
+
+      // 3. 거절된 권한 안내는 요청이 모두 끝난 뒤 한 번만 발행한다.
       if (denied.isNotEmpty) {
         _uiEvent.add(PermissionsDenied(List.unmodifiable(denied)));
       }
@@ -94,6 +103,7 @@ class PermissionViewModel extends _$PermissionViewModel {
               List.unmodifiable(settingsLaunchFailed)),
         );
       }
+      if (!overlayGranted) _uiEvent.add(const OverlayPermissionDenied());
     } catch (e, stack) {
       WiduLog.ui.w('권한 요청 실패', error: e, stackTrace: stack);
     } finally {
@@ -131,6 +141,19 @@ class PermissionViewModel extends _$PermissionViewModel {
           break;
       }
     }
+  }
+
+  /// 허용돼 있거나 해당 없는 기기면 true. 거절·설정 열기 실패는 false.
+  /// 설정에서 돌아올 때까지 기다리므로 그동안 다음 화면으로 넘어가지 않는다.
+  Future<bool> _requestOverlay(Future<bool> Function() showNotice) async {
+    if (!Platform.isAndroid) return true;
+    if (await PermissionManager.status(PermissionType.overlay) !=
+        PermissionRequestResult.denied) {
+      return true;
+    }
+    if (!ref.mounted || !await showNotice()) return false;
+    return await PermissionManager.request(PermissionType.overlay) ==
+        PermissionRequestResult.granted;
   }
 
   /// 권한 플로우를 마무리하고 다음 화면으로 이동시킨다.

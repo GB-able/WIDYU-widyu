@@ -57,7 +57,7 @@ void main() {
   ) async =>
       PermissionRecoveryAction.cancel;
 
-  test('전체 권한 목록은 유지하고 최초 요청은 알림, 알람, 다른 앱 위에 표시, 위치 순서로 한정한다', () async {
+  test('전체 권한 목록은 유지하고 최초 요청은 알림, 알람, 위치 순서로 한정한다', () async {
     final requested = <PermissionType>[];
     final statuses = <PermissionType>[];
     final (_, viewModel, events) = start(
@@ -73,7 +73,8 @@ void main() {
       ),
     );
 
-    await viewModel.requestPermissions(showPrompt: cancelPrompt);
+    await viewModel.requestPermissions(
+        showPrompt: cancelPrompt, showOverlayNotice: () async => false);
     await Future<void>.delayed(Duration.zero);
 
     expect(
@@ -90,7 +91,6 @@ void main() {
     const initial = [
       PermissionType.notification,
       PermissionType.alarm,
-      PermissionType.overlay,
       PermissionType.location,
     ];
     expect(requested, initial);
@@ -111,6 +111,7 @@ void main() {
 
     final request = viewModel.requestPermissions(
       showPrompt: (_, __) => prompt.future,
+      showOverlayNotice: () async => false,
     );
     await Future<void>.delayed(Duration.zero);
     expect(events.whereType<NavigateToNext>(), isEmpty);
@@ -120,7 +121,8 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(events.whereType<NavigateToNext>(), hasLength(1));
 
-    await viewModel.requestPermissions(showPrompt: cancelPrompt);
+    await viewModel.requestPermissions(
+        showPrompt: cancelPrompt, showOverlayNotice: () async => false);
     expect(events.whereType<NavigateToNext>(), hasLength(1));
   });
 
@@ -135,6 +137,7 @@ void main() {
 
     final request = viewModel.requestPermissions(
       showPrompt: (_, __) => prompt.future,
+      showOverlayNotice: () async => false,
     );
     await Future<void>.delayed(Duration.zero);
     container.dispose();
