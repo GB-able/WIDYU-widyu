@@ -13,6 +13,7 @@ import 'package:widyu/core/ui/theme/typos.dart';
 import 'package:widyu/core/ui/widget/bot_nav.dart';
 import 'package:widyu/core/ui/widget/custom_app_bar.dart';
 import 'package:widyu/core/ui/widget/medication_reward_dialog.dart';
+import 'package:widyu/core/ui/widget/network_guard.dart';
 import 'package:widyu/core/ui/widget/widu_icon.dart';
 import 'package:widyu/core/ui/widget/widyu_text_button.dart';
 import 'package:widyu/core/util/extension/date_extension.dart';
@@ -155,91 +156,93 @@ class _MonthlyGoalScreenState extends ConsumerState<MonthlyGoalScreen>
           NotificationBell(color: MyColor.grey600),
         ],
       ),
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onVerticalDragUpdate: (details) =>
-                    _applyShrinkDelta(-details.delta.dy),
-                onVerticalDragEnd: (details) =>
-                    _snap(velocity: -(details.primaryVelocity ?? 0)),
-                child: Consumer(
-                  builder: (context, ref, _) {
-                    final calendar = ref.watch(
-                      monthlyGoalViewModelProvider.select(
-                        (s) => (
-                          s.today,
-                          s.focusedMonth,
-                          s.selectedDay,
-                          s.healthDays,
-                          s.firstMonth,
-                          s.lastMonth,
+      body: NetworkGuard(
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onVerticalDragUpdate: (details) =>
+                      _applyShrinkDelta(-details.delta.dy),
+                  onVerticalDragEnd: (details) =>
+                      _snap(velocity: -(details.primaryVelocity ?? 0)),
+                  child: Consumer(
+                    builder: (context, ref, _) {
+                      final calendar = ref.watch(
+                        monthlyGoalViewModelProvider.select(
+                          (s) => (
+                            s.today,
+                            s.focusedMonth,
+                            s.selectedDay,
+                            s.healthDays,
+                            s.firstMonth,
+                            s.lastMonth,
+                          ),
                         ),
-                      ),
-                    );
-                    return AnimatedBuilder(
-                      animation: _shrink,
-                      builder: (context, _) => _MonthlyCalendar(
-                        today: calendar.$1,
-                        focusedMonth: calendar.$2,
-                        selectedDay: calendar.$3,
-                        healthDays: calendar.$4,
-                        firstMonth: calendar.$5,
-                        lastMonth: calendar.$6,
-                        shrink: _shrink.value,
-                        onMonthChanged: _changeMonth,
-                        onSelectDay: viewModel.selectDay,
-                      ),
-                    );
-                  },
+                      );
+                      return AnimatedBuilder(
+                        animation: _shrink,
+                        builder: (context, _) => _MonthlyCalendar(
+                          today: calendar.$1,
+                          focusedMonth: calendar.$2,
+                          selectedDay: calendar.$3,
+                          healthDays: calendar.$4,
+                          firstMonth: calendar.$5,
+                          lastMonth: calendar.$6,
+                          shrink: _shrink.value,
+                          onMonthChanged: _changeMonth,
+                          onSelectDay: viewModel.selectDay,
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              Expanded(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: _handleScroll,
-                  child: _MonthlyGoalDayView(
-                    physics: _CalendarFirstScrollPhysics(
-                      consume: _consumeScroll,
-                      holdFling: () => _isShrinkMidway,
+                Expanded(
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _handleScroll,
+                    child: _MonthlyGoalDayView(
+                      physics: _CalendarFirstScrollPhysics(
+                        consume: _consumeScroll,
+                        holdFling: () => _isShrinkMidway,
+                      ),
+                      bottomInset: bottomInset,
+                      onRetry: viewModel.retry,
+                      onVerify: _verify,
+                      onFindRoute: viewModel.findRoute,
                     ),
-                    bottomInset: bottomInset,
-                    onRetry: viewModel.retry,
-                    onVerify: _verify,
-                    onFindRoute: viewModel.findRoute,
                   ),
                 ),
-              ),
-            ],
-          ),
-          // 오늘이 아닌 날을 고르거나 다른 달을 보고 있으면 오늘로 돌아가는 버튼을 띄운다.
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: bottomInset + 16,
-            child: Consumer(
-              builder: (context, ref, child) {
-                final visible = ref.watch(
-                  monthlyGoalViewModelProvider.select(
-                    (s) =>
-                        !s.selectedDay.isSameDay(s.today) ||
-                        !s.focusedMonth.isSameMonth(s.today),
-                  ),
-                );
-                return IgnorePointer(
-                  ignoring: !visible,
-                  child: AnimatedOpacity(
-                    opacity: visible ? 1 : 0,
-                    duration: _snapDuration,
-                    child: child,
-                  ),
-                );
-              },
-              child: Center(child: _BackToTodayButton(onTap: _goToday)),
+              ],
             ),
-          ),
-        ],
+            // 오늘이 아닌 날을 고르거나 다른 달을 보고 있으면 오늘로 돌아가는 버튼을 띄운다.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: bottomInset + 16,
+              child: Consumer(
+                builder: (context, ref, child) {
+                  final visible = ref.watch(
+                    monthlyGoalViewModelProvider.select(
+                      (s) =>
+                          !s.selectedDay.isSameDay(s.today) ||
+                          !s.focusedMonth.isSameMonth(s.today),
+                    ),
+                  );
+                  return IgnorePointer(
+                    ignoring: !visible,
+                    child: AnimatedOpacity(
+                      opacity: visible ? 1 : 0,
+                      duration: _snapDuration,
+                      child: child,
+                    ),
+                  );
+                },
+                child: Center(child: _BackToTodayButton(onTap: _goToday)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
