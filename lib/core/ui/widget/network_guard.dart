@@ -18,9 +18,27 @@ class NetworkGuard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // 확인 전·확인 실패는 연결된 것으로 본다. 실제 요청 실패는 각 화면이 처리한다.
-    final isOnline = ref.watch(isOnlineProvider).value ?? true;
-    if (isOnline) return child;
+    // 실패해도 이전 값(false)이 남으므로 오류를 먼저 본다.
+    final status = ref.watch(isOnlineProvider);
+    final isOnline = status.hasError || (status.value ?? true);
 
+    // 본문을 빼지 않고 숨겨, 끊겼다 이어져도 선택한 날짜·열린 대화상자의 context 등 상태를 지킨다.
+    return IndexedStack(
+      index: isOnline ? 0 : 1,
+      sizing: StackFit.expand,
+      children: [
+        TickerMode(enabled: isOnline, child: child),
+        const _OfflineView(),
+      ],
+    );
+  }
+}
+
+class _OfflineView extends ConsumerWidget {
+  const _OfflineView();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     return ColoredBox(
       color: MyColor.grey50,
       child: Center(

@@ -207,7 +207,7 @@ class MonthlyGoalViewModel extends _$MonthlyGoalViewModel {
           .firstOrNull,
     );
     if (date.isBefore(state.today)) _pastDays[date] = day;
-    state = state.copyWith(isDayLoading: false, day: day);
+    state = state.copyWith(isDayLoading: false, hasDayError: false, day: day);
   }
 
   Future<void> findRoute(DailyHealthSchedule schedule) => findRouteTo(

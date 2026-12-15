@@ -92,6 +92,9 @@ KakaoMapRouteOpener kakaoMapRouteOpener(Ref ref) => KakaoMapLauncher.openRoute;
 @Riverpod(keepAlive: true)
 Stream<bool> isOnline(Ref ref) async* {
   final connectivity = Connectivity();
+  // iOS는 백그라운드에서 바뀐 연결을 알려주지 않으므로 다시 화면에 나올 때 새로 확인한다.
+  final listener = AppLifecycleListener(onShow: ref.invalidateSelf);
+  ref.onDispose(listener.dispose);
   bool online(List<ConnectivityResult> results) =>
       results.any((result) => result != ConnectivityResult.none);
   yield online(await connectivity.checkConnectivity());
