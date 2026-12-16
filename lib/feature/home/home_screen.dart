@@ -21,6 +21,7 @@ import 'package:widyu/core/ui/theme/typos.dart';
 import 'package:widyu/core/ui/widget/bot_nav.dart';
 import 'package:widyu/core/ui/widget/custom_network_image.dart';
 import 'package:widyu/core/ui/widget/medication_reward_dialog.dart';
+import 'package:widyu/core/ui/widget/network_guard.dart';
 import 'package:widyu/core/ui/widget/ui_event_listener.dart';
 import 'package:widyu/core/ui/widget/wave_pulse_effect.dart';
 import 'package:widyu/core/ui/widget/widu_icon.dart';
@@ -150,100 +151,104 @@ class HomeScreen extends ConsumerWidget {
         backgroundColor: isInitialLoading ? MyColor.white : MyColor.grey100,
         extendBodyBehindAppBar: true,
         appBar: const _HomeAppBar(),
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final backgroundMinHeight = constraints.maxHeight -
-                _CarouselMenu.sheetHeightOf(context) +
-                _CarouselMenu.sheetRadius;
+        body: NetworkGuard(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final backgroundMinHeight = constraints.maxHeight -
+                  _CarouselMenu.sheetHeightOf(context) +
+                  _CarouselMenu.sheetRadius;
 
-            return Stack(
-              children: [
-                if (!isInitialLoading)
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: ConstrainedBox(
-                      constraints:
-                          BoxConstraints(minHeight: backgroundMinHeight),
-                      child: Assets.images.img375HomeBackground.image(
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
+              return Stack(
+                children: [
+                  if (!isInitialLoading)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: ConstrainedBox(
+                        constraints:
+                            BoxConstraints(minHeight: backgroundMinHeight),
+                        child: Assets.images.img375HomeBackground.image(
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                        ),
                       ),
                     ),
-                  ),
-                Padding(
-                  padding: EdgeInsets.only(
-                    top: Scaffold.of(context).appBarMaxHeight!,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: isInitialLoading
-                            ? const _HomeSkeleton()
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (notification == null)
-                                    const SizedBox(height: 28)
-                                  else ...[
-                                    _NotificationView(
-                                      id: notification.notificationId,
-                                      icon: notification.icon,
-                                      description: notification.description,
-                                      onTap: viewModel.markNotificationAsRead,
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: Scaffold.of(context).appBarMaxHeight!,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: isInitialLoading
+                              ? const _HomeSkeleton()
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (notification == null)
+                                      const SizedBox(height: 28)
+                                    else ...[
+                                      _NotificationView(
+                                        id: notification.notificationId,
+                                        icon: notification.icon,
+                                        description: notification.description,
+                                        onTap: viewModel.markNotificationAsRead,
+                                      ),
+                                      const SizedBox(height: 10),
+                                    ],
+                                    _HomeGreetingView(
+                                      isLoading: uiState.isUserLoading,
+                                      name: uiState.name,
                                     ),
-                                    const SizedBox(height: 10),
+                                    const SizedBox(height: 26),
+                                    _WatchDataView(
+                                      isLoading: uiState.isHeartRateLoading,
+                                      isWearing: uiState.isWearing,
+                                      heartRate: uiState.heartRate,
+                                      status: uiState.heartRateStatus,
+                                      measuredAt: uiState.measuredAt,
+                                      onHeartRateClick:
+                                          viewModel.fetchHeartRate,
+                                    ),
                                   ],
-                                  _HomeGreetingView(
-                                    isLoading: uiState.isUserLoading,
-                                    name: uiState.name,
-                                  ),
-                                  const SizedBox(height: 26),
-                                  _WatchDataView(
-                                    isLoading: uiState.isHeartRateLoading,
-                                    isWearing: uiState.isWearing,
-                                    heartRate: uiState.heartRate,
-                                    status: uiState.heartRateStatus,
-                                    measuredAt: uiState.measuredAt,
-                                    onHeartRateClick: viewModel.fetchHeartRate,
-                                  ),
-                                ],
+                                ),
+                        ),
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 24),
+                            child: _CarouselMenu(
+                              isInitialLoading: isInitialLoading,
+                              isLoading: isInitialLoading ||
+                                  uiState.isSeniorCardLoading,
+                              hasGoal: uiState.hasGoal,
+                              thumbanils: uiState.thumbnails,
+                              medicationStatus: uiState.medicationStatus,
+                              stepGoal: uiState.stepGoal,
+                              hasHealthSchedule: uiState.hasHealthSchedule,
+                              onCameraTap: () => viewModel.takeMedicationPhoto(
+                                showPrompt: (type, mode) =>
+                                    showPermissionRecoveryPrompt(
+                                        context, type, mode),
                               ),
-                      ),
-                      Flexible(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 24),
-                          child: _CarouselMenu(
-                            isInitialLoading: isInitialLoading,
-                            isLoading:
-                                isInitialLoading || uiState.isSeniorCardLoading,
-                            hasGoal: uiState.hasGoal,
-                            thumbanils: uiState.thumbnails,
-                            medicationStatus: uiState.medicationStatus,
-                            stepGoal: uiState.stepGoal,
-                            hasHealthSchedule: uiState.hasHealthSchedule,
-                            onCameraTap: () => viewModel.takeMedicationPhoto(
-                              showPrompt: (type, mode) =>
-                                  showPermissionRecoveryPrompt(
-                                      context, type, mode),
-                            ),
-                            onRouteTap: () => viewModel.openHealthScheduleRoute(
-                              showPrompt: (type, mode) =>
-                                  showPermissionRecoveryPrompt(
-                                      context, type, mode),
+                              onRouteTap: () =>
+                                  viewModel.openHealthScheduleRoute(
+                                showPrompt: (type, mode) =>
+                                    showPermissionRecoveryPrompt(
+                                        context, type, mode),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

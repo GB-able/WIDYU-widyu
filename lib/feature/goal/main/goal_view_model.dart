@@ -28,6 +28,7 @@ class GoalViewModel extends _$GoalViewModel {
   };
 
   String? _loadedDay;
+  int _refreshRequest = 0;
 
   final _uiEvent = StreamController<GoalUiEvent>.broadcast();
 
@@ -87,13 +88,15 @@ class GoalViewModel extends _$GoalViewModel {
   }
 
   Future<void> refresh({bool showLoading = true}) async {
+    final request = ++_refreshRequest;
     final requestedDay = clock.now().walkDate;
     if (showLoading) {
       state = state.copyWith(isLoading: true);
     }
 
     final home = await _repository.fetchGoalHome();
-    if (!ref.mounted) return;
+    // 겹친 조회 중 늦게 끝난 이전 요청이 최신 결과를 덮지 않게 한다.
+    if (!ref.mounted || request != _refreshRequest) return;
     unawaited(_pointRepository.refresh());
 
     switch (home) {

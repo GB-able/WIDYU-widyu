@@ -144,6 +144,44 @@ final class KakaoMapRouteOpenerProvider extends $FunctionalProvider<
 String _$kakaoMapRouteOpenerHash() =>
     r'8e8672b68aa8ce2fd691cb85b9af8fe8748552b6';
 
+/// OS 기준 네트워크 연결 여부. 와이파이·셀룰러 등 아무 연결도 없을 때만 false.
+
+@ProviderFor(isOnline)
+final isOnlineProvider = IsOnlineProvider._();
+
+/// OS 기준 네트워크 연결 여부. 와이파이·셀룰러 등 아무 연결도 없을 때만 false.
+
+final class IsOnlineProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, Stream<bool>>
+    with $FutureModifier<bool>, $StreamProvider<bool> {
+  /// OS 기준 네트워크 연결 여부. 와이파이·셀룰러 등 아무 연결도 없을 때만 false.
+  IsOnlineProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'isOnlineProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$isOnlineHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<bool> create(Ref ref) {
+    return isOnline(ref);
+  }
+}
+
+String _$isOnlineHash() => r'335f2b8c47b08c97f2d521e389e0d0468fce29c4';
+
 @ProviderFor(refreshSignals)
 final refreshSignalsProvider = RefreshSignalsProvider._();
 
@@ -183,7 +221,7 @@ final class RefreshSignalsProvider
   }
 }
 
-String _$refreshSignalsHash() => r'd90e6c2718c30895bdb7dd84cbb649e9fd37a601';
+String _$refreshSignalsHash() => r'6046e54de3e9dc591a3c0632b58763ead72b50dc';
 
 @ProviderFor(authRepository)
 final authRepositoryProvider = AuthRepositoryProvider._();

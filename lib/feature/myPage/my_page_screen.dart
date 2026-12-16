@@ -7,6 +7,7 @@ import 'package:widyu/app/route/app_route.dart';
 import 'package:widyu/core/di/providers.dart';
 import 'package:widyu/core/ui/theme/colors.dart';
 import 'package:widyu/core/ui/theme/typos.dart';
+import 'package:widyu/core/ui/widget/network_guard.dart';
 import 'package:widyu/core/ui/widget/ui_event_listener.dart';
 import 'package:widyu/core/ui/widget/widu_icon.dart';
 import 'package:widyu/core/ui/widget/widyu_dialog.dart';
@@ -56,40 +57,42 @@ class MyPageScreen extends ConsumerWidget {
       runWhileInactive: (event) => event is LogoutSuccess,
       child: Scaffold(
         appBar: const _MyPageAppBar(),
-        body: Column(
-          children: [
-            _MyPageHeader(
-              profileImage: uiState.profileImage,
-              name: uiState.name,
-              isLoading: uiState.isLoading,
-              point: uiState.point,
-              isPointLoading: uiState.isPointLoading,
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewPadding.bottom + 64,
-                ),
-                child: Column(
-                  children: [
-                    const _ManagementMenuView(),
-                    const WidyuDivider(),
-                    // const _SettingMenuView(),
-                    _InformationMenuView(
-                      appVersion: uiState.appVersion,
-                      onLogout: () async {
-                        if (await _LogoutDialog.show(context)) {
-                          await viewModel.logout();
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    const _CopyrightView(),
-                  ],
-                ),
+        body: NetworkGuard(
+          child: Column(
+            children: [
+              _MyPageHeader(
+                profileImage: uiState.profileImage,
+                name: uiState.name,
+                isLoading: uiState.isLoading,
+                point: uiState.point,
+                isPointLoading: uiState.isPointLoading,
               ),
-            )
-          ],
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(context).viewPadding.bottom + 64,
+                  ),
+                  child: Column(
+                    children: [
+                      const _ManagementMenuView(),
+                      const WidyuDivider(),
+                      // const _SettingMenuView(),
+                      _InformationMenuView(
+                        appVersion: uiState.appVersion,
+                        onLogout: () async {
+                          if (await _LogoutDialog.show(context)) {
+                            await viewModel.logout();
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      const _CopyrightView(),
+                    ],
+                  ),
+                ),
+              )
+            ],
+          ),
         ),
       ),
     );

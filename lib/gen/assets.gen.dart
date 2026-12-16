@@ -315,6 +315,10 @@ class $AssetsIconsGen {
   SvgGenImage get ic44Camera =>
       const SvgGenImage('assets/icons/ic_44_camera.svg');
 
+  /// File path: assets/icons/ic_48_wifi_off.svg
+  SvgGenImage get ic48WifiOff =>
+      const SvgGenImage('assets/icons/ic_48_wifi_off.svg');
+
   /// File path: assets/icons/ic_50_heart_rate_disconnect.svg
   SvgGenImage get ic50HeartRateDisconnect =>
       const SvgGenImage('assets/icons/ic_50_heart_rate_disconnect.svg');
@@ -431,6 +435,7 @@ class $AssetsIconsGen {
         ic36Send,
         ic40Lock,
         ic44Camera,
+        ic48WifiOff,
         ic50HeartRateDisconnect,
         ic50HeartRateNormal,
         ic50HeartRateWarning,
