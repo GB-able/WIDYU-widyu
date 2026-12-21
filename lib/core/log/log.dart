@@ -102,8 +102,8 @@ class _CrashlyticsOutput extends LogOutput {
     final raw = e.message;
     final message = '[$_category] ${raw is Function ? raw() : raw}';
     if (e.level >= Level.error) {
-      // error:를 빠뜨리면 recordError(null)로 모든 이슈가 하나로 묶이므로 메시지로 대신한다.
-      reportError(e.error ?? message, e.stackTrace, reason: message);
+      // 고정 문구인 메시지는 reason으로만 보낸다. e()는 항상 error:를 함께 넘긴다(§9).
+      reportError(e.error, e.stackTrace, reason: message);
     } else {
       try {
         FirebaseCrashlytics.instance.log('${e.level.name} $message').ignore();
@@ -121,11 +121,11 @@ class Redacted {
           DioException(:final type, :final response) =>
             'DioException(${type.name}, ${response?.statusCode})',
           PlatformException(:final code) => 'PlatformException($code)',
-          // 사용자 데이터 없는 타입: 첫 줄만 (NoSuchMethodError의 Receiver/인자 줄 제거)
-          TypeError() || NoSuchMethodError() || StateError() || FlutterError() =>
+          // SDK가 정한 형식이라 사용자 데이터가 없는 타입: 첫 줄만 (NoSuchMethodError의 Receiver/인자 줄 제거)
+          TypeError() || NoSuchMethodError() || FlutterError() =>
             '${e.runtimeType}: ${_firstLine(e)}',
-          final String s => s, // logger 메시지(고정 문구)
-          _ => e.runtimeType.toString(), // FormatException·ArgumentError 등은 타입만
+          // 나머지는 타입만. StateError·String은 앱 코드가 서버 문구 등을 담아 던질 수 있어 메시지를 버린다.
+          _ => e.runtimeType.toString(),
         };
 
   final String _text;

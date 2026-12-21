@@ -50,7 +50,8 @@ void main() {
     expect(text, Exception('x: secret').runtimeType.toString());
   });
 
-  test('고정 문구 String은 그대로 남긴다', () {
-    expect(Redacted('센서 설정 파싱 실패').toString(), '센서 설정 파싱 실패');
+  test('StateError와 String은 메시지 없이 타입만 남긴다', () {
+    expect(Redacted(StateError('010-1234-5678')).toString(), 'StateError');
+    expect(Redacted('전화번호 010-1234-5678').toString(), 'String');
   });
 }
