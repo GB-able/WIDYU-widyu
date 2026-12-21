@@ -70,7 +70,7 @@ void main() {
         'battery_pct': 71,
         'charging': false,
         'app_ver': '1.4.2',
-        'app_build': 42,
+        'app_build': '42',
         'socket_connected': true,
         'location_permission': 'always',
         'queue_depth': 3,
@@ -89,7 +89,7 @@ void main() {
         'connected': true,
         'device_id': 'gw-test',
         'app_ver': '1.4.1',
-        'app_build': 1000041,
+        'app_build': '1000041',
       });
       repository.stop();
     });
@@ -107,7 +107,7 @@ void main() {
         'connected': true,
         'device_id': 'gw-test',
         'app_ver': '1.4.1',
-        'app_build': 1000041,
+        'app_build': '1000041',
       });
       repository.stop();
     });
@@ -127,7 +127,7 @@ void main() {
         'device_id': 'gw-test',
         'battery_pct': 60,
         'app_ver': '1.4.1',
-        'app_build': 1000041,
+        'app_build': '1000041',
         'on_body': true,
         // 기준점 시각 + 마지막 샘플까지의 경과(t0 + Σdt − 기준점) 20ms
         'last_imu_ts_ms': 2020,
@@ -204,7 +204,7 @@ class _Status implements DeviceStatusLocalDataSource {
 
   @override
   Future<Map<String, dynamic>> appInfo() async =>
-      {'app_ver': '1.4.2', 'app_build': 42};
+      {'app_ver': '1.4.2', 'app_build': '42'};
 
   @override
   Future<String> locationPermission() async => 'always';
@@ -215,7 +215,7 @@ class _Status implements DeviceStatusLocalDataSource {
   @override
   @override
   Future<Map<String, dynamic>> watchAppInfo() async =>
-      {'device_id': 'gw-test', 'app_ver': '1.4.1', 'app_build': 1000041};
+      {'device_id': 'gw-test', 'app_ver': '1.4.1', 'app_build': '1000041'};
 
   @override
   Stream<String> networkType() => const Stream.empty();

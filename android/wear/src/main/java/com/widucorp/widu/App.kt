@@ -14,13 +14,13 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // 폰이 하트비트 watch.app_ver·app_build 로 읽는다. 워치를 바꿔도 옛 항목이 남으므로 device_id 로 골라 읽게 함께 싣는다.
+        // 폰이 하트비트 watch.device_id·app_ver·app_build 로 읽는다. 워치를 바꿔도 옛 항목이 남으므로 폰은 연결된 노드가 올린 항목만 고른다.
         // 값이 같으면 Data Layer 가 다시 동기화하지 않는다.
         val request =
             PutDataMapRequest.create(WATCH_INFO_PATH).apply {
                 dataMap.putString(DEVICE_ID_KEY, deviceInfo.deviceId())
                 dataMap.putString(APP_VER_KEY, BuildConfig.VERSION_NAME)
-                dataMap.putInt(APP_BUILD_KEY, BuildConfig.VERSION_CODE)
+                dataMap.putString(APP_BUILD_KEY, BuildConfig.VERSION_CODE.toString())
             }
         Wearable.getDataClient(this)
             .putDataItem(request.asPutDataRequest())

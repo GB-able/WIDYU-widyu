@@ -2,7 +2,7 @@ abstract class DeviceStatusLocalDataSource {
   /// 하트비트 `phone{}` 중 `battery_pct`·`charging`·`os`·`background_restricted`. 읽지 못한 키는 빠진다.
   Future<Map<String, dynamic>> phoneStatus();
 
-  /// 하트비트 `phone{}` 의 `app_ver`(versionName)·`app_build`(versionCode). 빌드 번호를 읽지 못하면 `app_build` 는 빠진다.
+  /// 하트비트 `phone{}` 의 `app_ver`(versionName)·`app_build`(versionCode). 둘 다 문자열이다. 빌드 번호가 비어 있으면 `app_build` 는 빠진다.
   Future<Map<String, dynamic>> appInfo();
 
   /// `always`·`while_in_use`·`denied`·`denied_forever`·`unknown`.
@@ -10,7 +10,7 @@ abstract class DeviceStatusLocalDataSource {
 
   Future<bool> watchConnected();
 
-  /// 지금 연결된 워치 앱이 시작할 때 Data Layer 에 남긴 `device_id`·`app_ver`(versionName)·`app_build`(versionCode).
+  /// 지금 연결된 워치 앱이 시작할 때 Data Layer 에 남긴 `device_id`·`app_ver`(versionName)·`app_build`(versionCode 문자열).
   /// 배치를 받기 전에도 읽힌다. 아직 받지 못했거나 읽지 못한 키는 빠진다.
   Future<Map<String, dynamic>> watchAppInfo();
 

@@ -26,8 +26,10 @@ class DeviceStatusLocalDataSourceImpl implements DeviceStatusLocalDataSource {
   @override
   Future<Map<String, dynamic>> appInfo() async {
     final info = await PackageInfo.fromPlatform();
-    final build = int.tryParse(info.buildNumber);
-    return {'app_ver': info.version, if (build != null) 'app_build': build};
+    return {
+      'app_ver': info.version,
+      if (info.buildNumber.isNotEmpty) 'app_build': info.buildNumber,
+    };
   }
 
   @override

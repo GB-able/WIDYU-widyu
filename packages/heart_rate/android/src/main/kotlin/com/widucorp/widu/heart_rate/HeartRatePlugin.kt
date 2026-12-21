@@ -212,7 +212,7 @@ class HeartRatePlugin :
                                         mapOf(
                                             DEVICE_ID_KEY to it.getString(DEVICE_ID_KEY),
                                             APP_VER_KEY to it.getString(APP_VER_KEY),
-                                            APP_BUILD_KEY to if (it.containsKey(APP_BUILD_KEY)) it.getInt(APP_BUILD_KEY) else null,
+                                            APP_BUILD_KEY to it.getString(APP_BUILD_KEY),
                                         )
                                     }
                             } finally {
