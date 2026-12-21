@@ -3,6 +3,7 @@ import 'package:amplitude_flutter/autocapture/autocapture.dart';
 import 'package:amplitude_flutter/configuration.dart';
 import 'package:amplitude_flutter/events/base_event.dart';
 import 'package:amplitude_flutter/observers/amplitude_navigator_observer.dart';
+import 'package:amplitude_flutter/tracking_options.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:widyu/core/log/log.dart';
@@ -30,6 +31,18 @@ class Analytics {
       optOut: optOut,
       // 회원 번호가 SDK 기본 최소 길이(5)보다 짧아도 버려지지 않게 한다.
       minIdLength: 1,
+      // 처리방침상 위치는 보내지 않는다. 기기 위치와 IP로 짐작하는 지역까지 끈다.
+      locationListening: false,
+      trackingOptions: TrackingOptions(
+        ipAddress: false,
+        latLag: false,
+        city: false,
+        region: false,
+        dma: false,
+        country: false,
+        // 처리방침의 기기 값은 앱이 만든 무작위 값이라 광고 ID는 보내지 않는다.
+        adid: false,
+      ),
       // 현장 체험 중 7분쯤 앱을 벗어나도 세션이 이어지게 한다.
       minTimeBetweenSessionsMillis: const Duration(minutes: 30).inMilliseconds,
       // 세션 시작·끝은 기본으로 켜져 있다.
@@ -59,10 +72,15 @@ class Analytics {
       _run(_amplitude?.setUserId(memberId.toString()));
 
   /// 로그아웃·토큰 만료 뒤 다음 사용자와 섞이지 않게 비운다.
+  /// 실패해도 로그아웃·화면 이동을 막지 않는다.
   static Future<void> clearUser() async {
     final amplitude = _amplitude;
-    if (amplitude == null || await amplitude.getUserId() == null) return;
-    await amplitude.reset();
+    if (amplitude == null) return;
+    try {
+      if (await amplitude.getUserId() != null) await amplitude.reset();
+    } catch (e, stack) {
+      WiduLog.data.w('Amplitude 사용자 비우기 실패', error: e, stackTrace: stack);
+    }
   }
 
   /// 서버가 내려준 회원별 분석 끄기 값. 다음 실행을 위해 저장한다.

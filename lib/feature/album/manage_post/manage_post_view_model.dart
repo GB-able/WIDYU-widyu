@@ -32,10 +32,12 @@ class ManagePostViewModel extends _$ManagePostViewModel {
 
     final trimmed = content.trim();
     try {
-      final files = await Future.wait(photos.map((e) => e.originFile));
+      final files = (await Future.wait(photos.map((e) => e.originFile)))
+          .whereType<File>()
+          .toList();
       if (repository.isDisposed) return false;
       final result = await repository.uploadFeed(
-        mediaFiles: files.whereType<File>().toList(),
+        mediaFiles: files,
         content: trimmed,
       );
       if (repository.isDisposed) return false;
