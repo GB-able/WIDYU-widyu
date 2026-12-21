@@ -95,6 +95,24 @@ void main() {
     });
   });
 
+  test('연결된 워치와 배치를 보낸 워치가 다르면 배치에서 얻은 값은 싣지 않는다', () {
+    fakeAsync((async) {
+      repository.start();
+      // 워치를 바꾸기 전 워치의 배치
+      sensorLocal.add(_batch(epochMs: 2000, battery: 60, deviceId: 'gw-old'));
+      configs.add(const SensorConfig(collectionMode: 'research'));
+      async.flushMicrotasks();
+
+      expect(remote.sent.single['watch'], {
+        'connected': true,
+        'device_id': 'gw-test',
+        'app_ver': '1.4.1',
+        'app_build': 1000041,
+      });
+      repository.stop();
+    });
+  });
+
   test('워치 값은 받은 배치 중 가장 최근 것으로 채우고 재전달된 옛 배치는 무시한다', () {
     fakeAsync((async) {
       repository.start();
@@ -119,9 +137,14 @@ void main() {
   });
 }
 
-SensorBatch _batch({required int epochMs, required int battery}) => SensorBatch(
+SensorBatch _batch({
+  required int epochMs,
+  required int battery,
+  String deviceId = 'gw-test',
+}) =>
+    SensorBatch(
       batchId: 'batch-$epochMs',
-      deviceId: 'gw-test',
+      deviceId: deviceId,
       sessionId: 'session-1',
       seq: 0,
       clock: ClockInfo(

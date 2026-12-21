@@ -123,6 +123,12 @@ class HeartbeatRepositoryImpl implements HeartbeatRepository {
       return null;
     }
     final watchConnected = await _deviceStatusLocalDataSource.watchConnected();
+    final watchInfo = watchConnected
+        ? await _deviceStatusLocalDataSource.watchAppInfo()
+        : const <String, dynamic>{};
+    // 워치를 바꾼 직후처럼 연결된 워치와 배치를 보낸 워치가 다르면 배치에서 얻은 값은 싣지 않는다.
+    final infoDeviceId = watchInfo['device_id'];
+    final batchMatches = infoDeviceId == null || infoDeviceId == _watchDeviceId;
     return {
       'v': 1,
       'ts_ms': clock.now().millisecondsSinceEpoch,
@@ -142,11 +148,13 @@ class HeartbeatRepositoryImpl implements HeartbeatRepository {
               'connected': true,
               'device_id': _watchDeviceId,
               // 연결된 워치의 /watch/info 가 있으면 device_id 도 그 값으로 덮는다. 배치를 받기 전에도 채워진다.
-              ...await _deviceStatusLocalDataSource.watchAppInfo(),
-              'battery_pct': _watchBatteryPct,
-              'on_body': _watchOnBody,
-              'last_hr_ts_ms': _lastHrTsMs,
-              'last_imu_ts_ms': _lastImuTsMs,
+              ...watchInfo,
+              if (batchMatches) ...{
+                'battery_pct': _watchBatteryPct,
+                'on_body': _watchOnBody,
+                'last_hr_ts_ms': _lastHrTsMs,
+                'last_imu_ts_ms': _lastImuTsMs,
+              },
             }..removeWhere((_, value) => value == null))
           : {'connected': false},
     };
