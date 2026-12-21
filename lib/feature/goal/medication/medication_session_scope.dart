@@ -164,7 +164,7 @@ class _MedicationSessionScopeState extends ConsumerState<MedicationSessionScope>
 
   void onMessage(RemoteMessage message) {
     if (!MedicationPushManager.isMedicationChange(message)) return;
-    WiduLog.data.i('약 복용 일정 변경 푸시 수신');
+    WiduLog.data.d('약 복용 일정 변경 푸시 수신');
     WiduLog.data.t(() => '약 복용 푸시 data: ${message.data}');
     unawaited(repository.syncAlarmSchedule());
   }

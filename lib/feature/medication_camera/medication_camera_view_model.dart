@@ -104,7 +104,7 @@ class MedicationCameraViewModel extends _$MedicationCameraViewModel {
         _pending.remove(occurrence);
       }
       // 인증한 복용 횟수는 약 복용 정보라 남기지 않는다(docs/logging-strategy.md §6.1).
-      WiduLog.ui.i('약 복용 인증 성공 earnedPoints=${result.earnedPoints}');
+      WiduLog.ui.d('약 복용 인증 성공 earnedPoints=${result.earnedPoints}');
       await pointRepository.refresh();
       if (ref.mounted) _uiEvent.add(VerifySuccess(result));
     } catch (e) {

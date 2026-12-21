@@ -184,7 +184,7 @@ class AlbumRepositoryImpl extends AlbumRepository {
       }));
       return;
     }
-    WiduLog.ui.i('${wasLiked ? '좋아요 취소' : '좋아요'} 성공 albumId=$albumId');
+    WiduLog.ui.d('${wasLiked ? '좋아요 취소' : '좋아요'} 성공 albumId=$albumId');
   }
 
   @override
@@ -203,7 +203,7 @@ class AlbumRepositoryImpl extends AlbumRepository {
       }
 
       final unlockedId = (result as Success<AlbumUnlock>).data.albumId;
-      WiduLog.ui.i('게시글 잠금 해제 성공 albumId=$albumId');
+      WiduLog.ui.d('게시글 잠금 해제 성공 albumId=$albumId');
       _emit(_cache.copyWith(
         unlockedIds: {..._cache.unlockedIds, albumId, unlockedId},
       ));
@@ -239,7 +239,7 @@ class AlbumRepositoryImpl extends AlbumRepository {
     if (result is Failure) {
       return false;
     }
-    WiduLog.ui.i('게시글 수정 성공 albumId=$albumId');
+    WiduLog.ui.d('게시글 수정 성공 albumId=$albumId');
     final post = _cache.postOf(albumId);
     if (post != null) {
       _emit(_cache.copyWith(posts: {
@@ -266,7 +266,7 @@ class AlbumRepositoryImpl extends AlbumRepository {
       return false;
     }
 
-    WiduLog.ui.i('게시글 삭제 성공 albumId=$albumId');
+    WiduLog.ui.d('게시글 삭제 성공 albumId=$albumId');
     if (_disposed) return false;
     _pendingLikeIds.remove(albumId);
     _emit(_cache.copyWith(
