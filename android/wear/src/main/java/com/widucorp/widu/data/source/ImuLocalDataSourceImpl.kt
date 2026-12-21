@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 
@@ -65,24 +64,28 @@ class ImuLocalDataSourceImpl @Inject constructor(
                 } else {
                     null
                 }
-            /** 해제한 뒤 늦게 온 콜백이 다시 잡지 않게 막는다. 그래도 잡히면 타임아웃이 푼다. */
-            val holdingWakeLock = AtomicBoolean(wakeLock != null)
+            /** 해제한 뒤 늦게 온 콜백이 다시 잡지 않게 막는다. [wakeLock] 으로 잠그고 읽고 쓴다. */
+            var holdingWakeLock = wakeLock != null
             // 센서 스레드에서만 읽고 쓴다.
             var lastRenewMs = 0L
 
             /** 데이터가 올 때만 갱신한다. 전달이 멈추면 [WAKE_LOCK_TIMEOUT_MS] 뒤 저절로 풀린다. acquire 는 binder 호출이라 간격을 둔다. */
             fun renewWakeLock() {
-                if (wakeLock == null || !holdingWakeLock.get()) return
+                if (wakeLock == null) return
                 val now = SystemClock.elapsedRealtime()
                 if (now - lastRenewMs < WAKE_LOCK_RENEW_MS) return
-                wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS)
                 lastRenewMs = now
+                // 확인과 획득 사이에 해제되면 다시 잡히므로 해제와 같은 락으로 묶는다.
+                synchronized(wakeLock) { if (holdingWakeLock) wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS) }
             }
 
             fun releaseWakeLock() {
-                holdingWakeLock.set(false)
-                // 참조 카운트를 껐으므로 타임아웃으로 이미 풀렸으면 아무 일도 하지 않는다.
-                wakeLock?.release()
+                if (wakeLock == null) return
+                synchronized(wakeLock) {
+                    holdingWakeLock = false
+                    // 참조 카운트를 껐으므로 타임아웃으로 이미 풀렸으면 아무 일도 하지 않는다.
+                    wakeLock.release()
+                }
             }
             val listener =
                 object : SensorEventListener2 {
