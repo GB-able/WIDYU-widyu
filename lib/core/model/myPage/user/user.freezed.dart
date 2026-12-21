@@ -17,7 +17,8 @@ mixin _$User {
   int get memberId;
   String? get profileImage;
   String get name;
-  int get points;
+  int get points; // 회원별 분석 전송 끄기(처리방침: 요청 시 10일 안에 멈춤). 서버가 안 내려 주면 켜 둔다.
+  bool get analyticsOptOut;
 
   /// Create a copy of User
   /// with the given fields replaced by the non-null parameter values.
@@ -39,17 +40,19 @@ mixin _$User {
             (identical(other.profileImage, profileImage) ||
                 other.profileImage == profileImage) &&
             (identical(other.name, name) || other.name == name) &&
-            (identical(other.points, points) || other.points == points));
+            (identical(other.points, points) || other.points == points) &&
+            (identical(other.analyticsOptOut, analyticsOptOut) ||
+                other.analyticsOptOut == analyticsOptOut));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, memberId, profileImage, name, points);
+  int get hashCode => Object.hash(
+      runtimeType, memberId, profileImage, name, points, analyticsOptOut);
 
   @override
   String toString() {
-    return 'User(memberId: $memberId, profileImage: $profileImage, name: $name, points: $points)';
+    return 'User(memberId: $memberId, profileImage: $profileImage, name: $name, points: $points, analyticsOptOut: $analyticsOptOut)';
   }
 }
 
@@ -58,7 +61,12 @@ abstract mixin class $UserCopyWith<$Res> {
   factory $UserCopyWith(User value, $Res Function(User) _then) =
       _$UserCopyWithImpl;
   @useResult
-  $Res call({int memberId, String? profileImage, String name, int points});
+  $Res call(
+      {int memberId,
+      String? profileImage,
+      String name,
+      int points,
+      bool analyticsOptOut});
 }
 
 /// @nodoc
@@ -77,6 +85,7 @@ class _$UserCopyWithImpl<$Res> implements $UserCopyWith<$Res> {
     Object? profileImage = freezed,
     Object? name = null,
     Object? points = null,
+    Object? analyticsOptOut = null,
   }) {
     return _then(_self.copyWith(
       memberId: null == memberId
@@ -95,6 +104,10 @@ class _$UserCopyWithImpl<$Res> implements $UserCopyWith<$Res> {
           ? _self.points
           : points // ignore: cast_nullable_to_non_nullable
               as int,
+      analyticsOptOut: null == analyticsOptOut
+          ? _self.analyticsOptOut
+          : analyticsOptOut // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -192,16 +205,16 @@ extension UserPatterns on User {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(
-            int memberId, String? profileImage, String name, int points)?
+    TResult Function(int memberId, String? profileImage, String name,
+            int points, bool analyticsOptOut)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _User() when $default != null:
-        return $default(
-            _that.memberId, _that.profileImage, _that.name, _that.points);
+        return $default(_that.memberId, _that.profileImage, _that.name,
+            _that.points, _that.analyticsOptOut);
       case _:
         return orElse();
     }
@@ -222,15 +235,15 @@ extension UserPatterns on User {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(
-            int memberId, String? profileImage, String name, int points)
+    TResult Function(int memberId, String? profileImage, String name,
+            int points, bool analyticsOptOut)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _User():
-        return $default(
-            _that.memberId, _that.profileImage, _that.name, _that.points);
+        return $default(_that.memberId, _that.profileImage, _that.name,
+            _that.points, _that.analyticsOptOut);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -250,15 +263,15 @@ extension UserPatterns on User {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(
-            int memberId, String? profileImage, String name, int points)?
+    TResult? Function(int memberId, String? profileImage, String name,
+            int points, bool analyticsOptOut)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _User() when $default != null:
-        return $default(
-            _that.memberId, _that.profileImage, _that.name, _that.points);
+        return $default(_that.memberId, _that.profileImage, _that.name,
+            _that.points, _that.analyticsOptOut);
       case _:
         return null;
     }
@@ -272,7 +285,8 @@ class _User implements User {
       {required this.memberId,
       this.profileImage,
       required this.name,
-      required this.points});
+      required this.points,
+      this.analyticsOptOut = false});
   factory _User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 
   @override
@@ -283,6 +297,10 @@ class _User implements User {
   final String name;
   @override
   final int points;
+// 회원별 분석 전송 끄기(처리방침: 요청 시 10일 안에 멈춤). 서버가 안 내려 주면 켜 둔다.
+  @override
+  @JsonKey()
+  final bool analyticsOptOut;
 
   /// Create a copy of User
   /// with the given fields replaced by the non-null parameter values.
@@ -309,17 +327,19 @@ class _User implements User {
             (identical(other.profileImage, profileImage) ||
                 other.profileImage == profileImage) &&
             (identical(other.name, name) || other.name == name) &&
-            (identical(other.points, points) || other.points == points));
+            (identical(other.points, points) || other.points == points) &&
+            (identical(other.analyticsOptOut, analyticsOptOut) ||
+                other.analyticsOptOut == analyticsOptOut));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, memberId, profileImage, name, points);
+  int get hashCode => Object.hash(
+      runtimeType, memberId, profileImage, name, points, analyticsOptOut);
 
   @override
   String toString() {
-    return 'User(memberId: $memberId, profileImage: $profileImage, name: $name, points: $points)';
+    return 'User(memberId: $memberId, profileImage: $profileImage, name: $name, points: $points, analyticsOptOut: $analyticsOptOut)';
   }
 }
 
@@ -329,7 +349,12 @@ abstract mixin class _$UserCopyWith<$Res> implements $UserCopyWith<$Res> {
       __$UserCopyWithImpl;
   @override
   @useResult
-  $Res call({int memberId, String? profileImage, String name, int points});
+  $Res call(
+      {int memberId,
+      String? profileImage,
+      String name,
+      int points,
+      bool analyticsOptOut});
 }
 
 /// @nodoc
@@ -348,6 +373,7 @@ class __$UserCopyWithImpl<$Res> implements _$UserCopyWith<$Res> {
     Object? profileImage = freezed,
     Object? name = null,
     Object? points = null,
+    Object? analyticsOptOut = null,
   }) {
     return _then(_User(
       memberId: null == memberId
@@ -366,6 +392,10 @@ class __$UserCopyWithImpl<$Res> implements _$UserCopyWith<$Res> {
           ? _self.points
           : points // ignore: cast_nullable_to_non_nullable
               as int,
+      analyticsOptOut: null == analyticsOptOut
+          ? _self.analyticsOptOut
+          : analyticsOptOut // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }

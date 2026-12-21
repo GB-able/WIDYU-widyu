@@ -9,6 +9,7 @@ import 'package:widyu/app/route/extra/edit_post_extra.dart';
 import 'package:widyu/app/route/notification_tap_listener.dart';
 import 'package:widyu/app/route/safety_check_listener.dart';
 import 'package:widyu/app/route/user_session_scope.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/log/log.dart';
 import 'package:widyu/core/network/token_manager.dart';
 import 'package:widyu/core/ui/widget/bot_nav.dart';
@@ -65,6 +66,7 @@ class CustomRouter {
 
   static final router = GoRouter(
     initialLocation: AppRoute.splash.path,
+    observers: Analytics.observers(),
     redirect: (context, state) async {
       if (!_initialRedirectHandled) {
         _initialRedirectHandled = true;
@@ -81,6 +83,7 @@ class CustomRouter {
         AppRoute.login.path,
       }.contains(state.uri.path);
       if (!isPublic && !await TokenManager().hasToken()) {
+        await Analytics.clearUser();
         return AppRoute.onboarding.path;
       }
       return null;
@@ -111,6 +114,7 @@ class CustomRouter {
         builder: (context, state) => const LoginScreen(),
       ),
       ShellRoute(
+        observers: Analytics.observers(),
         builder: (context, state, child) => UserSessionScope(
           child: SafetyCheckListener(
             child: NotificationTapListener(
@@ -139,10 +143,15 @@ class CustomRouter {
             navigatorContainerBuilder: (context, navigationShell, children) =>
                 TabSlideContainer(
                   currentIndex: navigationShell.currentIndex,
+                  onIndexChanged: (index) {
+                    // 앨범 탭은 살아 있어 initState가 한 번뿐이라 탭이 보일 때마다 여기서 남긴다.
+                    if (index == 2) Analytics.track('album_tab_viewed', taskNo: 5);
+                  },
                   children: children,
                 ),
             branches: [
               StatefulShellBranch(
+                observers: Analytics.observers(),
                 routes: [
                   CustomGoRoute.staticRoute(
                     route: AppRoute.home,
@@ -151,6 +160,7 @@ class CustomRouter {
                 ],
               ),
               StatefulShellBranch(
+                observers: Analytics.observers(),
                 routes: [
                   CustomGoRoute.staticRoute(
                     route: AppRoute.goal,
@@ -164,6 +174,7 @@ class CustomRouter {
                 ],
               ),
               StatefulShellBranch(
+                observers: Analytics.observers(),
                 routes: [
                   CustomGoRoute.staticRoute(
                     route: AppRoute.album,
@@ -172,6 +183,7 @@ class CustomRouter {
                 ],
               ),
               StatefulShellBranch(
+                observers: Analytics.observers(),
                 routes: [
                   CustomGoRoute.staticRoute(
                     route: AppRoute.my,

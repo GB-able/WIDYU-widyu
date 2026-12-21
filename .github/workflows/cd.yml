@@ -41,7 +41,10 @@ jobs:
 
       # 시크릿이 비어 있어도 빌드는 성공하므로, 서버 주소 없는 앱이 배포되지 않게 여기서 멈춘다.
       - name: Check release env
-        run: grep -Eq '^BASE_URL="?https://[^"[:space:]]+"?[[:space:]]*$' .env
+        run: |
+          grep -Eq '^BASE_URL="?https://[^"[:space:]]+"?[[:space:]]*$' .env
+          # 키가 없으면 분석이 꺼진 채 배포되므로 막는다.
+          grep -Eq '^AMPLITUDE_API_KEY="?[0-9a-f]{32}"?[[:space:]]*$' .env
 
       - name: Restore upload key
         env:
@@ -100,7 +103,10 @@ jobs:
           dot-env: ${{ secrets.DOT_ENV_RELEASE }}
 
       - name: Check release env
-        run: grep -Eq '^BASE_URL="?https://[^"[:space:]]+"?[[:space:]]*$' .env
+        run: |
+          grep -Eq '^BASE_URL="?https://[^"[:space:]]+"?[[:space:]]*$' .env
+          # 키가 없으면 분석이 꺼진 채 배포되므로 막는다.
+          grep -Eq '^AMPLITUDE_API_KEY="?[0-9a-f]{32}"?[[:space:]]*$' .env
 
       - name: Restore GoogleService-Info.plist
         env:

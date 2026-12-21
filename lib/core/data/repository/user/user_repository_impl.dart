@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:rxdart/rxdart.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/data/repository/user/user_repository.dart';
 import 'package:widyu/core/data/source/myPage/my_page_remote_data_source.dart';
 import 'package:widyu/core/model/api/api_result.dart';
@@ -49,6 +50,10 @@ class UserRepositoryImpl extends UserRepository {
     _emit(currentStatus.user, isLoading: true);
     final result = await _remoteDataSource.fetchUser().toApiResult();
     if (_disposed) return false;
+    if (result case Success<User>(:final data)) {
+      Analytics.setUser(data.memberId);
+      Analytics.setOptOut(data.analyticsOptOut);
+    }
     _emit(
       result is Success<User> ? result.data : currentStatus.user,
       isLoading: false,

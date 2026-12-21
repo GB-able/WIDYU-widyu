@@ -1,0 +1,92 @@
+import 'package:amplitude_flutter/amplitude.dart';
+import 'package:amplitude_flutter/autocapture/autocapture.dart';
+import 'package:amplitude_flutter/configuration.dart';
+import 'package:amplitude_flutter/events/base_event.dart';
+import 'package:amplitude_flutter/observers/amplitude_navigator_observer.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:widyu/core/log/log.dart';
+import 'package:widyu/core/model/api/api_result.dart';
+import 'package:widyu/core/storage/app_preference.dart';
+import 'package:widyu/core/storage/preference_key.dart';
+
+/// Amplitude 이벤트 기록. 메인 isolate 전용이다.
+///
+/// `.env` 의 `AMPLITUDE_API_KEY` 가 없거나 [init] 전이면(테스트·CI·백그라운드 isolate)
+/// 모든 호출이 아무 일도 하지 않는다.
+/// 건강 값·위치·이름·전화번호·댓글 내용·사진은 속성에 넣지 않는다(처리방침).
+class Analytics {
+  Analytics._();
+
+  static Amplitude? _amplitude;
+
+  static Future<void> init() async {
+    final apiKey = dotenv.maybeGet('AMPLITUDE_API_KEY') ?? '';
+    if (apiKey.isEmpty) return;
+    // 서버 값을 받기 전 이벤트가 새지 않게 마지막으로 받은 값으로 시작한다.
+    final optOut = await AppPreference().getBool(PreferenceKey.analyticsOptOut);
+    final amplitude = Amplitude(Configuration(
+      apiKey: apiKey,
+      optOut: optOut,
+      // 회원 번호가 SDK 기본 최소 길이(5)보다 짧아도 버려지지 않게 한다.
+      minIdLength: 1,
+      // 현장 체험 중 7분쯤 앱을 벗어나도 세션이 이어지게 한다.
+      minTimeBetweenSessionsMillis: const Duration(minutes: 30).inMilliseconds,
+      // 세션 시작·끝은 기본으로 켜져 있다.
+      autocapture: const AutocaptureOptions(
+        appLifecycles: true,
+        screenViews: true,
+      ),
+    ));
+    if (await amplitude.isBuilt) _amplitude = amplitude;
+  }
+
+  /// [taskNo] 는 현장 체험 과제 번호(1~7).
+  static void track(
+    String event, {
+    int? taskNo,
+    Map<String, Object?> props = const {},
+  }) {
+    final amplitude = _amplitude;
+    if (amplitude == null) return;
+    _run(amplitude.track(BaseEvent(event, eventProperties: {
+      if (taskNo != null) 'task_no': taskNo,
+      ...props,
+    })));
+  }
+
+  static void setUser(int memberId) =>
+      _run(_amplitude?.setUserId(memberId.toString()));
+
+  /// 로그아웃·토큰 만료 뒤 다음 사용자와 섞이지 않게 비운다.
+  static Future<void> clearUser() async {
+    final amplitude = _amplitude;
+    if (amplitude == null || await amplitude.getUserId() == null) return;
+    await amplitude.reset();
+  }
+
+  /// 서버가 내려준 회원별 분석 끄기 값. 다음 실행을 위해 저장한다.
+  static void setOptOut(bool optOut) {
+    _run(AppPreference().setBool(PreferenceKey.analyticsOptOut, optOut));
+    _run(_amplitude?.setOptOut(optOut));
+  }
+
+  /// 화면 보기 관찰기. 관찰기 하나는 navigator 하나에만 붙으므로 navigator마다 새로 만든다.
+  static List<NavigatorObserver> observers() {
+    final amplitude = _amplitude;
+    return amplitude == null ? [] : [AmplitudeNavigatorObserver(amplitude)];
+  }
+
+  /// 실패 이유. 서버 문구는 개인정보가 섞일 수 있어 보내지 않는다.
+  // ponytail: 응답 없는 실패를 모두 network 로 본다. 파싱 오류까지 섞이면 data source 에서 예외 종류를 넘길 것.
+  static String failureReason(Failure<dynamic> failure) =>
+      failure.statusCode == null
+          ? 'network'
+          : 'server_${failure.code ?? failure.statusCode}';
+
+  static void _run(Future<void>? future) {
+    future?.catchError((Object e, StackTrace stack) {
+      WiduLog.data.w('Amplitude 호출 실패', error: e, stackTrace: stack);
+    });
+  }
+}

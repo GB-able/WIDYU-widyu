@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:widyu/app/route/custom_router.dart';
 import 'package:widyu/background_service.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/di/providers.dart';
 import 'package:widyu/core/log/log.dart';
 import 'package:widyu/core/notification/local_notification_manager.dart';
@@ -42,6 +43,12 @@ Future<void> _bootstrap() async {
     await dotenv.load();
   } catch (e, stack) {
     WiduLog.data.w('dotenv.load 실패', error: e, stackTrace: stack);
+  }
+
+  try {
+    await Analytics.init();
+  } catch (e, stack) {
+    WiduLog.data.w('Amplitude 초기화 실패', error: e, stackTrace: stack);
   }
 
   try {
