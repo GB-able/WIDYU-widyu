@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:widyu/app/route/app_route.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/data/repository/goal/medication_repository.dart';
 import 'package:widyu/core/di/providers.dart';
 import 'package:widyu/core/log/log.dart';
@@ -216,6 +217,8 @@ class _MedicationSessionScopeState extends ConsumerState<MedicationSessionScope>
         alarmActionBusy = false;
       });
       if (verify) {
+        Analytics.track('medication_verify_started',
+            taskNo: 3, props: {'entry': 'alarm'});
         final result = await context.push<MedicationPointResult>(
             AppRoute.medicationCamera.path,
             extra: group);
@@ -259,6 +262,8 @@ class _MedicationSessionScopeState extends ConsumerState<MedicationSessionScope>
       final group = Map<String, dynamic>.from(launch['group'] as Map);
       unawaited(repository.stopAlarm(group['groupId'] as String));
       if (!mounted) return;
+      Analytics.track('medication_verify_started',
+          taskNo: 3, props: {'entry': 'alarm'});
       final result = await context.push<MedicationPointResult>(
           AppRoute.medicationCamera.path,
           extra: launch['group']);

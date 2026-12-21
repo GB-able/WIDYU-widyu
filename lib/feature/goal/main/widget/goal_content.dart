@@ -73,10 +73,24 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-class _StepSummary extends StatelessWidget {
+class _StepSummary extends ConsumerStatefulWidget {
   const _StepSummary({required this.goal});
 
   final int goal;
+
+  @override
+  ConsumerState<_StepSummary> createState() => _StepSummaryState();
+}
+
+class _StepSummaryState extends ConsumerState<_StepSummary> {
+  @override
+  void initState() {
+    super.initState();
+    Analytics.track('walk_progress_viewed',
+        taskNo: 4, props: {'steps': ref.read(todayStepsProvider)});
+  }
+
+  int get goal => widget.goal;
 
   @override
   Widget build(BuildContext context) {

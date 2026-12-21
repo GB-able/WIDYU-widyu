@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/data/repository/point/point_repository.dart';
 import 'package:widyu/core/log/log.dart';
 import 'package:widyu/core/ui/theme/colors.dart';
@@ -28,7 +29,18 @@ Future<bool> showUnlockDialog(
     return false;
   }
 
+  Analytics.track(
+    'unlock_dialog_shown',
+    taskNo: 5,
+    props: {'cost': price, 'balance': point},
+  );
+
   if (point < price) {
+    Analytics.track(
+      'album_unlock_failed',
+      taskNo: 5,
+      props: {'reason': 'not_enough_points'},
+    );
     await showDialog<void>(
       context: context,
       builder: (_) => UnlockDialog.notEnough(
@@ -48,6 +60,15 @@ Future<bool> showUnlockDialog(
       onPurchase: onPurchase,
     ),
   );
+  if (success == true) {
+    Analytics.track(
+      'album_unlocked',
+      taskNo: 5,
+      props: {'cost': price, 'balance_after': point - price},
+    );
+  } else {
+    Analytics.track('unlock_dialog_cancelled', taskNo: 5);
+  }
   return success == true;
 }
 
@@ -133,6 +154,11 @@ class _UnlockDialogState extends State<UnlockDialog> {
     if (success) {
       Navigator.pop(context, true);
     } else {
+      Analytics.track(
+        'album_unlock_failed',
+        taskNo: 5,
+        props: {'reason': 'error'},
+      );
       setState(() {
         _loading = false;
         _failed = true;

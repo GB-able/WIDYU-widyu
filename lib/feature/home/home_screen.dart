@@ -77,7 +77,7 @@ class HomeScreen extends ConsumerWidget {
       DateTime? scheduledAt) async {
     final result = await openMedicationForSchedule(
         context, scheduleId, DateTime.now(),
-        doseCount: doseCount, scheduledAt: scheduledAt);
+        entry: 'home_card', doseCount: doseCount, scheduledAt: scheduledAt);
     if (result != null) viewModel.onMedicationVerified(result);
   }
 

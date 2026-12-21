@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/data/repository/goal/walk_repository.dart';
 import 'package:widyu/core/data/repository/heartRate/heart_rate_repository.dart';
 import 'package:widyu/core/data/repository/home/home_repository.dart';
@@ -18,6 +19,8 @@ import 'package:widyu/core/model/location/user_location.dart';
 import 'package:widyu/core/model/notification/notification_type.dart';
 import 'package:widyu/core/model/permission/permission_recovery_prompt.dart';
 import 'package:widyu/core/model/permission/permission_type.dart';
+import 'package:widyu/core/storage/app_preference.dart';
+import 'package:widyu/core/storage/preference_key.dart';
 import 'package:widyu/core/util/background_location_notice_controller.dart';
 import 'package:widyu/core/util/extension/walk_extension.dart';
 import 'package:widyu/core/util/kakao_map_launcher.dart';
@@ -248,6 +251,7 @@ class HomeViewModel extends _$HomeViewModel {
   Future<void> openHealthScheduleRoute(
       {PermissionRecoveryPrompt? showPrompt}) async {
     if (_isOpeningRoute || !ref.mounted) return;
+    Analytics.track('health_schedule_route_tapped', taskNo: 4);
 
     final latitude = state.healthScheduleLatitude;
     final longitude = state.healthScheduleLongitude;
@@ -402,8 +406,17 @@ class HomeViewModel extends _$HomeViewModel {
     final watchConnection =
         _heartRateRepository.observeConnection().listen((isWearing) {
       state = state.copyWith(isWearing: isWearing);
+      if (isWearing) unawaited(_trackFirstWatchData());
     });
     ref.onDispose(watchConnection.cancel);
+  }
+
+  /// 설치 후 처음 워치가 연결됐을 때 한 번만 남긴다.
+  Future<void> _trackFirstWatchData() async {
+    final preference = AppPreference();
+    if (await preference.getBool(PreferenceKey.watchFirstDataSent)) return;
+    await preference.setBool(PreferenceKey.watchFirstDataSent, true);
+    Analytics.track('watch_first_data_received', taskNo: 2);
   }
 
   HeartRateStatus _convertToHeartRateStatus(String status) {

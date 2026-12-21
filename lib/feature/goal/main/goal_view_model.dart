@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/data/repository/goal/goal_repository.dart';
 import 'package:widyu/core/data/repository/goal/walk_repository.dart';
 import 'package:widyu/core/data/repository/location/location_repository.dart';
@@ -13,6 +14,8 @@ import 'package:widyu/core/model/goal/goal_home_response.dart';
 import 'package:widyu/core/model/goal/hospital/daily_health_schedule.dart';
 import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
 import 'package:widyu/core/model/notification/notification_type.dart';
+import 'package:widyu/core/storage/app_preference.dart';
+import 'package:widyu/core/storage/preference_key.dart';
 import 'package:widyu/core/util/extension/walk_extension.dart';
 import 'package:widyu/core/util/find_route.dart';
 import 'package:widyu/feature/goal/main/goal_ui_event.dart';
@@ -26,6 +29,9 @@ class GoalViewModel extends _$GoalViewModel {
     ...NotificationType.healthScheduleChanges,
     NotificationType.walkGoalChanged,
   };
+
+  // 앱 실행당 한 번만 남긴다.
+  static bool _scheduleViewTracked = false;
 
   String? _loadedDay;
   int _refreshRequest = 0;
@@ -119,6 +125,11 @@ class GoalViewModel extends _$GoalViewModel {
           stepGoal: walk?.goal ?? 0,
           visits: data.todaySchedules,
         );
+        if (data.todaySchedules.isNotEmpty && !_scheduleViewTracked) {
+          _scheduleViewTracked = true;
+          Analytics.track('health_schedule_viewed', taskNo: 4);
+        }
+        unawaited(_trackCompletedSchedules(data.todaySchedules));
       case Failure<GoalHomeResponse>():
         // 같은 날짜 데이터가 있으면 조용한 갱신 실패는 기존 화면을 둔다.
         // 날짜가 바뀐 뒤 실패하면 어제 일정으로 인증하지 않도록 오류 화면으로 바꾼다.
@@ -128,14 +139,41 @@ class GoalViewModel extends _$GoalViewModel {
     }
   }
 
+  // 서버가 health_schedule_completed 를 직접 보내면 이 대체 기록을 지운다.
+  Future<void> _trackCompletedSchedules(
+      List<DailyHealthSchedule> schedules) async {
+    final done = schedules
+        .where((it) => it.progressStatus == HealthScheduleState.completed)
+        .map((it) => it.healthScheduleId.toString())
+        .toList();
+    if (done.isEmpty) return;
+    final preference = AppPreference();
+    final stored =
+        await preference.getString(PreferenceKey.completedHealthScheduleIds);
+    final seen =
+        (stored ?? '').split(',').where((it) => it.isNotEmpty).toList();
+    final fresh = done.where((id) => !seen.contains(id)).toList();
+    if (fresh.isEmpty) return;
+    // 읽고 쓰는 사이 다른 조회가 끼지 않게 쓰기 전에 기록부터 갱신한다.
+    seen.addAll(fresh);
+    await preference.setString(PreferenceKey.completedHealthScheduleIds,
+        seen.skip(seen.length > 50 ? seen.length - 50 : 0).join(','));
+    for (final _ in fresh) {
+      Analytics.track('health_schedule_completed', taskNo: 4);
+    }
+  }
+
   void onMedicationVerified(MedicationPointResult result) {
     _emit(VerifyMedicationSuccess(result.earnedPoints, result.currentPoints));
   }
 
-  Future<void> findRoute(DailyHealthSchedule visit) => findRouteTo(
-        locationRepository: _locationRepository,
-        address: visit.placeAddress ?? visit.scheduleName,
-        latitude: visit.latitude,
-        longitude: visit.longitude,
-      );
+  Future<void> findRoute(DailyHealthSchedule visit) {
+    Analytics.track('health_schedule_route_tapped', taskNo: 4);
+    return findRouteTo(
+      locationRepository: _locationRepository,
+      address: visit.placeAddress ?? visit.scheduleName,
+      latitude: visit.latitude,
+      longitude: visit.longitude,
+    );
+  }
 }

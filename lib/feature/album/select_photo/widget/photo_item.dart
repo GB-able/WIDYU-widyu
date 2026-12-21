@@ -3,14 +3,14 @@ part of '../select_photo_screen.dart';
 class _PhotoItem extends StatelessWidget {
   const _PhotoItem({
     required this.asset,
-    required this.index,
     required this.order,
+    required this.onTap,
     required this.onToggle,
   });
 
   final AssetEntity asset;
-  final int index;
   final int? order;
+  final VoidCallback onTap;
   final VoidCallback onToggle;
 
   @override
@@ -19,10 +19,7 @@ class _PhotoItem extends StatelessWidget {
     final isSelected = order != null;
 
     return GestureDetector(
-      onTap: () => context.push(
-        AppRoute.photoPreview.path,
-        extra: index,
-      ),
+      onTap: onTap,
       child: Stack(
         fit: StackFit.expand,
         children: [

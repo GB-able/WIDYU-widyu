@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:widyu/app/route/app_route.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/di/providers.dart';
 import 'package:widyu/core/util/show_toast.dart';
 import 'package:widyu/feature/auth/login_ui_state.dart';
@@ -28,6 +29,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    Analytics.track('login_screen_viewed', taskNo: 1);
     _codeController.addListener(_onCodeChanged);
   }
 

@@ -38,6 +38,7 @@ jobs:
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
           # CI(PR 검사)는 개발 서버용 DOT_ENV, 배포는 배포 서버용 DOT_ENV_RELEASE 를 쓴다.
           dot-env: ${{ secrets.DOT_ENV_RELEASE }}
+          amplitude-api-key: ${{ secrets.AMPLITUDE_API_KEY }}
 
       # 시크릿이 비어 있어도 빌드는 성공하므로, 서버 주소 없는 앱이 배포되지 않게 여기서 멈춘다.
       - name: Check release env
@@ -101,6 +102,7 @@ jobs:
           firebase-options-dart: ${{ secrets.FIREBASE_OPTIONS_DART }}
           google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
           dot-env: ${{ secrets.DOT_ENV_RELEASE }}
+          amplitude-api-key: ${{ secrets.AMPLITUDE_API_KEY }}
 
       - name: Check release env
         run: |

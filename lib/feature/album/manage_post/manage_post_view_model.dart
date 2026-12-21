@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:photo_manager/photo_manager.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/data/repository/album/album_repository.dart';
 import 'package:widyu/core/data/repository/point/point_repository.dart';
 import 'package:widyu/core/di/providers.dart';
@@ -39,9 +40,19 @@ class ManagePostViewModel extends _$ManagePostViewModel {
       );
       if (repository.isDisposed) return false;
       if (result is Failure) {
+        Analytics.track(
+          'post_upload_failed',
+          taskNo: 7,
+          props: {'reason': Analytics.failureReason(result)},
+        );
         showToast('게시글 업로드에 실패했습니다');
         return false;
       }
+      Analytics.track(
+        'post_uploaded',
+        taskNo: 7,
+        props: {'count': files.length},
+      );
       WiduLog.ui.i('게시글 업로드 성공 media=${files.length}');
       await Future.wait([
         pointRepository.refresh(),
@@ -50,6 +61,11 @@ class ManagePostViewModel extends _$ManagePostViewModel {
       return !repository.isDisposed;
     } catch (e, stack) {
       WiduLog.ui.w('게시글 업로드 실패', error: e, stackTrace: stack);
+      Analytics.track(
+        'post_upload_failed',
+        taskNo: 7,
+        props: {'reason': 'error'},
+      );
       showToast('게시글 업로드에 실패했습니다');
       return false;
     } finally {
