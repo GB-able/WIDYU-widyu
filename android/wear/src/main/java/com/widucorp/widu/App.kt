@@ -4,6 +4,7 @@ import android.app.Application
 import android.util.Log
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.widucorp.widu.data.source.DeviceInfoLocalDataSource
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -14,6 +15,8 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // 매니페스트 기본값은 끔. release 에서만 켠다. 이 값은 기기에 저장돼 남으므로 매 실행마다 덮어쓴다.
+        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(!BuildConfig.DEBUG)
         // 폰이 하트비트 watch.app_ver 로 읽는다. 워치를 바꿔도 옛 항목이 남으므로 device_id 로 골라 읽게 함께 싣는다.
         // 값이 같으면 Data Layer 가 다시 동기화하지 않는다.
         val request =
