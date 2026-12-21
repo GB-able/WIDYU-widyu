@@ -64,7 +64,11 @@ Future<bool> showUnlockDialog(
     Analytics.track(
       'album_unlocked',
       taskNo: 5,
-      props: {'cost': price, 'balance_after': point - price},
+      props: {
+        'cost': price,
+        // 구매 처리가 포인트를 다시 받아 두므로 그 값을 쓴다. 다이얼로그 중 보상이 들어와도 맞다.
+        'balance_after': pointRepository.currentStatus.point ?? point - price,
+      },
     );
   } else {
     Analytics.track('unlock_dialog_cancelled', taskNo: 5);

@@ -7,6 +7,7 @@ import 'package:widyu/core/data/repository/user/user_repository.dart';
 import 'package:widyu/core/data/source/myPage/my_page_remote_data_source.dart';
 import 'package:widyu/core/model/api/api_result.dart';
 import 'package:widyu/core/model/myPage/user/user.dart';
+import 'package:widyu/core/network/token_manager.dart';
 import 'package:widyu/core/util/extension/api_result_extension.dart';
 
 class UserRepositoryImpl extends UserRepository {
@@ -50,7 +51,9 @@ class UserRepositoryImpl extends UserRepository {
     _emit(currentStatus.user, isLoading: true);
     final result = await _remoteDataSource.fetchUser().toApiResult();
     if (_disposed) return false;
-    if (result case Success<User>(:final data)) {
+    // 로그아웃 직전에 시작된 조회가 늦게 와도 이전 회원을 다시 넣지 않게 토큰을 확인한다.
+    if (result case Success<User>(:final data)
+        when Analytics.isEnabled && await TokenManager().hasToken()) {
       Analytics.setUser(data.memberId);
       Analytics.setOptOut(data.analyticsOptOut);
     }

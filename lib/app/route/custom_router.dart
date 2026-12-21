@@ -250,7 +250,16 @@ class CustomRouter {
           ),
           // 두 화면이 같은 SelectPhotoViewModel을 watch해 상태를 공유하고, 둘 다 닫히면 함께 폐기된다.
           CustomGoRoute.closeShellRoute(
-            builder: (_, __, child) => child,
+            // 시스템 뒤로 가기가 이 shell을 닫을 때만 취소로 남긴다.
+            // 업로드 성공 뒤 popUntil은 강제로 닫으므로 여기를 거치지 않는다.
+            // 미리보기가 열려 있으면 안쪽 navigator가 먼저 pop해 여기까지 오지 않는다.
+            builder: (context, _, child) => PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) cancelPhotoUpload(context);
+              },
+              child: child,
+            ),
             routes: [
               CustomGoRoute.staticRoute(
                 route: AppRoute.selectPhoto,

@@ -21,6 +21,9 @@ class Analytics {
 
   static Amplitude? _amplitude;
 
+  /// 보낼 수 있는 상태인지. 「한 번만 보냄」 기록은 이때만 남겨야 다음 실행에서 놓치지 않는다.
+  static bool get isEnabled => _amplitude != null;
+
   static Future<void> init() async {
     final apiKey = dotenv.maybeGet('AMPLITUDE_API_KEY') ?? '';
     if (apiKey.isEmpty) return;
@@ -40,8 +43,10 @@ class Analytics {
         region: false,
         dma: false,
         country: false,
-        // 처리방침의 기기 값은 앱이 만든 무작위 값이라 광고 ID는 보내지 않는다.
+        // 처리방침의 기기 값은 앱이 만든 무작위 값이라 광고 ID·기기 고유 ID는 보내지 않는다.
         adid: false,
+        appSetId: false,
+        idfv: false,
       ),
       // 현장 체험 중 7분쯤 앱을 벗어나도 세션이 이어지게 한다.
       minTimeBetweenSessionsMillis: const Duration(minutes: 30).inMilliseconds,

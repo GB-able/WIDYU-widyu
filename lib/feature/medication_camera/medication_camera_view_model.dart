@@ -56,6 +56,7 @@ class MedicationCameraViewModel extends _$MedicationCameraViewModel {
   Future<void> _load() async {
     if (!ref.mounted) return;
     var expired = false;
+    var loadFailed = false;
     try {
       final alarmState = await _medicationRepository.alarmState();
       if (alarmState['memberId'] == group['memberId']) {
@@ -71,10 +72,16 @@ class MedicationCameraViewModel extends _$MedicationCameraViewModel {
           }
         }
       }
-    } catch (_) {}
+    } catch (_) {
+      loadFailed = true;
+    }
     if (!ref.mounted) return;
     if (_pending.isEmpty) {
-      _trackFailed(expired ? 'window_closed' : 'not_found');
+      _trackFailed(expired
+          ? 'window_closed'
+          : loadFailed
+              ? 'load_error'
+              : 'not_found');
       _uiEvent.add(
           expired ? const VerifyWindowClosed() : const OccurrenceNotFound());
       return;

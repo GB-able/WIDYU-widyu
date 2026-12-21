@@ -413,6 +413,7 @@ class HomeViewModel extends _$HomeViewModel {
 
   /// 설치 후 처음 워치가 연결됐을 때 한 번만 남긴다.
   Future<void> _trackFirstWatchData() async {
+    if (!Analytics.isEnabled) return;
     final preference = AppPreference();
     if (await preference.getBool(PreferenceKey.watchFirstDataSent)) return;
     await preference.setBool(PreferenceKey.watchFirstDataSent, true);

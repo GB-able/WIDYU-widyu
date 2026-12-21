@@ -10,7 +10,6 @@ class _PhotoGrid extends StatefulWidget {
     required this.onLoadMore,
     required this.onCapture,
     required this.onToggle,
-    required this.onPreview,
   });
 
   final List<AssetEntity> assets;
@@ -21,7 +20,6 @@ class _PhotoGrid extends StatefulWidget {
   final VoidCallback onLoadMore;
   final VoidCallback onCapture;
   final void Function(AssetEntity asset) onToggle;
-  final void Function(int index) onPreview;
 
   @override
   State<_PhotoGrid> createState() => _PhotoGridState();
@@ -92,8 +90,8 @@ class _PhotoGridState extends State<_PhotoGrid> {
         final asset = assets[index - 1];
         return _PhotoItem(
           asset: asset,
+          index: index - 1,
           order: widget.selectOrder(asset),
-          onTap: () => widget.onPreview(index - 1),
           onToggle: () => widget.onToggle(asset),
         );
       },

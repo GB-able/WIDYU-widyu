@@ -40,7 +40,7 @@ class _GoalContent extends StatelessWidget {
           const _SectionTitle('오늘의 걸음 수'),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: _StepSummary(goal: state.stepGoal),
+            child: _StepSummary(goal: state.stepGoal, trackView: true),
           ),
         ],
       ],
@@ -74,9 +74,12 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _StepSummary extends ConsumerStatefulWidget {
-  const _StepSummary({required this.goal});
+  const _StepSummary({required this.goal, this.trackView = false});
 
   final int goal;
+
+  /// 로딩 화면(_GoalSkeleton)의 자리 표시용 카드는 조회로 남기지 않는다.
+  final bool trackView;
 
   @override
   ConsumerState<_StepSummary> createState() => _StepSummaryState();
@@ -86,6 +89,7 @@ class _StepSummaryState extends ConsumerState<_StepSummary> {
   @override
   void initState() {
     super.initState();
+    if (!widget.trackView) return;
     Analytics.track('walk_progress_viewed',
         taskNo: 4, props: {'steps': ref.read(todayStepsProvider)});
   }

@@ -146,7 +146,7 @@ class GoalViewModel extends _$GoalViewModel {
         .where((it) => it.progressStatus == HealthScheduleState.completed)
         .map((it) => it.healthScheduleId.toString())
         .toList();
-    if (done.isEmpty) return;
+    if (done.isEmpty || !Analytics.isEnabled) return;
     final preference = AppPreference();
     final stored =
         await preference.getString(PreferenceKey.completedHealthScheduleIds);
