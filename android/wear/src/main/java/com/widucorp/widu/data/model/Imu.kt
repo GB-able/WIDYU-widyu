@@ -20,7 +20,13 @@ data class ImuConfig(
     /** 기압은 서버 설정(`baroEnabled`·`baroFsHz`)을 따른다. 묶음 주기는 가속도와 같은 [batchSec] 이다. */
     val baroEnabled: Boolean = true,
     val baroHz: Int = 10,
-)
+) {
+    val isResearch: Boolean get() = collectionMode == RESEARCH_MODE
+
+    companion object {
+        const val RESEARCH_MODE = "research"
+    }
+}
 
 /** 센서 표본. 시각은 SensorEvent.timestamp(부팅 기준 ns). */
 sealed interface SensorSample {

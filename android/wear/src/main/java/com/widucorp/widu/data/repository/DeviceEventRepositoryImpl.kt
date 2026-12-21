@@ -37,7 +37,7 @@ class DeviceEventRepositoryImpl @Inject constructor(
     override fun events(): Flow<DeviceEvent> =
         imuConfigLocalDataSource
             .config()
-            .map { it.collectionMode == RESEARCH_MODE }
+            .map { it.isResearch }
             .distinctUntilChanged()
             .flatMapLatest { isResearch -> if (isResearch) collect() else emptyFlow() }
 
@@ -90,7 +90,6 @@ class DeviceEventRepositoryImpl @Inject constructor(
     )
 
     private companion object {
-        const val RESEARCH_MODE = "research"
         val SENT_TO_PHONE_INTERVAL_MS = TimeUnit.MINUTES.toMillis(1)
     }
 }
