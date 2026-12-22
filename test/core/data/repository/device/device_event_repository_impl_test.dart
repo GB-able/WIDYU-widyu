@@ -229,7 +229,7 @@ class _StatusDataSource implements DeviceStatusLocalDataSource {
   Future<Map<String, dynamic>> phoneStatus() async => {};
 
   @override
-  Future<String> appVersion() async => '1.0.0';
+  Future<Map<String, dynamic>> appInfo() async => {'app_ver': '1.0.0'};
 
   @override
   Future<String> locationPermission() async => 'always';
@@ -238,7 +238,7 @@ class _StatusDataSource implements DeviceStatusLocalDataSource {
   Future<bool> watchConnected() async => true;
 
   @override
-  Future<String?> watchAppVersion(String deviceId) async => null;
+  Future<Map<String, dynamic>> watchAppInfo() async => {};
 }
 
 class _DeviceDataSource implements DeviceLocalDataSource {
