@@ -7,7 +7,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:widyu/app/route/app_route.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/di/providers.dart';
+import 'package:widyu/core/model/notification/notification_type.dart';
 import 'package:widyu/core/notification/local_notification_manager.dart';
 import 'package:widyu/feature/album/post/post_view_model.dart';
 
@@ -58,6 +60,7 @@ class _NotificationTapListenerState
 
   void _open(Map<String, dynamic> data) {
     if (!mounted) return;
+    _trackOpened(data);
     final notificationId = int.tryParse('${data['notificationId'] ?? ''}');
     if (notificationId != null) {
       unawaited(
@@ -71,6 +74,15 @@ class _NotificationTapListenerState
     final router = GoRouter.of(context);
     if (_refreshOpenPost(router, path)) return;
     router.openDeepLink(path);
+  }
+
+  /// 안전 확인은 사고 여부가 드러나 보내지 않는다. 앱이 모르는 종류는 unknown.
+  void _trackOpened(Map<String, dynamic> data) {
+    final type =
+        NotificationType.values.where((it) => it.matches(data)).firstOrNull;
+    if (type == NotificationType.safetySelfCheck) return;
+    Analytics.track('notification_opened',
+        props: {'type': type?.name ?? 'unknown'});
   }
 
   /// 보고 있는 게시물의 알림이면 같은 화면을 또 쌓지 않고 다시 조회한다.

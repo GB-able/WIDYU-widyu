@@ -406,6 +406,8 @@ class HomeViewModel extends _$HomeViewModel {
     final watchConnection =
         _heartRateRepository.observeConnection().listen((isWearing) {
       state = state.copyWith(isWearing: isWearing);
+      // 심박 표본이 30초 안에 들어오는지로 판단하므로 페어링이 아니라 착용·전송 중인지다.
+      Analytics.setUserProperty('watch_connected', isWearing);
       if (isWearing) unawaited(_trackFirstWatchData());
     });
     ref.onDispose(watchConnection.cancel);

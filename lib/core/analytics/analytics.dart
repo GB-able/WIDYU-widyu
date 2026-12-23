@@ -2,6 +2,7 @@ import 'package:amplitude_flutter/amplitude.dart';
 import 'package:amplitude_flutter/autocapture/autocapture.dart';
 import 'package:amplitude_flutter/configuration.dart';
 import 'package:amplitude_flutter/events/base_event.dart';
+import 'package:amplitude_flutter/events/identify.dart';
 import 'package:amplitude_flutter/observers/amplitude_navigator_observer.dart';
 import 'package:amplitude_flutter/tracking_options.dart';
 import 'package:flutter/widgets.dart';
@@ -79,6 +80,10 @@ class Analytics {
       ...props,
     })));
   }
+
+  /// 회원의 현재 상태. 이벤트가 아니라 값 하나를 덮어쓰고, 이후 이벤트에 함께 찍힌다.
+  static void setUserProperty(String key, Object value) =>
+      _run(_amplitude?.identify(Identify()..set(key, value)));
 
   static void setUser(int memberId) =>
       _run(_amplitude?.setUserId(memberId.toString()));

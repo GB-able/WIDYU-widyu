@@ -104,12 +104,24 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _serviceController = ref.read(appServiceControllerProvider);
     unawaited(_serviceController.start());
+    unawaited(_syncNotificationPermission());
+  }
+
+  /// 설정에서 알림을 껐다 켜는 것도 따라가도록 열 때마다 다시 확인한다.
+  Future<void> _syncNotificationPermission() async {
+    try {
+      Analytics.setUserProperty(
+        'notification_permission',
+        await LocalNotificationManager.hasPermission(),
+      );
+    } catch (_) {}
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(_serviceController.refresh());
+      unawaited(_syncNotificationPermission());
     }
   }
 
