@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/widget/custom_network_image.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/widget/custom_network_image.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 class FeedVideoWidget extends StatefulWidget {
   const FeedVideoWidget({

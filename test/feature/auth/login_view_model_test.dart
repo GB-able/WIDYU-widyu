@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/auth/auth_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/feature/auth/login_ui_state.dart';
-import 'package:widyu/feature/auth/login_view_model.dart';
+import 'package:widu/core/data/repository/auth/auth_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/feature/auth/login_ui_state.dart';
+import 'package:widu/feature/auth/login_view_model.dart';
 
 class _Auth extends Fake implements AuthRepository {
   ApiResult<void> result = const ApiResult.failure('error', statusCode: 404);

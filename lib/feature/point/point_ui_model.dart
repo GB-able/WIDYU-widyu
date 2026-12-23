@@ -1,4 +1,4 @@
-import 'package:widyu/core/model/myPage/point/point.dart';
+import 'package:widu/core/model/myPage/point/point.dart';
 
 class PointUiModel {
   final bool isEarningPoint;

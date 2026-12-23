@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/core/ui/widget/widyu_permission_dialog.dart';
+import 'package:widu/core/ui/widget/widyu_permission_dialog.dart';
 
 void main() {
   Future<void> openDialog(

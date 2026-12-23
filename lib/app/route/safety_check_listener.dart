@@ -4,10 +4,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/model/notification/notification_type.dart';
-import 'package:widyu/core/notification/local_notification_manager.dart';
-import 'package:widyu/core/notification/safety_push_manager.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/model/notification/notification_type.dart';
+import 'package:widu/core/notification/local_notification_manager.dart';
+import 'package:widu/core/notification/safety_push_manager.dart';
 
 class SafetyCheckListener extends StatefulWidget {
   const SafetyCheckListener({super.key, required this.child});

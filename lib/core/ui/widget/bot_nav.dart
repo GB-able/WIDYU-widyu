@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/analytics/analytics.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 class BotNav extends StatelessWidget {
   static const height = 64.0;

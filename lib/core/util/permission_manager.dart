@@ -5,10 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:medication_alarm/medication_alarm.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:walk/walk.dart';
-import 'package:widyu/core/analytics/analytics.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/permission/permission_type.dart';
-import 'package:widyu/core/util/settings_return_controller.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/util/settings_return_controller.dart';
 
 /// 권한 요청 결과.
 enum PermissionRequestResult {

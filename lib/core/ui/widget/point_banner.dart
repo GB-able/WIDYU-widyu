@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/skeleton_box.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/skeleton_box.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 /// 포인트 아이콘·문구와 현재 포인트를 보여 주는 주황 배너. 목표 화면과 포인트 화면이 함께 쓴다.
 class PointBanner extends StatelessWidget {

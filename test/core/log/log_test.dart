@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/log/log.dart';
+import 'package:widu/core/log/log.dart';
 
 void main() {
   test('DioException은 타입과 상태코드만 남기고 URI는 버린다', () {

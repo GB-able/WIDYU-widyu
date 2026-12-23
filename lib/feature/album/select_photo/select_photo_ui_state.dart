@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:widyu/feature/album/select_photo/select_photo_view_model.dart';
+import 'package:widu/feature/album/select_photo/select_photo_view_model.dart';
 
 part 'select_photo_ui_state.freezed.dart';
 

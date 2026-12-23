@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:widyu/core/model/album/comment.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/profile_widget.dart';
-import 'package:widyu/core/util/extension/date_extension.dart';
-import 'package:widyu/feature/album/post/widget/comment_edit_field.dart';
-import 'package:widyu/feature/album/post/widget/re_comment_card.dart';
-import 'package:widyu/feature/album/widget/comment_menu.dart';
+import 'package:widu/core/model/album/comment.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/profile_widget.dart';
+import 'package:widu/core/util/extension/date_extension.dart';
+import 'package:widu/feature/album/post/widget/comment_edit_field.dart';
+import 'package:widu/feature/album/post/widget/re_comment_card.dart';
+import 'package:widu/feature/album/widget/comment_menu.dart';
 
 class CommentCard extends StatelessWidget {
   const CommentCard({

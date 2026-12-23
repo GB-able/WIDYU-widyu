@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:widyu/core/model/album/member.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/profile_widget.dart';
+import 'package:widu/core/model/album/member.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/profile_widget.dart';
 
 class ViewersRow extends StatelessWidget {
   const ViewersRow({super.key, required this.viewers});

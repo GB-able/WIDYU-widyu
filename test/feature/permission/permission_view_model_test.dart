@@ -4,14 +4,14 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/permission/permission_recovery_prompt.dart';
-import 'package:widyu/core/model/permission/permission_type.dart';
-import 'package:widyu/core/util/permission_manager.dart';
-import 'package:widyu/core/util/permission_recovery_controller.dart';
-import 'package:widyu/core/util/settings_return_controller.dart';
-import 'package:widyu/feature/permission/permission_ui_event.dart';
-import 'package:widyu/feature/permission/permission_view_model.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/permission/permission_recovery_prompt.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/util/permission_manager.dart';
+import 'package:widu/core/util/permission_recovery_controller.dart';
+import 'package:widu/core/util/settings_return_controller.dart';
+import 'package:widu/feature/permission/permission_ui_event.dart';
+import 'package:widu/feature/permission/permission_view_model.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

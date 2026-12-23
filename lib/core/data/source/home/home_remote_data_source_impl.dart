@@ -1,8 +1,8 @@
-import 'package:widyu/core/data/source/home/home_remote_data_source.dart';
-import 'package:widyu/core/model/api/api_response.dart';
-import 'package:widyu/core/model/home/senior_card.dart';
-import 'package:widyu/core/network/api_client.dart';
-import 'package:widyu/core/util/extension/api_response_extension.dart';
+import 'package:widu/core/data/source/home/home_remote_data_source.dart';
+import 'package:widu/core/model/api/api_response.dart';
+import 'package:widu/core/model/home/senior_card.dart';
+import 'package:widu/core/network/api_client.dart';
+import 'package:widu/core/util/extension/api_response_extension.dart';
 
 class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
   final ApiClient _apiClient;

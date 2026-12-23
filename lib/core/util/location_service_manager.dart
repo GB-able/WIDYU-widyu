@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:widyu/core/model/location/location_service_state.dart';
-import 'package:widyu/core/util/permission_manager.dart';
+import 'package:widu/core/model/location/location_service_state.dart';
+import 'package:widu/core/util/permission_manager.dart';
 
 class LocationServiceManager {
   LocationServiceManager._();

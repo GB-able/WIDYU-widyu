@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:widyu/core/model/heartRate/heart_rate_batch.dart';
-import 'package:widyu/core/model/sensor/sensor_batch.dart';
-import 'package:widyu/core/model/sensor/sensor_dropped_record.dart';
+import 'package:widu/core/model/heartRate/heart_rate_batch.dart';
+import 'package:widu/core/model/sensor/sensor_batch.dart';
+import 'package:widu/core/model/sensor/sensor_dropped_record.dart';
 
 part 'sensor_message.freezed.dart';
 

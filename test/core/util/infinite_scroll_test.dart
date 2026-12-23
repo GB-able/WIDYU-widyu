@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/model/api/infinite_page_result.dart';
-import 'package:widyu/core/util/infinite_scroll.dart';
+import 'package:widu/core/model/api/infinite_page_result.dart';
+import 'package:widu/core/util/infinite_scroll.dart';
 
 void main() {
   late InfiniteScrollState<int> state;

@@ -1,7 +1,7 @@
-import 'package:widyu/core/model/api/api_response.dart';
-import 'package:widyu/core/model/notification/notification_category.dart';
-import 'package:widyu/core/model/notification/notification_page.dart';
-import 'package:widyu/core/model/notification/notification_setting.dart';
+import 'package:widu/core/model/api/api_response.dart';
+import 'package:widu/core/model/notification/notification_category.dart';
+import 'package:widu/core/model/notification/notification_page.dart';
+import 'package:widu/core/model/notification/notification_setting.dart';
 
 abstract class NotificationRemoteDataSource {
   Future<ApiResponse<List<NotificationSetting>>> fetchNotificationSettings();

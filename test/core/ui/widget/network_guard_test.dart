@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/ui/widget/network_guard.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/ui/widget/network_guard.dart';
 
 void main() {
   Future<void> pump(WidgetTester tester, {required bool online}) async {

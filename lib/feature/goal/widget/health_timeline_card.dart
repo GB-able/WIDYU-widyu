@@ -1,10 +1,10 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
-import 'package:widyu/core/model/goal/hospital/daily_health_schedule.dart';
-import 'package:widyu/core/util/extension/date_extension.dart';
-import 'package:widyu/core/util/extension/string_extension.dart';
-import 'package:widyu/feature/goal/main/goal_screen.dart';
-import 'package:widyu/feature/goal/widget/goal_timeline.dart';
+import 'package:widu/core/model/goal/hospital/daily_health_schedule.dart';
+import 'package:widu/core/util/extension/date_extension.dart';
+import 'package:widu/core/util/extension/string_extension.dart';
+import 'package:widu/feature/goal/main/goal_screen.dart';
+import 'package:widu/feature/goal/widget/goal_timeline.dart';
 
 /// 하루치 건강 일정 타임라인. 오늘 아직 인증할 수 있는 일정마다 길 찾기 버튼을 띄운다.
 class HealthTimelineCard extends StatelessWidget {

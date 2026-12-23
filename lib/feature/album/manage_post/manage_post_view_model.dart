@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:photo_manager/photo_manager.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:widyu/core/analytics/analytics.dart';
-import 'package:widyu/core/data/repository/album/album_repository.dart';
-import 'package:widyu/core/data/repository/point/point_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/util/show_toast.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/data/repository/album/album_repository.dart';
+import 'package:widu/core/data/repository/point/point_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/util/show_toast.dart';
 
 part 'manage_post_view_model.g.dart';
 

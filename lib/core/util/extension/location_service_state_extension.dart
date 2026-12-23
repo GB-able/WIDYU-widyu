@@ -1,4 +1,4 @@
-import 'package:widyu/core/model/location/location_service_state.dart';
+import 'package:widu/core/model/location/location_service_state.dart';
 
 // 추후 뷰모델의 UI 이벤트를 통해 처리 예정
 extension LocationServiceStateExtension on LocationServiceState {

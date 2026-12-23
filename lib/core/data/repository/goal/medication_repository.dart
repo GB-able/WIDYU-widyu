@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:medication_alarm/medication_alarm.dart';
-import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
+import 'package:widu/core/model/goal/medication/medication_point_result.dart';
 
 /// 서버가 인증을 거절한 경우. [reason]은 분석용 실패 이유(서버 문구 아님)다.
 class MedicationVerifyException extends StateError {

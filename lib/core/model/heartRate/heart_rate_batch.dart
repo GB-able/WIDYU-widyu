@@ -1,7 +1,7 @@
 // ignore_for_file: invalid_annotation_target
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:widyu/core/model/sensor/sensor_batch.dart';
+import 'package:widu/core/model/sensor/sensor_batch.dart';
 
 part 'heart_rate_batch.freezed.dart';
 part 'heart_rate_batch.g.dart';

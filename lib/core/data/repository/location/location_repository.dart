@@ -1,4 +1,4 @@
-import 'package:widyu/core/model/location/user_location.dart';
+import 'package:widu/core/model/location/user_location.dart';
 
 abstract class LocationRepository {
   Future<void> startLocationUpload();

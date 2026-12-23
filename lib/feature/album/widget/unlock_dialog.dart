@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:widyu/core/analytics/analytics.dart';
-import 'package:widyu/core/data/repository/point/point_repository.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/core/ui/widget/widyu_text_button.dart';
-import 'package:widyu/core/util/show_toast.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/data/repository/point/point_repository.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/util/show_toast.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 bool _waitingPoint = false;
 

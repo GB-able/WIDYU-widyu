@@ -1,9 +1,9 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/notification/notification_type.dart';
-import 'package:widyu/core/notification/medication_push_manager.dart';
-import 'package:widyu/walk_background_service.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/notification/notification_type.dart';
+import 'package:widu/core/notification/medication_push_manager.dart';
+import 'package:widu/walk_background_service.dart';
 
 Future<bool> initializeBackgroundPush() async {
   try {

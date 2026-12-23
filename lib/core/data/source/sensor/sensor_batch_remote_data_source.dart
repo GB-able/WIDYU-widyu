@@ -1,6 +1,6 @@
-import 'package:widyu/core/model/sensor/sensor_batch.dart';
-import 'package:widyu/core/model/sensor/sensor_dropped_record.dart';
-import 'package:widyu/core/model/sensor/sensor_result.dart';
+import 'package:widu/core/model/sensor/sensor_batch.dart';
+import 'package:widu/core/model/sensor/sensor_dropped_record.dart';
+import 'package:widu/core/model/sensor/sensor_result.dart';
 
 abstract class SensorBatchRemoteDataSource {
   bool sendBatch(SensorUpload batch);

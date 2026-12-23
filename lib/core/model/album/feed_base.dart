@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:widyu/core/model/album/member.dart';
+import 'package:widu/core/model/album/member.dart';
 
 enum FeedMediaType {
   @JsonValue('PHOTO')

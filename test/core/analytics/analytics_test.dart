@@ -6,8 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/analytics/analytics.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
 
 void main() {
   testWidgets('안전 확인 화면은 열릴 때도 닫힐 때도 화면 보기로 남기지 않는다', (tester) async {

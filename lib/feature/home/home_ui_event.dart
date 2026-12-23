@@ -1,4 +1,4 @@
-import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
+import 'package:widu/core/model/goal/medication/medication_point_result.dart';
 
 sealed class HomeUiEvent {
   const HomeUiEvent();

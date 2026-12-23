@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:widyu/core/data/source/location/location_local_data_source.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/location/user_location.dart';
+import 'package:widu/core/data/source/location/location_local_data_source.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/location/user_location.dart';
 
 class LocationLocalDataSourceImpl extends LocationLocalDataSource {
   static final LocationLocalDataSourceImpl _instance =

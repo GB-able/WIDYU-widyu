@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
 
 /// 텍스트만 있는 기본 버튼
 ///

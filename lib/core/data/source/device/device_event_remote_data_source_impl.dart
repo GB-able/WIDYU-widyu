@@ -1,6 +1,6 @@
-import 'package:widyu/core/data/source/device/device_event_remote_data_source.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/network/api_client.dart';
+import 'package:widu/core/data/source/device/device_event_remote_data_source.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/network/api_client.dart';
 
 class DeviceEventRemoteDataSourceImpl implements DeviceEventRemoteDataSource {
   DeviceEventRemoteDataSourceImpl({required ApiClient apiClient})

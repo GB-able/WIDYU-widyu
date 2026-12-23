@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:widyu/core/model/goal/hospital/daily_health_schedule.dart';
-import 'package:widyu/core/model/goal/hospital/hospital.dart';
-import 'package:widyu/core/model/goal/medication/medication.dart';
-import 'package:widyu/core/model/goal/walk/walk.dart';
+import 'package:widu/core/model/goal/hospital/daily_health_schedule.dart';
+import 'package:widu/core/model/goal/hospital/hospital.dart';
+import 'package:widu/core/model/goal/medication/medication.dart';
+import 'package:widu/core/model/goal/walk/walk.dart';
 
 part 'goal_home_response.freezed.dart';
 part 'goal_home_response.g.dart';

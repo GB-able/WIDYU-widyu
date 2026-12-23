@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/feature/goal/main/goal_screen.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/feature/goal/main/goal_screen.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 class IconTile extends StatelessWidget {
   const IconTile({super.key, required this.type, this.size = 40});

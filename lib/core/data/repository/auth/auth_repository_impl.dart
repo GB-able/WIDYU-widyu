@@ -1,10 +1,10 @@
-import 'package:widyu/core/analytics/analytics.dart';
-import 'package:widyu/core/data/repository/auth/auth_repository.dart';
-import 'package:widyu/core/data/source/auth/auth_local_data_source.dart';
-import 'package:widyu/core/data/source/auth/auth_remote_data_source.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/auth/auth_response.dart';
-import 'package:widyu/core/util/extension/api_result_extension.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/data/repository/auth/auth_repository.dart';
+import 'package:widu/core/data/source/auth/auth_local_data_source.dart';
+import 'package:widu/core/data/source/auth/auth_remote_data_source.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/auth/auth_response.dart';
+import 'package:widu/core/util/extension/api_result_extension.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource _remoteDatasource;

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:widyu/core/data/repository/sensor/sensor_config_repository.dart';
-import 'package:widyu/core/data/source/sensor/sensor_config_local_data_source.dart';
-import 'package:widyu/core/data/source/sensor/sensor_config_remote_data_source.dart';
-import 'package:widyu/core/model/sensor/sensor_config.dart';
+import 'package:widu/core/data/repository/sensor/sensor_config_repository.dart';
+import 'package:widu/core/data/source/sensor/sensor_config_local_data_source.dart';
+import 'package:widu/core/data/source/sensor/sensor_config_remote_data_source.dart';
+import 'package:widu/core/model/sensor/sensor_config.dart';
 
 class SensorConfigRepositoryImpl implements SensorConfigRepository {
   SensorConfigRepositoryImpl({

@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/myPage/my_page_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/myPage/profile/user_profile.dart';
-import 'package:widyu/feature/profile/profile_ui_event.dart';
-import 'package:widyu/feature/profile/profile_view_model.dart';
+import 'package:widu/core/data/repository/myPage/my_page_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/myPage/profile/user_profile.dart';
+import 'package:widu/feature/profile/profile_ui_event.dart';
+import 'package:widu/feature/profile/profile_view_model.dart';
 
 class _Repository extends Fake implements MyPageRepository {
   final pending = Completer<ApiResult<UserProfile>>();

@@ -1,4 +1,4 @@
-import 'package:widyu/core/model/permission/permission_type.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
 
 enum PermissionRecoveryAction { cancel, retry, openSettings }
 

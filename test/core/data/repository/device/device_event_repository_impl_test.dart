@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/device/device_event_repository_impl.dart';
-import 'package:widyu/core/data/source/device/device_event_remote_data_source.dart';
-import 'package:widyu/core/data/source/device/device_local_data_source.dart';
-import 'package:widyu/core/data/source/device/device_status_local_data_source.dart';
-import 'package:widyu/core/data/source/sensor/sensor_batch_local_data_source.dart';
-import 'package:widyu/core/model/location/location_service_state.dart';
-import 'package:widyu/core/model/sensor/sensor_config.dart';
-import 'package:widyu/core/model/sensor/sensor_message.dart';
+import 'package:widu/core/data/repository/device/device_event_repository_impl.dart';
+import 'package:widu/core/data/source/device/device_event_remote_data_source.dart';
+import 'package:widu/core/data/source/device/device_local_data_source.dart';
+import 'package:widu/core/data/source/device/device_status_local_data_source.dart';
+import 'package:widu/core/data/source/sensor/sensor_batch_local_data_source.dart';
+import 'package:widu/core/model/location/location_service_state.dart';
+import 'package:widu/core/model/sensor/sensor_config.dart';
+import 'package:widu/core/model/sensor/sensor_message.dart';
 
 void main() {
   // 저장소 기본 주기와 같다.

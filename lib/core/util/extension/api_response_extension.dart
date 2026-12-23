@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:widyu/core/model/api/api_response.dart';
+import 'package:widu/core/model/api/api_response.dart';
 
 extension ApiResponseExtension on Response<dynamic> {
   ApiResponse<T> toApiResponse<T>(

@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:widyu/core/data/repository/notification/notification_repository.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/network/token_manager.dart';
+import 'package:widu/core/data/repository/notification/notification_repository.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/network/token_manager.dart';
 
 class FcmTokenService {
   FcmTokenService({

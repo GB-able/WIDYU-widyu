@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 class WiduIcon extends StatelessWidget {
   final SvgGenImage icon;

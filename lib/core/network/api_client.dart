@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:widyu/core/network/logger_interceptor.dart';
-import 'package:widyu/core/network/token_interceptor.dart';
-import 'package:widyu/core/network/token_manager.dart';
+import 'package:widu/core/network/logger_interceptor.dart';
+import 'package:widu/core/network/token_interceptor.dart';
+import 'package:widu/core/network/token_manager.dart';
 
 enum HttpMethod { get, post, put, patch, delete }
 

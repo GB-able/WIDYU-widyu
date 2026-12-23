@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/ui/widget/ui_event_listener.dart';
+import 'package:widu/core/ui/widget/ui_event_listener.dart';
 
 void main() {
   testWidgets('숨은 동안 들어온 이벤트는 다시 보일 때 실행한다', (tester) async {

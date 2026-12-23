@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:widyu/core/model/heartRate/heart_rate_status.dart';
-import 'package:widyu/core/model/home/medication_status.dart';
-import 'package:widyu/feature/home/notification_ui_model.dart';
+import 'package:widu/core/model/heartRate/heart_rate_status.dart';
+import 'package:widu/core/model/home/medication_status.dart';
+import 'package:widu/feature/home/notification_ui_model.dart';
 
 part 'home_ui_state.freezed.dart';
 

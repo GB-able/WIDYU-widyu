@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:widyu/core/model/notification/notification_category.dart';
-import 'package:widyu/core/util/infinite_scroll.dart';
-import 'package:widyu/feature/notification/notification_ui_model.dart';
+import 'package:widu/core/model/notification/notification_category.dart';
+import 'package:widu/core/util/infinite_scroll.dart';
+import 'package:widu/feature/notification/notification_ui_model.dart';
 
 part 'notification_ui_state.freezed.dart';
 

@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/location/location_repository_impl.dart';
-import 'package:widyu/core/data/source/auth/auth_local_data_source.dart';
-import 'package:widyu/core/data/source/device/device_local_data_source.dart';
-import 'package:widyu/core/data/source/location/location_local_data_source.dart';
-import 'package:widyu/core/data/source/location/location_remote_data_source.dart';
-import 'package:widyu/core/model/location/location_update_request.dart';
-import 'package:widyu/core/model/location/user_location.dart';
+import 'package:widu/core/data/repository/location/location_repository_impl.dart';
+import 'package:widu/core/data/source/auth/auth_local_data_source.dart';
+import 'package:widu/core/data/source/device/device_local_data_source.dart';
+import 'package:widu/core/data/source/location/location_local_data_source.dart';
+import 'package:widu/core/data/source/location/location_remote_data_source.dart';
+import 'package:widu/core/model/location/location_update_request.dart';
+import 'package:widu/core/model/location/user_location.dart';
 
 void main() {
   late _LocalDataSource local;

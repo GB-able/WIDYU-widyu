@@ -1,6 +1,6 @@
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 void showToast(String message) {
   Fluttertoast.showToast(

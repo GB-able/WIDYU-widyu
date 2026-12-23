@@ -7,11 +7,11 @@ import 'package:amplitude_flutter/observers/amplitude_navigator_observer.dart';
 import 'package:amplitude_flutter/tracking_options.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/storage/app_preference.dart';
-import 'package:widyu/core/storage/preference_key.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/storage/app_preference.dart';
+import 'package:widu/core/storage/preference_key.dart';
 
 /// Amplitude 이벤트 기록. 메인 isolate 전용이다.
 ///
