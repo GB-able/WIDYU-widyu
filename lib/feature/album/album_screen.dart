@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:widyu/app/route/app_route.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/di/providers.dart';
 import 'package:widyu/core/ui/theme/colors.dart';
 import 'package:widyu/core/ui/theme/typos.dart';
@@ -109,7 +110,10 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
           color: MyColor.primary,
           child: InkWell(
             borderRadius: BorderRadius.circular(24),
-            onTap: () => context.push(AppRoute.selectPhoto.path),
+            onTap: () {
+              Analytics.track('upload_started', taskNo: 7);
+              context.push(AppRoute.selectPhoto.path);
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 12,

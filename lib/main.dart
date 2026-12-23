@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:widyu/app/route/custom_router.dart';
 import 'package:widyu/background_service.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/di/providers.dart';
 import 'package:widyu/core/log/log.dart';
 import 'package:widyu/core/notification/local_notification_manager.dart';
@@ -85,6 +86,12 @@ Future<void> _bootstrap() async {
   }
 
   try {
+    await Analytics.init();
+  } catch (e, stack) {
+    WiduLog.data.w('Amplitude 초기화 실패', error: e, stackTrace: stack);
+  }
+
+  try {
     await initializeService();
   } catch (e, stack) {
     WiduLog.bg.w('백그라운드 서비스 초기화 실패', error: e, stackTrace: stack);
@@ -129,12 +136,24 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _serviceController = ref.read(appServiceControllerProvider);
     unawaited(_serviceController.start());
+    unawaited(_syncNotificationPermission());
+  }
+
+  /// 설정에서 알림을 껐다 켜는 것도 따라가도록 열 때마다 다시 확인한다.
+  Future<void> _syncNotificationPermission() async {
+    try {
+      Analytics.setUserProperty(
+        'notification_permission',
+        await LocalNotificationManager.hasPermission(),
+      );
+    } catch (_) {}
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(_serviceController.refresh());
+      unawaited(_syncNotificationPermission());
     }
   }
 

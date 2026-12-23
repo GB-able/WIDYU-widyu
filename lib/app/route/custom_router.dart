@@ -9,6 +9,7 @@ import 'package:widyu/app/route/extra/edit_post_extra.dart';
 import 'package:widyu/app/route/notification_tap_listener.dart';
 import 'package:widyu/app/route/safety_check_listener.dart';
 import 'package:widyu/app/route/user_session_scope.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/log/log.dart';
 import 'package:widyu/core/network/token_manager.dart';
 import 'package:widyu/core/ui/widget/bot_nav.dart';
@@ -65,6 +66,7 @@ class CustomRouter {
 
   static final router = GoRouter(
     initialLocation: AppRoute.splash.path,
+    observers: Analytics.observers(),
     redirect: (context, state) async {
       if (!_initialRedirectHandled) {
         _initialRedirectHandled = true;
@@ -81,6 +83,7 @@ class CustomRouter {
         AppRoute.login.path,
       }.contains(state.uri.path);
       if (!isPublic && !await TokenManager().hasToken()) {
+        await Analytics.clearUser();
         return AppRoute.onboarding.path;
       }
       return null;
@@ -111,6 +114,7 @@ class CustomRouter {
         builder: (context, state) => const LoginScreen(),
       ),
       ShellRoute(
+        observers: Analytics.observers(),
         builder: (context, state, child) => UserSessionScope(
           child: SafetyCheckListener(
             child: NotificationTapListener(
@@ -139,10 +143,15 @@ class CustomRouter {
             navigatorContainerBuilder: (context, navigationShell, children) =>
                 TabSlideContainer(
                   currentIndex: navigationShell.currentIndex,
+                  onIndexChanged: (index) {
+                    // 앨범 탭은 살아 있어 initState가 한 번뿐이라 탭이 보일 때마다 여기서 남긴다.
+                    if (index == 2) Analytics.track('album_tab_viewed', taskNo: 5);
+                  },
                   children: children,
                 ),
             branches: [
               StatefulShellBranch(
+                observers: Analytics.observers(),
                 routes: [
                   CustomGoRoute.staticRoute(
                     route: AppRoute.home,
@@ -151,6 +160,7 @@ class CustomRouter {
                 ],
               ),
               StatefulShellBranch(
+                observers: Analytics.observers(),
                 routes: [
                   CustomGoRoute.staticRoute(
                     route: AppRoute.goal,
@@ -164,6 +174,7 @@ class CustomRouter {
                 ],
               ),
               StatefulShellBranch(
+                observers: Analytics.observers(),
                 routes: [
                   CustomGoRoute.staticRoute(
                     route: AppRoute.album,
@@ -172,6 +183,7 @@ class CustomRouter {
                 ],
               ),
               StatefulShellBranch(
+                observers: Analytics.observers(),
                 routes: [
                   CustomGoRoute.staticRoute(
                     route: AppRoute.my,
@@ -238,7 +250,16 @@ class CustomRouter {
           ),
           // 두 화면이 같은 SelectPhotoViewModel을 watch해 상태를 공유하고, 둘 다 닫히면 함께 폐기된다.
           CustomGoRoute.closeShellRoute(
-            builder: (_, __, child) => child,
+            // 시스템 뒤로 가기가 이 shell을 닫을 때만 취소로 남긴다.
+            // 업로드 성공 뒤 popUntil은 강제로 닫으므로 여기를 거치지 않는다.
+            // 미리보기가 열려 있으면 안쪽 navigator가 먼저 pop해 여기까지 오지 않는다.
+            builder: (context, _, child) => PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) cancelPhotoUpload(context);
+              },
+              child: child,
+            ),
             routes: [
               CustomGoRoute.staticRoute(
                 route: AppRoute.selectPhoto,

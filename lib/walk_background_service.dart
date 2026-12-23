@@ -69,6 +69,7 @@ Future<void> syncWalkBackground() async {
   final repository = WalkRepositoryImpl(
     localDataSource: WalkLocalDataSourceImpl(),
     remoteDataSource: WalkRemoteDataSourceImpl(apiClient: ApiClient()),
+    tokenManager: tokenManager,
   );
   final result = await repository.sync(memberId: memberId, background: true);
   if (result.unauthorized) {
