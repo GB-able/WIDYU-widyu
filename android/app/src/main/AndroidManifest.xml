@@ -71,6 +71,10 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Crashlytics 수집 기본값은 끔. release에서만 코드가 켠다(debug·profile 첫 실행에도 보내지 않도록). -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
         <!-- 알림 작은 아이콘. 이름은 flutter_background_service가 찾는 리소스명을 따른다. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"

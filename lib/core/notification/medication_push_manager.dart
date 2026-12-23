@@ -35,7 +35,7 @@ class MedicationPushManager {
       );
 
   static Future<void> handleBackgroundMessage(RemoteMessage message) async {
-    WiduLog.bg.i('약 복용 일정 변경 푸시 수신');
+    WiduLog.bg.d('약 복용 일정 변경 푸시 수신');
     WiduLog.bg.t(() => '약 복용 푸시 data: ${message.data}');
     WidgetsFlutterBinding.ensureInitialized();
     await dotenv.load();

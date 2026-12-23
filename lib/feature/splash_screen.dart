@@ -3,6 +3,7 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:go_router/go_router.dart';
 import 'package:widu/app/route/app_route.dart';
 import 'package:widu/app/route/custom_router.dart';
+import 'package:widu/core/analytics/analytics.dart';
 import 'package:widu/core/log/log.dart';
 import 'package:widu/core/storage/app_preference.dart';
 import 'package:widu/core/storage/preference_key.dart';
@@ -39,6 +40,9 @@ class _SplashScreenState extends State<SplashScreen> {
         WiduLog.ui.w('토큰 읽기 실패, 온보딩으로 폴백', error: e, stackTrace: stack);
         accessToken = null;
       }
+
+      // 토큰 만료로 백그라운드에서 지워졌을 수 있어, 토큰이 없으면 분석 사용자도 비운다.
+      if (accessToken == null) await Analytics.clearUser();
 
       // 딥링크로 진입한 경우 온보딩을 건너뛰고 로그인 화면으로 보낸다.
       final nextPath = accessToken != null

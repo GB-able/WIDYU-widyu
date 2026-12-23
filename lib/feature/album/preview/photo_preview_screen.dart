@@ -7,6 +7,7 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
 import 'package:widu/core/ui/theme/colors.dart';
 import 'package:widu/core/ui/theme/typos.dart';
 import 'package:widu/core/ui/widget/custom_app_bar.dart';
@@ -49,9 +50,18 @@ class _PhotoPreviewScreenState extends ConsumerState<PhotoPreviewScreen> {
   }
 
   void _onWritePost() {
+    final selected = ref.read(selectPhotoViewModelProvider).selected;
+    Analytics.track(
+      'photo_selected',
+      taskNo: 7,
+      props: {
+        'count': selected.length,
+        'has_video': selected.any((e) => e.type == AssetType.video),
+      },
+    );
     context.push(
       AppRoute.managePost.path,
-      extra: ref.read(selectPhotoViewModelProvider).selected,
+      extra: selected,
     );
   }
 

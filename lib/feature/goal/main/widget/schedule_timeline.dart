@@ -47,6 +47,7 @@ class _ScheduleTimelineState extends State<_ScheduleTimeline> {
       context,
       scheduleId,
       clock.now(),
+      entry: 'goal_tab',
       doseCount: dose.doseCount,
       scheduledAt: dose.at,
     );

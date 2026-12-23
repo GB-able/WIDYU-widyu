@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:widu/core/analytics/analytics.dart';
 import 'package:widu/core/data/repository/goal/goal_repository.dart';
 import 'package:widu/core/di/providers.dart';
 import 'package:widu/core/model/api/api_result.dart';
@@ -210,10 +211,13 @@ class MonthlyGoalViewModel extends _$MonthlyGoalViewModel {
     state = state.copyWith(isDayLoading: false, hasDayError: false, day: day);
   }
 
-  Future<void> findRoute(DailyHealthSchedule schedule) => findRouteTo(
-        locationRepository: ref.read(locationRepositoryProvider),
-        address: schedule.placeAddress ?? schedule.scheduleName,
-        latitude: schedule.latitude,
-        longitude: schedule.longitude,
-      );
+  Future<void> findRoute(DailyHealthSchedule schedule) {
+    Analytics.track('health_schedule_route_tapped', taskNo: 4);
+    return findRouteTo(
+      locationRepository: ref.read(locationRepositoryProvider),
+      address: schedule.placeAddress ?? schedule.scheduleName,
+      latitude: schedule.latitude,
+      longitude: schedule.longitude,
+    );
+  }
 }

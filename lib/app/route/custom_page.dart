@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
 
 extension CustomGoRoute on GoRoute {
   static const duration = Duration(milliseconds: 100);
@@ -16,7 +17,11 @@ extension CustomGoRoute on GoRoute {
       name: route.name,
       routes: routes,
       pageBuilder: (context, state) =>
-          SlidePage(key: state.pageKey, child: builder(context, state)),
+          SlidePage(
+        key: state.pageKey,
+        name: state.name,
+        child: builder(context, state),
+      ),
     );
   }
 
@@ -31,7 +36,7 @@ extension CustomGoRoute on GoRoute {
       name: route.name,
       routes: routes,
       pageBuilder: (context, state) =>
-          _closePage(state, builder(context, state), duration),
+          _closePage(state, builder(context, state), duration, name: state.name),
     );
   }
 
@@ -41,6 +46,7 @@ extension CustomGoRoute on GoRoute {
     Duration duration = duration,
   }) {
     return ShellRoute(
+      observers: Analytics.observers(),
       routes: routes,
       pageBuilder: (context, state, child) =>
           _closePage(state, builder(context, state, child), duration),
@@ -50,10 +56,12 @@ extension CustomGoRoute on GoRoute {
   static Page<void> _closePage(
     GoRouterState state,
     Widget child,
-    Duration duration,
-  ) {
+    Duration duration, {
+    String? name,
+  }) {
     return CustomTransitionPage(
       key: state.pageKey,
+      name: name,
       child: child,
       transitionDuration: duration,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -80,6 +88,7 @@ extension CustomGoRoute on GoRoute {
       routes: routes,
       pageBuilder: (context, state) => CustomTransitionPage(
         key: state.pageKey,
+        name: state.name,
         child: builder(context, state),
         transitionDuration: duration,
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -105,6 +114,7 @@ extension CustomGoRoute on GoRoute {
       // 들어올 때는 움직이지 않고, 위에 slideRoute가 쌓이면 왼쪽으로 밀려난다.
       pageBuilder: (context, state) => SlidePage(
         key: state.pageKey,
+        name: state.name,
         slideIn: false,
         child: builder(context, state),
       ),
@@ -117,7 +127,12 @@ extension CustomGoRoute on GoRoute {
 /// 들어오는 동안 이전 화면은 왼쪽으로 조금 밀려나며 어두워지고, 뒤로 가면 반대로 돌아온다.
 /// [slideIn]이 false면 들어올 때는 움직이지 않고 밀려나는 효과만 쓴다(탭 첫 화면 등).
 class SlidePage<T> extends Page<T> {
-  const SlidePage({required this.child, this.slideIn = true, super.key});
+  const SlidePage({
+    required this.child,
+    this.slideIn = true,
+    super.key,
+    super.name,
+  });
 
   final Widget child;
   final bool slideIn;

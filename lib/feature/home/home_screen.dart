@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
 import 'package:widu/core/di/providers.dart';
 import 'package:widu/core/model/heartRate/heart_rate_status.dart';
 import 'package:widu/core/model/home/medication_status.dart';
@@ -77,7 +78,7 @@ class HomeScreen extends ConsumerWidget {
       DateTime? scheduledAt) async {
     final result = await openMedicationForSchedule(
         context, scheduleId, DateTime.now(),
-        doseCount: doseCount, scheduledAt: scheduledAt);
+        entry: 'home_card', doseCount: doseCount, scheduledAt: scheduledAt);
     if (result != null) viewModel.onMedicationVerified(result);
   }
 

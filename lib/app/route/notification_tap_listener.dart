@@ -7,7 +7,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
 import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/notification/notification_type.dart';
 import 'package:widu/core/notification/local_notification_manager.dart';
 import 'package:widu/feature/album/post/post_view_model.dart';
 
@@ -25,6 +27,10 @@ class _NotificationTapListenerState
     extends ConsumerState<NotificationTapListener> {
   final _subscriptions = <StreamSubscription<dynamic>>[];
 
+  /// 앱을 연 원격 알림은 캐시돼 재로그인으로 이 위젯이 다시 만들어지면 또 읽힌다.
+  /// 열기 기록은 프로세스당 한 번만 남긴다.
+  static bool _initialRemoteTracked = false;
+
   @override
   void initState() {
     super.initState();
@@ -37,9 +43,12 @@ class _NotificationTapListenerState
     _subscriptions
         .add(FirebaseMessaging.onMessageOpenedApp.listen(_openRemote));
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) async => _openRemote(
-        await LocalNotificationManager.initialRemoteMessage(),
-      ),
+      (_) async {
+        final message = await LocalNotificationManager.initialRemoteMessage();
+        final track = !_initialRemoteTracked;
+        _initialRemoteTracked = true;
+        _openRemote(message, track: track);
+      },
     );
   }
 
@@ -52,12 +61,13 @@ class _NotificationTapListenerState
     _open(decoded is Map<String, dynamic> ? decoded : {'deepLink': payload});
   }
 
-  void _openRemote(RemoteMessage? message) {
-    if (message != null) _open(message.data);
+  void _openRemote(RemoteMessage? message, {bool track = true}) {
+    if (message != null) _open(message.data, track: track);
   }
 
-  void _open(Map<String, dynamic> data) {
+  void _open(Map<String, dynamic> data, {bool track = true}) {
     if (!mounted) return;
+    if (track) _trackOpened(data);
     final notificationId = int.tryParse('${data['notificationId'] ?? ''}');
     if (notificationId != null) {
       unawaited(
@@ -71,6 +81,15 @@ class _NotificationTapListenerState
     final router = GoRouter.of(context);
     if (_refreshOpenPost(router, path)) return;
     router.openDeepLink(path);
+  }
+
+  /// 안전 확인은 사고 여부가 드러나 보내지 않는다. 앱이 모르는 종류는 unknown.
+  void _trackOpened(Map<String, dynamic> data) {
+    final type =
+        NotificationType.values.where((it) => it.matches(data)).firstOrNull;
+    if (type == NotificationType.safetySelfCheck) return;
+    Analytics.track('notification_opened',
+        props: {'type': type?.name ?? 'unknown'});
   }
 
   /// 보고 있는 게시물의 알림이면 같은 화면을 또 쌓지 않고 다시 조회한다.

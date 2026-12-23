@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:widu/core/analytics/analytics.dart';
 import 'package:widu/core/ui/theme/colors.dart';
 import 'package:widu/core/ui/theme/typos.dart';
 import 'package:widu/core/ui/widget/custom_dialog.dart';
@@ -42,19 +43,24 @@ class MedicationCameraScreen extends ConsumerStatefulWidget {
       _MedicationCameraScreenState();
 }
 
-class _MedicationCameraScreenState
-    extends ConsumerState<MedicationCameraScreen> with WidgetsBindingObserver {
+class _MedicationCameraScreenState extends ConsumerState<MedicationCameraScreen>
+    with WidgetsBindingObserver {
   // 라우트가 다시 빌드되면 새 Map이 오므로, 처음 받은 Map으로 provider를 고정한다.
   late final _provider = medicationCameraViewModelProvider(widget.group);
+
+  bool _photoTaken = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    Analytics.track('medication_camera_opened', taskNo: 3);
   }
 
   @override
   void dispose() {
+    Analytics.track('medication_camera_closed',
+        taskNo: 3, props: {'photo_taken': _photoTaken});
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -72,6 +78,8 @@ class _MedicationCameraScreenState
   }
 
   void _handleCameraFailure() {
+    Analytics.track('medication_verify_failed',
+        taskNo: 3, props: {'reason': 'camera_error'});
     showToast('카메라를 실행할 수 없어요. 잠시 후 다시 시도해 주세요.');
     context.pop();
   }
@@ -161,8 +169,16 @@ class _MedicationCameraScreenState
     }
     return _CameraCaptureView(
       doseLabel: uiState.doseLabel,
-      onCaptured: (path) => viewModel.submit(File(path)),
-      onPermissionDenied: () => viewModel.setPermissionDenied(true),
+      onCaptured: (path) {
+        _photoTaken = true;
+        Analytics.track('medication_photo_taken', taskNo: 3);
+        viewModel.submit(File(path));
+      },
+      onPermissionDenied: () {
+        Analytics.track('medication_verify_failed',
+            taskNo: 3, props: {'reason': 'camera_permission_denied'});
+        viewModel.setPermissionDenied(true);
+      },
       onFailure: _handleCameraFailure,
     );
   }

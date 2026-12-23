@@ -131,6 +131,7 @@ class _MonthlyGoalScreenState extends ConsumerState<MonthlyGoalScreen>
       context,
       schedule.medicineScheduleId,
       date,
+      entry: 'goal_tab',
       doseCount: schedule.totalCount,
     );
     if (result == null || !mounted) return;

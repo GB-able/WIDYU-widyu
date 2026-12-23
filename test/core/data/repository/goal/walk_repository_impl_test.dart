@@ -7,6 +7,7 @@ import 'package:widu/core/data/source/goal/walk_remote_data_source.dart';
 import 'package:widu/core/model/api/api_response.dart';
 import 'package:widu/core/model/goal/walk/walk_detail.dart';
 import 'package:widu/core/model/goal/walk/walk_sync_response.dart';
+import 'package:widu/core/network/token_manager.dart';
 import 'package:widu/core/storage/storage_key.dart';
 import 'package:widu/core/util/extension/walk_extension.dart';
 
@@ -23,6 +24,7 @@ void main() {
     database = _LocalDataSource();
     remote = _RemoteDataSource();
     repository = WalkRepositoryImpl(
+      tokenManager: TokenManager(),
       localDataSource: database,
       remoteDataSource: remote,
       now: () => DateTime.utc(2026, 9, 14),
@@ -86,6 +88,7 @@ void main() {
   test('목표가 없다가 생기면 그 시각 이후 걸음만 읽고 올린다', () async {
     var instant = DateTime.utc(2026, 9, 14, 3);
     final repo = WalkRepositoryImpl(
+      tokenManager: TokenManager(),
       localDataSource: database,
       remoteDataSource: remote,
       now: () => instant,
@@ -156,6 +159,7 @@ void main() {
       expect(repository.currentTodaySteps, 150);
       await repository.sync(memberId: '1', full: true);
       restarted = WalkRepositoryImpl(
+        tokenManager: TokenManager(),
         localDataSource: database,
         remoteDataSource: remote,
         now: () => DateTime.utc(2026, 9, 14),
@@ -178,6 +182,7 @@ void main() {
   test('자정을 넘긴 센서 증가분은 새 날에 더하지 않는다', () {
     var instant = DateTime.utc(2026, 9, 14, 14, 59, 58);
     final midnight = WalkRepositoryImpl(
+      tokenManager: TokenManager(),
       localDataSource: database,
       remoteDataSource: remote,
       now: () => instant,
@@ -201,6 +206,7 @@ void main() {
 
     database.health = 2000;
     final background = WalkRepositoryImpl(
+      tokenManager: TokenManager(),
       localDataSource: database,
       remoteDataSource: remote,
       now: () => DateTime.utc(2026, 9, 14),
@@ -223,6 +229,7 @@ void main() {
   test('자정을 걸쳐 받은 어제 서버값은 오늘 보정값으로 쓰지 않는다', () async {
     var instant = DateTime.utc(2026, 9, 14, 14, 59, 59);
     final midnight = WalkRepositoryImpl(
+      tokenManager: TokenManager(),
       localDataSource: database,
       remoteDataSource: remote,
       now: () => instant,

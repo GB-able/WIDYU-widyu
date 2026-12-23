@@ -37,7 +37,7 @@ class ContactViewModel extends _$ContactViewModel {
     final result = await _repository.updateRepresentativeContact(memberId);
     if (!ref.mounted) return;
     if (result is Success) {
-      WiduLog.ui.i('대표 연락처 변경 성공 memberId=$memberId');
+      WiduLog.ui.d('대표 연락처 변경 성공 memberId=$memberId');
       await _fetchContact();
     } else {
       _uiEvent.add(const UpdateRepresentativeContactFailure());

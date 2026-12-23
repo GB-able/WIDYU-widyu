@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:medication_alarm/medication_alarm.dart';
+import 'package:widu/core/analytics/analytics.dart';
 import 'package:widu/core/data/repository/goal/medication_repository.dart';
 import 'package:widu/core/data/source/goal/medication_alarm_local_data_source.dart';
 import 'package:widu/core/data/source/goal/medication_remote_data_source.dart';
@@ -48,7 +49,8 @@ class MedicationRepositoryImpl extends MedicationRepository {
         scheduleId: occurrence.scheduleId,
         proofImages: [proofImage]).toApiResult()) {
       Success(:final data) => data,
-      Failure(:final message) => throw StateError(message),
+      Failure() && final failure => throw MedicationVerifyException(
+          failure.message, Analytics.failureReason(failure)),
     };
     _medicationChanges.add(null);
     if ((await _session())?.session != current.session) return point;

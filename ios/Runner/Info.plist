@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 	<dict>
+	<!-- Crashlytics 수집 기본값은 끔. release에서만 코드가 켠다. -->
+	<key>FirebaseCrashlyticsCollectionEnabled</key>
+	<false/>
 	   <key>NSAppTransportSecurity</key>
         <dict>
             <key>NSAllowsArbitraryLoads</key><true/>
