@@ -7,6 +7,7 @@ import 'package:amplitude_flutter/observers/amplitude_navigator_observer.dart';
 import 'package:amplitude_flutter/tracking_options.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:widyu/app/route/app_route.dart';
 import 'package:widyu/core/log/log.dart';
 import 'package:widyu/core/model/api/api_result.dart';
 import 'package:widyu/core/storage/app_preference.dart';
@@ -110,8 +111,16 @@ class Analytics {
   /// 화면 보기 관찰기. 관찰기 하나는 navigator 하나에만 붙으므로 navigator마다 새로 만든다.
   static List<NavigatorObserver> observers() {
     final amplitude = _amplitude;
-    return amplitude == null ? [] : [AmplitudeNavigatorObserver(amplitude)];
+    return amplitude == null
+        ? []
+        : [AmplitudeNavigatorObserver(amplitude, routeFilter: _isTracked)];
   }
+
+  /// 안전 확인 화면은 사고 의심 푸시로만 열려 사고 여부가 드러나므로 보내지 않는다.
+  /// 이름이 아니라 route로 걸러야 닫힐 때 아래 화면이 다시 기록되는 것도 막는다.
+  static bool _isTracked(Route<dynamic>? route) =>
+      defaultRouteFilter(route) &&
+      route?.settings.name != AppRoute.safetyCheck.name;
 
   /// 실패 이유. 서버 문구는 개인정보가 섞일 수 있어 보내지 않는다.
   // ponytail: 응답 없는 실패를 모두 network 로 본다. 파싱 오류까지 섞이면 data source 에서 예외 종류를 넘길 것.
