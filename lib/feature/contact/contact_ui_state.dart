@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:widyu/core/model/myPage/contact/family_member.dart';
-import 'package:widyu/core/model/myPage/contact/representative.dart';
+import 'package:widu/core/model/myPage/contact/family_member.dart';
+import 'package:widu/core/model/myPage/contact/representative.dart';
 
 part 'contact_ui_state.freezed.dart';
 

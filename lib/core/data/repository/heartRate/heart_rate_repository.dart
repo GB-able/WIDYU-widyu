@@ -1,5 +1,5 @@
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/heartRate/heart_rate_response.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/heartRate/heart_rate_response.dart';
 
 abstract class HeartRateRepository {
   void observeHeartRate();

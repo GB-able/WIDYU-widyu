@@ -3,14 +3,14 @@ import 'dart:io';
 
 import 'package:medication_alarm/medication_alarm.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:widyu/core/data/repository/goal/medication_repository.dart';
-import 'package:widyu/core/data/repository/point/point_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
-import 'package:widyu/core/util/extension/medication_extension.dart';
-import 'package:widyu/feature/medication_camera/medication_camera_ui_event.dart';
-import 'package:widyu/feature/medication_camera/medication_camera_ui_state.dart';
+import 'package:widu/core/data/repository/goal/medication_repository.dart';
+import 'package:widu/core/data/repository/point/point_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/goal/medication/medication_point_result.dart';
+import 'package:widu/core/util/extension/medication_extension.dart';
+import 'package:widu/feature/medication_camera/medication_camera_ui_event.dart';
+import 'package:widu/feature/medication_camera/medication_camera_ui_state.dart';
 
 part 'medication_camera_view_model.g.dart';
 

@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:widyu/core/data/repository/album/album_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/album/album_cache.dart';
-import 'package:widyu/core/model/album/media.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/api/infinite_page_result.dart';
-import 'package:widyu/core/model/notification/notification_type.dart';
-import 'package:widyu/core/util/infinite_scroll.dart';
-import 'package:widyu/feature/album/photo/photo_tab_ui_state.dart';
+import 'package:widu/core/data/repository/album/album_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/album/album_cache.dart';
+import 'package:widu/core/model/album/media.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/api/infinite_page_result.dart';
+import 'package:widu/core/model/notification/notification_type.dart';
+import 'package:widu/core/util/infinite_scroll.dart';
+import 'package:widu/feature/album/photo/photo_tab_ui_state.dart';
 
 part 'photo_tab_view_model.g.dart';
 

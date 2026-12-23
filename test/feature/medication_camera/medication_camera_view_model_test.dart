@@ -4,13 +4,13 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medication_alarm/medication_alarm.dart';
-import 'package:widyu/core/data/repository/goal/medication_repository.dart';
-import 'package:widyu/core/data/repository/point/point_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
-import 'package:widyu/feature/medication_camera/medication_camera_ui_event.dart';
-import 'package:widyu/feature/medication_camera/medication_camera_ui_state.dart';
-import 'package:widyu/feature/medication_camera/medication_camera_view_model.dart';
+import 'package:widu/core/data/repository/goal/medication_repository.dart';
+import 'package:widu/core/data/repository/point/point_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/goal/medication/medication_point_result.dart';
+import 'package:widu/feature/medication_camera/medication_camera_ui_event.dart';
+import 'package:widu/feature/medication_camera/medication_camera_ui_state.dart';
+import 'package:widu/feature/medication_camera/medication_camera_view_model.dart';
 
 class _Alarm extends Fake implements MedicationRepository {
   final verified = <int>[];

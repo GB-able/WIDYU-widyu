@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/percent_indicator.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/util/extension/int_extension.dart';
-import 'package:widyu/feature/goal/main/goal_screen.dart';
-import 'package:widyu/feature/goal/widget/icon_tile.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/util/extension/int_extension.dart';
+import 'package:widu/feature/goal/main/goal_screen.dart';
+import 'package:widu/feature/goal/widget/icon_tile.dart';
 
 /// 걸음 수와 목표, 도넛 그래프. 목표를 채우면 보라색으로 바뀐다.
 class WalkDonutCard extends StatelessWidget {

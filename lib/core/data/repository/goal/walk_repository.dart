@@ -1,4 +1,4 @@
-import 'package:widyu/core/model/goal/walk/walk_sync_result.dart';
+import 'package:widu/core/model/goal/walk/walk_sync_result.dart';
 
 abstract class WalkRepository {
   /// 오늘 걸음 수. 구독 시 최신 값을 먼저 받는다.

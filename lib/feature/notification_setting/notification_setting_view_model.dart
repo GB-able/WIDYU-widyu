@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:widyu/core/data/repository/notification/notification_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/notification/notification_setting.dart';
-import 'package:widyu/feature/notification_setting/notification_setting_ui_event.dart';
-import 'package:widyu/feature/notification_setting/notification_setting_ui_model.dart';
-import 'package:widyu/feature/notification_setting/notification_setting_ui_state.dart';
+import 'package:widu/core/data/repository/notification/notification_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/notification/notification_setting.dart';
+import 'package:widu/feature/notification_setting/notification_setting_ui_event.dart';
+import 'package:widu/feature/notification_setting/notification_setting_ui_model.dart';
+import 'package:widu/feature/notification_setting/notification_setting_ui_state.dart';
 
 part 'notification_setting_view_model.g.dart';
 

@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
-import 'package:widyu/core/data/repository/goal/walk_repository.dart';
-import 'package:widyu/core/data/repository/point/point_repository.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/notification/notification_type.dart';
-import 'package:widyu/core/network/token_manager.dart';
-import 'package:widyu/walk_background_service.dart';
+import 'package:widu/core/data/repository/goal/walk_repository.dart';
+import 'package:widu/core/data/repository/point/point_repository.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/notification/notification_type.dart';
+import 'package:widu/core/network/token_manager.dart';
+import 'package:widu/walk_background_service.dart';
 
 /// 로그인 세션 동안 걸음 수를 읽고 서버와 동기화한다.
 /// 앱이 보이는 동안 1분마다 건강값을 다시 읽고 센서 스트림으로 실시간 반영한다.

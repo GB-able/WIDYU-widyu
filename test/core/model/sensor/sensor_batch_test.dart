@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/model/heartRate/heart_rate_batch.dart';
-import 'package:widyu/core/model/sensor/sensor_batch.dart';
-import 'package:widyu/core/model/sensor/sensor_dropped_record.dart';
-import 'package:widyu/core/model/sensor/sensor_message.dart';
+import 'package:widu/core/model/heartRate/heart_rate_batch.dart';
+import 'package:widu/core/model/sensor/sensor_batch.dart';
+import 'package:widu/core/model/sensor/sensor_dropped_record.dart';
+import 'package:widu/core/model/sensor/sensor_message.dart';
 
 /// 서버 스펙(배치 1건)의 키 집합 그대로. 워치 `ImuBatch.toMap()`
 /// (android/wear .../data/model/ImuBatch.kt)이 만드는 형태가 정본이다.

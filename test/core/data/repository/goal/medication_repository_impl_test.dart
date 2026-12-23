@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medication_alarm/medication_alarm.dart';
-import 'package:widyu/core/data/repository/goal/medication_repository_impl.dart';
-import 'package:widyu/core/data/source/goal/medication_alarm_local_data_source.dart';
-import 'package:widyu/core/data/source/goal/medication_remote_data_source.dart';
-import 'package:widyu/core/model/api/api_response.dart';
+import 'package:widu/core/data/repository/goal/medication_repository_impl.dart';
+import 'package:widu/core/data/source/goal/medication_alarm_local_data_source.dart';
+import 'package:widu/core/data/source/goal/medication_remote_data_source.dart';
+import 'package:widu/core/model/api/api_response.dart';
 
 class _Remote extends Fake implements MedicationRemoteDataSource {
   @override

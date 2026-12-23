@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/album/album_repository.dart';
-import 'package:widyu/core/data/repository/album/album_repository_impl.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/album/feed.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/feature/album/feed/feed_tab_view.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/data/repository/album/album_repository.dart';
+import 'package:widu/core/data/repository/album/album_repository_impl.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/album/feed.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/feature/album/feed/feed_tab_view.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 import 'album_fakes.dart';
 

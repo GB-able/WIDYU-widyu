@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:widyu/background_service.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/location/location_service_state.dart';
-import 'package:widyu/core/network/token_manager.dart';
-import 'package:widyu/core/util/location_service_manager.dart';
+import 'package:widu/background_service.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/location/location_service_state.dart';
+import 'package:widu/core/network/token_manager.dart';
+import 'package:widu/core/util/location_service_manager.dart';
 
 typedef HasToken = Future<bool> Function();
 typedef LocationStateReader = Future<LocationServiceState> Function();

@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:rxdart/rxdart.dart';
-import 'package:widyu/core/data/repository/user/user_repository.dart';
-import 'package:widyu/core/data/source/myPage/my_page_remote_data_source.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/myPage/user/user.dart';
-import 'package:widyu/core/util/extension/api_result_extension.dart';
+import 'package:widu/core/data/repository/user/user_repository.dart';
+import 'package:widu/core/data/source/myPage/my_page_remote_data_source.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/myPage/user/user.dart';
+import 'package:widu/core/util/extension/api_result_extension.dart';
 
 class UserRepositoryImpl extends UserRepository {
   final MyPageRemoteDataSource _remoteDataSource;

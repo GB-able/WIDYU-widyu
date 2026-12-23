@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:widyu/core/data/source/sensor/sensor_batch_local_data_source.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/sensor/sensor_message.dart';
+import 'package:widu/core/data/source/sensor/sensor_batch_local_data_source.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/sensor/sensor_message.dart';
 
 class SensorBatchLocalDataSourceImpl implements SensorBatchLocalDataSource {
   static const _eventChannel = EventChannel('com.widucorp.widu/sensor_batch');

@@ -1,7 +1,7 @@
-import 'package:widyu/core/data/source/sensor/sensor_config_remote_data_source.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/sensor/sensor_config.dart';
-import 'package:widyu/core/network/api_client.dart';
+import 'package:widu/core/data/source/sensor/sensor_config_remote_data_source.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/sensor/sensor_config.dart';
+import 'package:widu/core/network/api_client.dart';
 
 class SensorConfigRemoteDataSourceImpl implements SensorConfigRemoteDataSource {
   SensorConfigRemoteDataSourceImpl({required ApiClient apiClient})

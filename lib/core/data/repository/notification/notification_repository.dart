@@ -1,8 +1,8 @@
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/notification/notification.dart';
-import 'package:widyu/core/model/notification/notification_category.dart';
-import 'package:widyu/core/model/notification/notification_page.dart';
-import 'package:widyu/core/model/notification/notification_setting.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/notification/notification.dart';
+import 'package:widu/core/model/notification/notification_category.dart';
+import 'package:widu/core/model/notification/notification_page.dart';
+import 'package:widu/core/model/notification/notification_setting.dart';
 
 abstract class NotificationRepository {
   Future<ApiResult<List<NotificationSetting>>> fetchNotificationSettings();

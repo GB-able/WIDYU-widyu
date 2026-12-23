@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:widyu/core/log/log.dart';
+import 'package:widu/core/log/log.dart';
 
 class LoggerInterceptor extends Interceptor {
   @override

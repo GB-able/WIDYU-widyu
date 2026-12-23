@@ -1,8 +1,8 @@
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/goal/goal_home_response.dart';
-import 'package:widyu/core/model/goal/hospital/daily_health_schedule.dart';
-import 'package:widyu/core/model/goal/monthly/daily_medicine_schedule.dart';
-import 'package:widyu/core/model/goal/monthly/walk_daily.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/goal/goal_home_response.dart';
+import 'package:widu/core/model/goal/hospital/daily_health_schedule.dart';
+import 'package:widu/core/model/goal/monthly/daily_medicine_schedule.dart';
+import 'package:widu/core/model/goal/monthly/walk_daily.dart';
 
 abstract class GoalRepository {
   Future<ApiResult<GoalHomeResponse>> fetchGoalHome();

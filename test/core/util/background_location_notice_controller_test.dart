@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/util/background_location_notice_controller.dart';
-import 'package:widyu/core/util/permission_manager.dart';
-import 'package:widyu/core/util/settings_return_controller.dart';
+import 'package:widu/core/util/background_location_notice_controller.dart';
+import 'package:widu/core/util/permission_manager.dart';
+import 'package:widu/core/util/settings_return_controller.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -2,16 +2,16 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/permission/permission_recovery_prompt.dart';
-import 'package:widyu/core/model/permission/permission_type.dart';
-import 'package:widyu/core/storage/app_preference.dart';
-import 'package:widyu/core/storage/preference_key.dart';
-import 'package:widyu/core/util/permission_manager.dart';
-import 'package:widyu/core/util/permission_recovery_controller.dart';
-import 'package:widyu/feature/permission/permission_ui_event.dart';
-import 'package:widyu/feature/permission/permission_ui_model.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/permission/permission_recovery_prompt.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/storage/app_preference.dart';
+import 'package:widu/core/storage/preference_key.dart';
+import 'package:widu/core/util/permission_manager.dart';
+import 'package:widu/core/util/permission_recovery_controller.dart';
+import 'package:widu/feature/permission/permission_ui_event.dart';
+import 'package:widu/feature/permission/permission_ui_model.dart';
 
 part 'permission_view_model.g.dart';
 

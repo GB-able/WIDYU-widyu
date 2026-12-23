@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/app/route/custom_router.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/storage/app_preference.dart';
-import 'package:widyu/core/storage/preference_key.dart';
-import 'package:widyu/core/storage/secure_storage.dart';
-import 'package:widyu/core/storage/storage_key.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/app/route/custom_router.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/storage/app_preference.dart';
+import 'package:widu/core/storage/preference_key.dart';
+import 'package:widu/core/storage/secure_storage.dart';
+import 'package:widu/core/storage/storage_key.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

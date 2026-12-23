@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/app/route/custom_page.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/app/route/custom_page.dart';
 
 Widget _page(String text, {bool canPop = true, Widget? body}) => PopScope(
       canPop: canPop,

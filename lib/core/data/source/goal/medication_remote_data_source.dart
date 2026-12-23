@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:medication_alarm/medication_alarm.dart';
-import 'package:widyu/core/model/api/api_response.dart';
-import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
+import 'package:widu/core/model/api/api_response.dart';
+import 'package:widu/core/model/goal/medication/medication_point_result.dart';
 
 abstract class MedicationRemoteDataSource {
   Future<ApiResponse<MedicationPointResult>> verifyMedication({

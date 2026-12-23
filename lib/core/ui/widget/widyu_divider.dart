@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/colors.dart';
 
 class WidyuDivider extends StatelessWidget {
   final double height;

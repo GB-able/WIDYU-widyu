@@ -3,9 +3,9 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:widyu/feature/home/home_screen.dart';
-import 'package:widyu/feature/home/home_ui_state.dart';
-import 'package:widyu/feature/home/home_view_model.dart';
+import 'package:widu/feature/home/home_screen.dart';
+import 'package:widu/feature/home/home_ui_state.dart';
+import 'package:widu/feature/home/home_view_model.dart';
 
 class _FakeHomeViewModel extends HomeViewModel {
   @override

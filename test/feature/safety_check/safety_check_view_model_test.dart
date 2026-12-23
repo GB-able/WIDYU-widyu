@@ -1,13 +1,13 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/incident/incident_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/incident/incident_respond_result.dart';
-import 'package:widyu/core/model/incident/prompt_displayed_result.dart';
-import 'package:widyu/feature/safety_check/safety_check_ui_state.dart';
-import 'package:widyu/feature/safety_check/safety_check_view_model.dart';
+import 'package:widu/core/data/repository/incident/incident_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/incident/incident_respond_result.dart';
+import 'package:widu/core/model/incident/prompt_displayed_result.dart';
+import 'package:widu/feature/safety_check/safety_check_ui_state.dart';
+import 'package:widu/feature/safety_check/safety_check_view_model.dart';
 
 class _Repository extends Fake implements IncidentRepository {
   int? respondByMs;

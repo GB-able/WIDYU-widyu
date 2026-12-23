@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/bot_nav.dart';
-import 'package:widyu/core/ui/widget/custom_app_bar.dart';
-import 'package:widyu/core/ui/widget/network_guard.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/feature/album/calendar/calendar_tab_view.dart';
-import 'package:widyu/feature/album/feed/feed_tab_view.dart';
-import 'package:widyu/feature/album/photo/photo_tab_view.dart';
-import 'package:widyu/feature/notification/notification_bell.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/bot_nav.dart';
+import 'package:widu/core/ui/widget/custom_app_bar.dart';
+import 'package:widu/core/ui/widget/network_guard.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/feature/album/calendar/calendar_tab_view.dart';
+import 'package:widu/feature/album/feed/feed_tab_view.dart';
+import 'package:widu/feature/album/photo/photo_tab_view.dart';
+import 'package:widu/feature/notification/notification_bell.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 class AlbumScreen extends ConsumerStatefulWidget {
   const AlbumScreen({super.key});

@@ -1,12 +1,12 @@
-import 'package:widyu/core/data/source/goal/goal_remote_data_source.dart';
-import 'package:widyu/core/model/api/api_response.dart';
-import 'package:widyu/core/model/goal/goal_home_response.dart';
-import 'package:widyu/core/model/goal/hospital/daily_health_schedule.dart';
-import 'package:widyu/core/model/goal/monthly/daily_medicine_schedule.dart';
-import 'package:widyu/core/model/goal/monthly/walk_daily.dart';
-import 'package:widyu/core/network/api_client.dart';
-import 'package:widyu/core/util/extension/api_response_extension.dart';
-import 'package:widyu/core/util/extension/date_extension.dart';
+import 'package:widu/core/data/source/goal/goal_remote_data_source.dart';
+import 'package:widu/core/model/api/api_response.dart';
+import 'package:widu/core/model/goal/goal_home_response.dart';
+import 'package:widu/core/model/goal/hospital/daily_health_schedule.dart';
+import 'package:widu/core/model/goal/monthly/daily_medicine_schedule.dart';
+import 'package:widu/core/model/goal/monthly/walk_daily.dart';
+import 'package:widu/core/network/api_client.dart';
+import 'package:widu/core/util/extension/api_response_extension.dart';
+import 'package:widu/core/util/extension/date_extension.dart';
 
 class GoalRemoteDataSourceImpl extends GoalRemoteDataSource {
   final ApiClient _apiClient;

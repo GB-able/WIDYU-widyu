@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:widyu/core/model/permission/permission_recovery_prompt.dart';
-import 'package:widyu/core/model/permission/permission_type.dart';
-import 'package:widyu/core/util/permission_manager.dart';
-import 'package:widyu/core/util/permission_recovery_controller.dart';
+import 'package:widu/core/model/permission/permission_recovery_prompt.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/util/permission_manager.dart';
+import 'package:widu/core/util/permission_recovery_controller.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:widyu/core/model/permission/permission_recovery_prompt.dart';
-import 'package:widyu/core/model/permission/permission_type.dart';
-import 'package:widyu/core/util/permission_manager.dart';
-import 'package:widyu/core/util/settings_return_controller.dart';
+import 'package:widu/core/model/permission/permission_recovery_prompt.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/util/permission_manager.dart';
+import 'package:widu/core/util/settings_return_controller.dart';
 
 typedef PermissionStatusReader = Future<PermissionRequestResult> Function(
   PermissionType type,

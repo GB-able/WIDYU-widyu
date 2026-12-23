@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:widyu/core/data/source/heartRate/heart_rate_local_data_source.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/heartRate/heart_rate.dart';
+import 'package:widu/core/data/source/heartRate/heart_rate_local_data_source.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/heartRate/heart_rate.dart';
 
 class HeartRateLocalDataSourceImpl implements HeartRateLocalDataSource {
   static const _eventChannel = EventChannel('com.widucorp.widu/heart_rate');

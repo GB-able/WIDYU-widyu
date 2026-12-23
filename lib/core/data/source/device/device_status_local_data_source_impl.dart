@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:widyu/core/data/source/device/device_status_local_data_source.dart';
-import 'package:widyu/core/log/log.dart';
+import 'package:widu/core/data/source/device/device_status_local_data_source.dart';
+import 'package:widu/core/log/log.dart';
 
 class DeviceStatusLocalDataSourceImpl implements DeviceStatusLocalDataSource {
   static const _channel = MethodChannel('com.widucorp.widu/device_status');

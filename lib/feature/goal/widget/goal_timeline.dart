@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:widyu/core/model/goal/hospital/daily_health_schedule.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/util/extension/date_extension.dart';
-import 'package:widyu/core/util/extension/medication_extension.dart';
-import 'package:widyu/core/util/extension/string_extension.dart';
-import 'package:widyu/feature/goal/main/goal_screen.dart';
-import 'package:widyu/feature/goal/widget/icon_tile.dart';
+import 'package:widu/core/model/goal/hospital/daily_health_schedule.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/util/extension/date_extension.dart';
+import 'package:widu/core/util/extension/medication_extension.dart';
+import 'package:widu/core/util/extension/string_extension.dart';
+import 'package:widu/feature/goal/main/goal_screen.dart';
+import 'package:widu/feature/goal/widget/icon_tile.dart';
 
 /// 타임라인 한 줄의 상태. 점 모양과 오른쪽 문구가 정해진다.
 enum TimelineStatus {

@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
-import 'package:widyu/core/data/source/sensor/sensor_config_local_data_source.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/sensor/sensor_config.dart';
+import 'package:widu/core/data/source/sensor/sensor_config_local_data_source.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/sensor/sensor_config.dart';
 
 class SensorConfigLocalDataSourceImpl implements SensorConfigLocalDataSource {
   static const _channel = MethodChannel('com.widucorp.widu/sensor_config');

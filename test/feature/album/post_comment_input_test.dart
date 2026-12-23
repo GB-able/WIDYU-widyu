@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/myPage/my_page_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/myPage/user/user.dart';
-import 'package:widyu/feature/album/post/post_screen.dart';
+import 'package:widu/core/data/repository/myPage/my_page_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/myPage/user/user.dart';
+import 'package:widu/feature/album/post/post_screen.dart';
 
 import 'album_fakes.dart';
 

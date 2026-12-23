@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/storage/preference_key.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/storage/preference_key.dart';
 
 /// 보안이 필요 없는 로컬 설정 값을 다루는 래퍼.
 ///

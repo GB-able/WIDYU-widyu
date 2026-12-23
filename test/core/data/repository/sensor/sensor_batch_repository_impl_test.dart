@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/sensor/sensor_batch_repository_impl.dart';
-import 'package:widyu/core/data/source/sensor/sensor_batch_local_data_source.dart';
-import 'package:widyu/core/data/source/sensor/sensor_batch_remote_data_source.dart';
-import 'package:widyu/core/model/heartRate/heart_rate_batch.dart';
-import 'package:widyu/core/model/sensor/sensor_batch.dart';
-import 'package:widyu/core/model/sensor/sensor_dropped_record.dart';
-import 'package:widyu/core/model/sensor/sensor_message.dart';
-import 'package:widyu/core/model/sensor/sensor_result.dart';
+import 'package:widu/core/data/repository/sensor/sensor_batch_repository_impl.dart';
+import 'package:widu/core/data/source/sensor/sensor_batch_local_data_source.dart';
+import 'package:widu/core/data/source/sensor/sensor_batch_remote_data_source.dart';
+import 'package:widu/core/model/heartRate/heart_rate_batch.dart';
+import 'package:widu/core/model/sensor/sensor_batch.dart';
+import 'package:widu/core/model/sensor/sensor_dropped_record.dart';
+import 'package:widu/core/model/sensor/sensor_message.dart';
+import 'package:widu/core/model/sensor/sensor_result.dart';
 
 void main() {
   late _LocalDataSource local;

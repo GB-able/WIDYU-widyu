@@ -6,10 +6,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/notification/local_notification_manager.dart';
-import 'package:widyu/feature/album/post/post_view_model.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/notification/local_notification_manager.dart';
+import 'package:widu/feature/album/post/post_view_model.dart';
 
 class NotificationTapListener extends ConsumerStatefulWidget {
   const NotificationTapListener({super.key, required this.child});

@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:widyu/core/data/repository/myPage/my_page_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/myPage/contact/contact.dart';
-import 'package:widyu/feature/contact/contact_ui_event.dart';
-import 'package:widyu/feature/contact/contact_ui_state.dart';
+import 'package:widu/core/data/repository/myPage/my_page_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/myPage/contact/contact.dart';
+import 'package:widu/feature/contact/contact_ui_event.dart';
+import 'package:widu/feature/contact/contact_ui_state.dart';
 
 part 'contact_view_model.g.dart';
 

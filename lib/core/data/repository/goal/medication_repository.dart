@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:medication_alarm/medication_alarm.dart';
-import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
+import 'package:widu/core/model/goal/medication/medication_point_result.dart';
 
 abstract class MedicationRepository {
   Stream<void> get medicationChanges;

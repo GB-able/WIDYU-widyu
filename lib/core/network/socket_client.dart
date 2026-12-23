@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:stomp_dart_client/stomp_dart_client.dart';
-import 'package:widyu/core/log/log.dart';
+import 'package:widu/core/log/log.dart';
 
 class SocketClient {
   static final SocketClient _instance = SocketClient._internal();

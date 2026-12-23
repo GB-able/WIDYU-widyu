@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/album/album_repository_impl.dart';
-import 'package:widyu/core/data/repository/myPage/my_page_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/album/member.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/myPage/user/user.dart';
-import 'package:widyu/feature/album/post/post_ui_event.dart';
-import 'package:widyu/feature/album/post/post_ui_state.dart';
-import 'package:widyu/feature/album/post/post_view_model.dart';
+import 'package:widu/core/data/repository/album/album_repository_impl.dart';
+import 'package:widu/core/data/repository/myPage/my_page_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/album/member.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/myPage/user/user.dart';
+import 'package:widu/feature/album/post/post_ui_event.dart';
+import 'package:widu/feature/album/post/post_ui_state.dart';
+import 'package:widu/feature/album/post/post_view_model.dart';
 
 import 'album_fakes.dart';
 

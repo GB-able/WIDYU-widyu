@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:widyu/feature/point/point_ui_model.dart';
+import 'package:widu/feature/point/point_ui_model.dart';
 
 part 'point_ui_state.freezed.dart';
 

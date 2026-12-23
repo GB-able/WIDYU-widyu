@@ -1,5 +1,5 @@
 import 'package:url_launcher/url_launcher.dart';
-import 'package:widyu/core/model/location/user_location.dart';
+import 'package:widu/core/model/location/user_location.dart';
 
 /// 카카오맵 길찾기의 이동 수단. 카카오맵 URL Scheme 의 `by` 파라미터 값과 1:1로 대응한다.
 enum KakaoMapRouteType {

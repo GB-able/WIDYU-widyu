@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/custom_text_field.dart';
-import 'package:widyu/core/ui/widget/widyu_text_button.dart';
-import 'package:widyu/core/util/phone_formatter.dart';
-import 'package:widyu/feature/auth/widget/login_base_view.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/custom_text_field.dart';
+import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/util/phone_formatter.dart';
+import 'package:widu/feature/auth/widget/login_base_view.dart';
 
 class LoginPhoneView extends StatelessWidget {
   const LoginPhoneView({

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/api/infinite_page_result.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/api/infinite_page_result.dart';
 
 part 'infinite_scroll.freezed.dart';
 

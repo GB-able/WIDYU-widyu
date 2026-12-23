@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:widyu/core/data/repository/auth/auth_repository.dart';
-import 'package:widyu/core/data/repository/point/point_repository.dart';
-import 'package:widyu/core/data/repository/user/user_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/notification/fcm_token_service.dart';
-import 'package:widyu/feature/myPage/my_page_ui_event.dart';
-import 'package:widyu/feature/myPage/my_page_ui_state.dart';
+import 'package:widu/core/data/repository/auth/auth_repository.dart';
+import 'package:widu/core/data/repository/point/point_repository.dart';
+import 'package:widu/core/data/repository/user/user_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/notification/fcm_token_service.dart';
+import 'package:widu/feature/myPage/my_page_ui_event.dart';
+import 'package:widu/feature/myPage/my_page_ui_state.dart';
 
 part 'my_page_view_model.g.dart';
 

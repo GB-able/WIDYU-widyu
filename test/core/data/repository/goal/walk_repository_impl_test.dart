@@ -1,14 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/goal/walk_repository_impl.dart';
-import 'package:widyu/core/data/source/goal/walk_local_data_source.dart';
-import 'package:widyu/core/data/source/goal/walk_remote_data_source.dart';
-import 'package:widyu/core/model/api/api_response.dart';
-import 'package:widyu/core/model/goal/walk/walk_detail.dart';
-import 'package:widyu/core/model/goal/walk/walk_sync_response.dart';
-import 'package:widyu/core/storage/storage_key.dart';
-import 'package:widyu/core/util/extension/walk_extension.dart';
+import 'package:widu/core/data/repository/goal/walk_repository_impl.dart';
+import 'package:widu/core/data/source/goal/walk_local_data_source.dart';
+import 'package:widu/core/data/source/goal/walk_remote_data_source.dart';
+import 'package:widu/core/model/api/api_response.dart';
+import 'package:widu/core/model/goal/walk/walk_detail.dart';
+import 'package:widu/core/model/goal/walk/walk_sync_response.dart';
+import 'package:widu/core/storage/storage_key.dart';
+import 'package:widu/core/util/extension/walk_extension.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

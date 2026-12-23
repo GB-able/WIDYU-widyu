@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 /// 앱 바 알림 아이콘. 안 읽은 알림이 있으면 빨간 점이 붙은 아이콘을 보여 준다.
 class NotificationBell extends ConsumerWidget {

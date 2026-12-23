@@ -6,8 +6,8 @@ import 'package:health/health.dart';
 import 'package:pedometer/pedometer.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:walk/walk.dart';
-import 'package:widyu/core/data/source/goal/walk_local_data_source.dart';
-import 'package:widyu/core/storage/walk_database.dart';
+import 'package:widu/core/data/source/goal/walk_local_data_source.dart';
+import 'package:widu/core/storage/walk_database.dart';
 
 class WalkLocalDataSourceImpl implements WalkLocalDataSource {
   static const _types = [HealthDataType.STEPS];

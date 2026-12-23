@@ -1,6 +1,6 @@
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/incident/incident_respond_result.dart';
-import 'package:widyu/core/model/incident/prompt_displayed_result.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/incident/incident_respond_result.dart';
+import 'package:widu/core/model/incident/prompt_displayed_result.dart';
 
 abstract class IncidentRepository {
   Future<ApiResult<PromptDisplayedResult>> markPromptDisplayed(
