@@ -6,6 +6,8 @@ plugins {
     id("com.google.devtools.ksp") version "2.1.0-1.0.29"
     id("com.google.dagger.hilt.android") version "2.51.1"
     id("org.jetbrains.kotlin.plugin.compose") version "2.1.0"
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
 }
 
 buildscript {
@@ -50,7 +52,7 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             // Data Layer 는 패키지명과 서명 인증서가 모두 같아야 앱 사이를 라우팅한다.
             // 폰 앱과 같은 규칙으로 key.properties 가 있으면 업로드 키, 없으면 debug 키로 서명한다.
             signingConfig = signingConfigs.getByName(
@@ -122,6 +124,10 @@ dependencies {
 
     // Google Mobile Service
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
+
+    // Firebase: 폰 앱의 firebase_core 와 같은 BoM 버전을 쓴다.
+    implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
+    implementation("com.google.firebase:firebase-crashlytics")
 
     // Test
     testImplementation(platform("org.junit:junit-bom:5.11.4"))

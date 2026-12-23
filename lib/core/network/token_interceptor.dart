@@ -7,12 +7,13 @@ import 'package:widu/core/network/api_client.dart';
 import 'package:widu/core/network/token_manager.dart';
 
 class TokenInterceptor extends Interceptor {
-  final TokenManager _tokenManager = TokenManager();
+  final TokenManager _tokenManager;
 
   late final Dio _dio;
   Future<String>? _reissuing;
 
-  TokenInterceptor() {
+  TokenInterceptor({required TokenManager tokenManager})
+      : _tokenManager = tokenManager {
     _dio = Dio(BaseOptions(
       baseUrl: '${ApiClient.baseUrl}${ApiClient.apiPrefix}',
       headers: {'Content-Type': 'application/json'},

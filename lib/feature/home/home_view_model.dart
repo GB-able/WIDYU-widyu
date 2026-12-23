@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:widu/core/analytics/analytics.dart';
 import 'package:widu/core/data/repository/goal/walk_repository.dart';
 import 'package:widu/core/data/repository/heartRate/heart_rate_repository.dart';
 import 'package:widu/core/data/repository/home/home_repository.dart';
@@ -18,6 +19,8 @@ import 'package:widu/core/model/location/user_location.dart';
 import 'package:widu/core/model/notification/notification_type.dart';
 import 'package:widu/core/model/permission/permission_recovery_prompt.dart';
 import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/storage/app_preference.dart';
+import 'package:widu/core/storage/preference_key.dart';
 import 'package:widu/core/util/background_location_notice_controller.dart';
 import 'package:widu/core/util/extension/walk_extension.dart';
 import 'package:widu/core/util/kakao_map_launcher.dart';
@@ -248,6 +251,7 @@ class HomeViewModel extends _$HomeViewModel {
   Future<void> openHealthScheduleRoute(
       {PermissionRecoveryPrompt? showPrompt}) async {
     if (_isOpeningRoute || !ref.mounted) return;
+    Analytics.track('health_schedule_route_tapped', taskNo: 4);
 
     final latitude = state.healthScheduleLatitude;
     final longitude = state.healthScheduleLongitude;
@@ -402,8 +406,23 @@ class HomeViewModel extends _$HomeViewModel {
     final watchConnection =
         _heartRateRepository.observeConnection().listen((isWearing) {
       state = state.copyWith(isWearing: isWearing);
+      // 심박 표본이 30초 안에 들어오는지로 판단하므로 페어링이 아니라 착용·전송 중인지다.
+      Analytics.setUserProperty('watch_connected', isWearing);
+      if (isWearing) unawaited(_trackFirstWatchData());
     });
     ref.onDispose(watchConnection.cancel);
+  }
+
+  /// 설치 후 처음 워치가 연결됐을 때 한 번만 남긴다.
+  Future<void> _trackFirstWatchData() async {
+    if (!Analytics.isSending) return;
+    final preference = AppPreference();
+    if (await preference.getBool(PreferenceKey.watchFirstDataSent)) return;
+    // 기다리는 사이 수집 거부로 바뀌면 보내지 못한 채 기록만 남지 않게 다시 확인하고,
+    // 보낸 뒤에 기록한다. 기록이 실패하면 다음 실행에 한 번 더 갈 수 있지만 빠지는 것보다 낫다.
+    if (!Analytics.isSending) return;
+    Analytics.track('watch_first_data_received', taskNo: 2);
+    await preference.setBool(PreferenceKey.watchFirstDataSent, true);
   }
 
   HeartRateStatus _convertToHeartRateStatus(String status) {

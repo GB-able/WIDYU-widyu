@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
 import 'package:widu/core/di/providers.dart';
 import 'package:widu/core/model/album/comment.dart';
 import 'package:widu/core/ui/theme/colors.dart';
@@ -51,11 +52,13 @@ class _PostScreenState extends ConsumerState<PostScreen> {
   @override
   void initState() {
     super.initState();
+    _commentFocusNode.addListener(_onCommentFocusChanged);
     _editFocusNode.addListener(_cancelEditOnBlur);
   }
 
   @override
   void dispose() {
+    _commentFocusNode.removeListener(_onCommentFocusChanged);
     _editFocusNode.removeListener(_cancelEditOnBlur);
     _scrollController.dispose();
     _commentController.dispose();
@@ -66,6 +69,12 @@ class _PostScreenState extends ConsumerState<PostScreen> {
   }
 
   PostViewModel get _viewModel => ref.read(_provider.notifier);
+
+  void _onCommentFocusChanged() {
+    if (_commentFocusNode.hasFocus) {
+      Analytics.track('comment_input_focused', taskNo: 6);
+    }
+  }
 
   void _cancelEditOnBlur() {
     if (!_editFocusNode.hasFocus) _viewModel.cancelEdit();

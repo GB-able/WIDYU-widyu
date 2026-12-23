@@ -65,6 +65,8 @@ dependencies:
   flutter_riverpod: ^3.1.0
   riverpod_annotation: ^4.0.0
   connectivity_plus: ^7.3.1
+  firebase_crashlytics: ^5.4.1
+  amplitude_flutter: ^4.9.0
 
 dev_dependencies:
   flutter_test:

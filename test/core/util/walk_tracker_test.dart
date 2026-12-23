@@ -10,6 +10,7 @@ import 'package:widu/core/data/source/goal/walk_remote_data_source.dart';
 import 'package:widu/core/model/api/api_response.dart';
 import 'package:widu/core/model/goal/walk/walk_detail.dart';
 import 'package:widu/core/model/goal/walk/walk_sync_response.dart';
+import 'package:widu/core/network/token_manager.dart';
 import 'package:widu/core/storage/storage_key.dart';
 import 'package:widu/core/util/extension/walk_extension.dart';
 import 'package:widu/core/util/walk_tracker.dart';
@@ -31,11 +32,16 @@ void main() {
     });
     local = _Local();
     repository = WalkRepositoryImpl(
+      tokenManager: TokenManager(),
       localDataSource: local,
       remoteDataSource: _Remote(),
     );
     point = _Point();
-    tracker = WalkTracker(repository: repository, pointRepository: point);
+    tracker = WalkTracker(
+      repository: repository,
+      pointRepository: point,
+      tokenManager: TokenManager(),
+    );
     await tracker.start();
     await pumpEventQueue();
   });

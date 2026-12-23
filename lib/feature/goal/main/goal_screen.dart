@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
 import 'package:widu/core/di/providers.dart';
 import 'package:widu/core/model/goal/hospital/daily_health_schedule.dart';
 import 'package:widu/core/model/goal/medication/medication.dart';

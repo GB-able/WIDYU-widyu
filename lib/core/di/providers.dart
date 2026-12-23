@@ -54,6 +54,7 @@ import 'package:widu/core/data/source/point/point_remote_data_source_impl.dart';
 import 'package:widu/core/model/permission/permission_type.dart';
 import 'package:widu/core/network/api_client.dart';
 import 'package:widu/core/network/socket_client.dart';
+import 'package:widu/core/network/token_manager.dart';
 import 'package:widu/core/notification/fcm_token_service.dart';
 import 'package:widu/core/notification/medication_push_manager.dart';
 import 'package:widu/core/util/app_service_controller.dart';
@@ -71,7 +72,7 @@ part 'providers.g.dart';
 
 @Riverpod(keepAlive: true)
 AppServiceController appServiceController(Ref ref) {
-  final controller = AppServiceController();
+  final controller = AppServiceController(hasToken: TokenManager().hasToken);
   ref.onDispose(controller.dispose);
   return controller;
 }
@@ -125,7 +126,7 @@ RefreshSignals refreshSignals(Ref ref) {
 @Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) => AuthRepositoryImpl(
       remoteDatasource: AuthRemoteDataSourceImpl(apiClient: ApiClient()),
-      localDataSource: AuthLocalDataSourceImpl(),
+      localDataSource: AuthLocalDataSourceImpl(tokenManager: TokenManager()),
     );
 
 @Riverpod(keepAlive: true)
@@ -192,7 +193,8 @@ LocationRepository locationRepository(Ref ref) => LocationRepositoryImpl(
       localDataSource: LocationLocalDataSourceImpl(),
       remoteDataSource:
           LocationRemoteDataSourceImpl(socketClient: SocketClient()),
-      authLocalDataSource: AuthLocalDataSourceImpl(),
+      authLocalDataSource:
+          AuthLocalDataSourceImpl(tokenManager: TokenManager()),
       deviceLocalDataSource: DeviceLocalDataSourceImpl(),
     );
 
@@ -210,9 +212,10 @@ WalkLocalDataSource walkLocalDataSource(Ref ref) => WalkLocalDataSourceImpl();
 
 @riverpod
 FcmTokenService fcmTokenService(Ref ref) {
-  final service =
-      FcmTokenService(repository: ref.watch(notificationRepositoryProvider))
-        ..start();
+  final service = FcmTokenService(
+    repository: ref.watch(notificationRepositoryProvider),
+    tokenManager: TokenManager(),
+  )..start();
   ref.onDispose(service.dispose);
   return service;
 }
@@ -240,6 +243,7 @@ NotificationRepository notificationRepository(Ref ref) {
 UserRepository userRepository(Ref ref) {
   final repository = UserRepositoryImpl(
     remoteDataSource: MyPageRemoteDataSourceImpl(apiClient: ApiClient()),
+    tokenManager: TokenManager(),
   );
   ref.onDispose(repository.dispose);
   return repository;
@@ -250,6 +254,7 @@ WalkRepository walkRepository(Ref ref) {
   final repository = WalkRepositoryImpl(
     localDataSource: ref.watch(walkLocalDataSourceProvider),
     remoteDataSource: WalkRemoteDataSourceImpl(apiClient: ApiClient()),
+    tokenManager: TokenManager(),
   );
   ref.onDispose(repository.dispose);
   return repository;
@@ -260,6 +265,7 @@ WalkTracker walkTracker(Ref ref) {
   final tracker = WalkTracker(
     repository: ref.watch(walkRepositoryProvider),
     pointRepository: ref.watch(pointRepositoryProvider),
+    tokenManager: TokenManager(),
   )..start();
   ref.onDispose(tracker.dispose);
   return tracker;

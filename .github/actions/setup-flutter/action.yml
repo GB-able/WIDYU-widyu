@@ -8,6 +8,10 @@ inputs:
     required: true
   dot-env:
     required: true
+  # 있으면 .env 끝에 덧붙인다. DOT_ENV 시크릿을 다시 만들지 않고 키만 따로 관리하려는 것.
+  amplitude-api-key:
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -29,10 +33,14 @@ runs:
         FIREBASE_OPTIONS_DART: ${{ inputs.firebase-options-dart }}
         GOOGLE_SERVICES_JSON: ${{ inputs.google-services-json }}
         DOT_ENV: ${{ inputs.dot-env }}
+        AMPLITUDE_API_KEY: ${{ inputs.amplitude-api-key }}
       run: |
         echo "$FIREBASE_OPTIONS_DART" | base64 -d > lib/firebase_options.dart
         echo "$GOOGLE_SERVICES_JSON" | base64 -d > android/app/google-services.json
         echo "$DOT_ENV" | base64 -d > .env
+        if [ -n "$AMPLITUDE_API_KEY" ]; then
+          printf '\nAMPLITUDE_API_KEY=%s\n' "$AMPLITUDE_API_KEY" >> .env
+        fi
 
     - shell: bash
       run: flutter pub get
