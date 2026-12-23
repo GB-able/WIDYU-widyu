@@ -15,7 +15,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "widyu/permissions")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "widu/permissions")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "getAndroidSdkInt" -> result.success(Build.VERSION.SDK_INT)

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:widu/core/ui/theme/colors.dart';
 import 'package:widu/core/ui/theme/typos.dart';
 import 'package:widu/core/ui/widget/custom_text_field.dart';
-import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
 import 'package:widu/core/util/phone_formatter.dart';
 import 'package:widu/feature/auth/widget/login_base_view.dart';
 
@@ -28,7 +28,7 @@ class LoginPhoneView extends StatelessWidget {
       description: '보호자 계정에서 등록한 전화번호를 입력해주세요.',
       onBack: onBack,
       isLoading: isLoading,
-      btn: WidyuTextButton(
+      btn: WiduTextButton(
           onTap: onSubmit,
           text: '완료',
           enable: controller.text.isNotEmpty && controller.text.length == 13),

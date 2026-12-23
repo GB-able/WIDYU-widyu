@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import com.widucorp.widu.R
 import com.widucorp.widu.presentation.UiState
-import com.widucorp.widu.presentation.theme.WidyuTheme
+import com.widucorp.widu.presentation.theme.WiduTheme
 
 @Immutable
 data class UiModel(
@@ -27,10 +27,10 @@ data class UiModel(
                 UiState.WatchDisconnect ->
                     UiModel(
                         heartRate = "-",
-                        heartRateTextColor = WidyuTheme.colors.black,
-                        primaryColor = WidyuTheme.colors.gray600,
-                        secondaryColor = WidyuTheme.colors.gray300,
-                        tertiaryColor = WidyuTheme.colors.gray100,
+                        heartRateTextColor = WiduTheme.colors.black,
+                        primaryColor = WiduTheme.colors.gray600,
+                        secondaryColor = WiduTheme.colors.gray300,
+                        tertiaryColor = WiduTheme.colors.gray100,
                         text = "연결 불가",
                         icon = ImageVector.vectorResource(R.drawable.ic_watch_off),
                     )
@@ -38,10 +38,10 @@ data class UiModel(
                 is UiState.Stable ->
                     UiModel(
                         heartRate = heartRate.toString(),
-                        heartRateTextColor = WidyuTheme.colors.black,
-                        primaryColor = WidyuTheme.colors.purple300,
-                        secondaryColor = WidyuTheme.colors.purple200,
-                        tertiaryColor = WidyuTheme.colors.purple100,
+                        heartRateTextColor = WiduTheme.colors.black,
+                        primaryColor = WiduTheme.colors.purple300,
+                        secondaryColor = WiduTheme.colors.purple200,
+                        tertiaryColor = WiduTheme.colors.purple100,
                         text = "안정",
                         icon = ImageVector.vectorResource(R.drawable.ic_stable),
                     )
@@ -49,10 +49,10 @@ data class UiModel(
                 is UiState.Caution ->
                     UiModel(
                         heartRate = heartRate.toString(),
-                        heartRateTextColor = WidyuTheme.colors.red300,
-                        primaryColor = WidyuTheme.colors.red300,
-                        secondaryColor = WidyuTheme.colors.red200,
-                        tertiaryColor = WidyuTheme.colors.red100,
+                        heartRateTextColor = WiduTheme.colors.red300,
+                        primaryColor = WiduTheme.colors.red300,
+                        secondaryColor = WiduTheme.colors.red200,
+                        tertiaryColor = WiduTheme.colors.red100,
                         text = "주의",
                         icon = ImageVector.vectorResource(R.drawable.ic_caution),
                     )

@@ -269,7 +269,7 @@ private final class StepBackgroundCoordinator {
       return
     }
 
-    backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "widyu.steps.sync") { [weak self] in
+    backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "widu.steps.sync") { [weak self] in
       self?.finish(identifier, succeeded: false)
     }
     guard let handle = defaults.object(forKey: Self.callbackKey) as? NSNumber,
@@ -278,7 +278,7 @@ private final class StepBackgroundCoordinator {
       return
     }
     let backgroundEngine = FlutterEngine(
-      name: "widyu.steps.\(identifier.uuidString)",
+      name: "widu.steps.\(identifier.uuidString)",
       project: nil,
       allowHeadlessExecution: true
     )

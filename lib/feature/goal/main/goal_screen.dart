@@ -19,7 +19,7 @@ import 'package:widu/core/ui/widget/skeleton_box.dart';
 import 'package:widu/core/ui/widget/ui_event_listener.dart';
 import 'package:widu/core/ui/widget/wave_pulse_effect.dart';
 import 'package:widu/core/ui/widget/widu_icon.dart';
-import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
 import 'package:widu/core/util/extension/int_extension.dart';
 import 'package:widu/core/util/extension/medication_extension.dart';
 import 'package:widu/core/util/medication_verification_launcher.dart';

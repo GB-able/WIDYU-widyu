@@ -7,8 +7,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.widucorp.widu.data.service.HeartRateForegroundService
-import com.widucorp.widu.presentation.component.WidyuScreen
-import com.widucorp.widu.presentation.theme.WidyuTheme
+import com.widucorp.widu.presentation.component.WiduScreen
+import com.widucorp.widu.presentation.theme.WiduTheme
 import com.widucorp.widu.presentation.util.PermissionManager
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -18,8 +18,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            WidyuTheme {
-                WidyuScreen()
+            WiduTheme {
+                WiduScreen()
             }
         }
         handleRestartIntent(intent)

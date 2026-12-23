@@ -270,7 +270,7 @@ class _CarouselEmptyView extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           // const SizedBox(height: 20),
-          // WidyuTextButton(
+          // WiduTextButton(
           //   onTap: () => context.go(AppRoute.goal.path),
           //   text: '+   목표 추가하기',
           //   backgroundColor: MyColor.white,

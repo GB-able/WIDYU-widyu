@@ -3,7 +3,7 @@ package com.widucorp.widu.presentation.theme
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-data class WidyuColorSystem(
+data class WiduColorSystem(
     val transparent: Color = Color(0x00000000),
     val black: Color = Color(0xFF000000),
     val white: Color = Color(0xFFFFFFFF),
@@ -22,4 +22,4 @@ data class WidyuColorSystem(
     val gray900: Color = Color(0xFF1F1F1F),
 )
 
-val LocalWidyuColorSystem = staticCompositionLocalOf { WidyuColorSystem() }
+val LocalWiduColorSystem = staticCompositionLocalOf { WiduColorSystem() }

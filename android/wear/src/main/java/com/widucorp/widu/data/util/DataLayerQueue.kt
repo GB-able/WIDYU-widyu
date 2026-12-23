@@ -122,7 +122,7 @@ internal suspend fun DataClient.trimOldest(
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {
-            Log.w("Widyu", "Failed to trim $uri", exception)
+            Log.w("Widu", "Failed to trim $uri", exception)
             break
         }
         deleted += seq
@@ -152,7 +152,7 @@ internal inline fun <T> runSafely(
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: Exception) {
-        Log.w("Widyu", "Failed to $what", exception)
+        Log.w("Widu", "Failed to $what", exception)
         null
     }
 

@@ -14,7 +14,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class WidyuNotificationManager @Inject constructor(
+class WiduNotificationManager @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     private val notificationManager: NotificationManager =
@@ -54,7 +54,7 @@ class WidyuNotificationManager @Inject constructor(
                 .Builder(context, NOTIFICATION_CHANNEL)
                 .setContentTitle(NOTIFICATION_TITLE)
                 .setContentText(NOTIFICATION_TEXT)
-                .setSmallIcon(R.drawable.ic_stat_widyu)
+                .setSmallIcon(R.drawable.ic_stat_widu)
                 .setContentIntent(pendingIntent)
                 .setCategory(NotificationCompat.CATEGORY_WORKOUT)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -63,7 +63,7 @@ class WidyuNotificationManager @Inject constructor(
             OngoingActivity
                 .Builder(context, NOTIFICATION_ID, notificationBuilder)
                 .setTouchIntent(pendingIntent)
-                .setStaticIcon(R.drawable.ic_stat_widyu)
+                .setStaticIcon(R.drawable.ic_stat_widu)
                 .build()
 
         ongoingActivity.apply(context)
@@ -85,7 +85,7 @@ class WidyuNotificationManager @Inject constructor(
                 .Builder(context, RESTART_NOTIFICATION_CHANNEL)
                 .setContentTitle(RESTART_NOTIFICATION_TITLE)
                 .setContentText(RESTART_NOTIFICATION_TEXT)
-                .setSmallIcon(R.drawable.ic_stat_widyu)
+                .setSmallIcon(R.drawable.ic_stat_widu)
                 .setContentIntent(pendingIntent)
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -100,9 +100,9 @@ class WidyuNotificationManager @Inject constructor(
         const val NOTIFICATION_ID = 1
         const val RESTART_NOTIFICATION_ID = 2
         private const val NOTIFICATION_CHANNEL = "com.widucorp.widu.HEART_RATE"
-        private const val NOTIFICATION_CHANNEL_DISPLAY = "Widyu Heart Rate"
+        private const val NOTIFICATION_CHANNEL_DISPLAY = "Widu Heart Rate"
         private const val RESTART_NOTIFICATION_CHANNEL = "com.widucorp.widu.HEART_RATE_RESTART"
-        private const val RESTART_NOTIFICATION_CHANNEL_DISPLAY = "Widyu Heart Rate Alert"
+        private const val RESTART_NOTIFICATION_CHANNEL_DISPLAY = "Widu Heart Rate Alert"
         private const val NOTIFICATION_TITLE = "위듀"
         private const val NOTIFICATION_TEXT = "위듀에서 심박수를 측정하고 있습니다."
         private const val RESTART_NOTIFICATION_TITLE = "심박수 측정이 중단되었습니다"

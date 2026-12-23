@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:widu/core/data/repository/point/point_repository.dart';
 import 'package:widu/core/ui/widget/widu_icon.dart';
-import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
 import 'package:widu/feature/album/widget/unlock_dialog.dart';
 
 Future<void> pumpDialog(
@@ -147,7 +147,7 @@ void main() {
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text('구매하기'), findsNothing);
-    await tester.tap(find.byType(WidyuTextButton));
+    await tester.tap(find.byType(WiduTextButton));
     await tester.tap(find.byType(WiduIcon));
     await tester.tapAt(const Offset(5, 5));
     await tester.binding.handlePopRoute();

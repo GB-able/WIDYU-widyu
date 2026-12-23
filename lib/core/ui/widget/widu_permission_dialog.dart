@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:widu/core/ui/theme/colors.dart';
 import 'package:widu/core/ui/theme/typos.dart';
-import 'package:widu/core/ui/widget/widyu_dialog.dart';
-import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/ui/widget/widu_dialog.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
 import 'package:widu/gen/assets.gen.dart';
 
-class WidyuPermissionDialog extends StatelessWidget {
+class WiduPermissionDialog extends StatelessWidget {
   final String description;
   final VoidCallback onConfirm;
   final VoidCallback onDismiss;
 
-  const WidyuPermissionDialog({
+  const WiduPermissionDialog({
     super.key,
     required this.description,
     required this.onConfirm,
@@ -25,7 +25,7 @@ class WidyuPermissionDialog extends StatelessWidget {
     if (!context.mounted) return false;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => WidyuPermissionDialog(
+      builder: (dialogContext) => WiduPermissionDialog(
         description: description,
         onConfirm: () => dialogContext.pop(true),
         onDismiss: () => dialogContext.pop(false),
@@ -36,7 +36,7 @@ class WidyuPermissionDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WidyuDialog(
+    return WiduDialog(
       contentPadding: const EdgeInsets.fromLTRB(16, 28, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -64,7 +64,7 @@ class WidyuPermissionDialog extends StatelessWidget {
             spacing: 8,
             children: [
               Expanded(
-                child: WidyuTextButton(
+                child: WiduTextButton(
                   onTap: onDismiss,
                   text: '나중에 하기',
                   backgroundColor: MyColor.grey100,
@@ -72,7 +72,7 @@ class WidyuPermissionDialog extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: WidyuTextButton(
+                child: WiduTextButton(
                   onTap: onConfirm,
                   text: '설정으로 이동',
                 ),

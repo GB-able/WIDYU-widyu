@@ -1,5 +1,5 @@
 name: walk
-description: Step count bridge for Widyu (Android Recording API, iOS CoreMotion).
+description: Step count bridge for Widu (Android Recording API, iOS CoreMotion).
 version: 0.0.1
 publish_to: none
 

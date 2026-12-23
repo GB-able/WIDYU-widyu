@@ -9,10 +9,10 @@ import 'package:widu/core/ui/theme/colors.dart';
 import 'package:widu/core/ui/theme/typos.dart';
 import 'package:widu/core/ui/widget/network_guard.dart';
 import 'package:widu/core/ui/widget/ui_event_listener.dart';
+import 'package:widu/core/ui/widget/widu_dialog.dart';
+import 'package:widu/core/ui/widget/widu_divider.dart';
 import 'package:widu/core/ui/widget/widu_icon.dart';
-import 'package:widu/core/ui/widget/widyu_dialog.dart';
-import 'package:widu/core/ui/widget/widyu_divider.dart';
-import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
 import 'package:widu/core/util/show_toast.dart';
 import 'package:widu/feature/myPage/my_page_ui_event.dart';
 import 'package:widu/feature/myPage/my_page_view_model.dart';
@@ -75,7 +75,7 @@ class MyPageScreen extends ConsumerWidget {
                   child: Column(
                     children: [
                       const _ManagementMenuView(),
-                      const WidyuDivider(),
+                      const WiduDivider(),
                       // const _SettingMenuView(),
                       _InformationMenuView(
                         appVersion: uiState.appVersion,

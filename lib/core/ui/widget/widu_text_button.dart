@@ -6,7 +6,7 @@ import 'package:widu/core/ui/theme/typos.dart';
 ///
 /// 색상을 지정하지 않으면 활성 상태는 [MyColor.primary] + [MyColor.white],
 /// 비활성 상태는 [MyColor.grey100] + [MyColor.grey300]을 사용한다.
-class WidyuTextButton extends StatelessWidget {
+class WiduTextButton extends StatelessWidget {
   final VoidCallback? onTap;
   final String text;
   final bool enable;
@@ -24,7 +24,7 @@ class WidyuTextButton extends StatelessWidget {
   /// 비활성 상태의 텍스트 색상
   final Color disabledTextColor;
 
-  const WidyuTextButton({
+  const WiduTextButton({
     super.key,
     required this.onTap,
     required this.text,

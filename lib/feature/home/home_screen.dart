@@ -25,8 +25,8 @@ import 'package:widu/core/ui/widget/network_guard.dart';
 import 'package:widu/core/ui/widget/ui_event_listener.dart';
 import 'package:widu/core/ui/widget/wave_pulse_effect.dart';
 import 'package:widu/core/ui/widget/widu_icon.dart';
-import 'package:widu/core/ui/widget/widyu_permission_dialog.dart';
-import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/ui/widget/widu_permission_dialog.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
 import 'package:widu/core/util/medication_verification_launcher.dart';
 import 'package:widu/core/util/show_toast.dart';
 import 'package:widu/feature/home/home_ui_event.dart';
@@ -61,7 +61,7 @@ class HomeScreen extends ConsumerWidget {
   Future<void> _showBackgroundLocationNotice(
       BuildContext context, HomeViewModel viewModel) async {
     if (!_isCurrentRoute(context)) return;
-    final openSettings = await WidyuPermissionDialog.show(
+    final openSettings = await WiduPermissionDialog.show(
       context,
       description: _backgroundLocationNoticeDescription,
     );

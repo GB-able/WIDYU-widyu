@@ -27,7 +27,7 @@ class PermissionManager {
   PermissionManager._();
 
   static const MethodChannel permissionPlatformChannel = MethodChannel(
-    'widyu/permissions',
+    'widu/permissions',
   );
 
   static Future<bool> isGranted(PermissionType type) async {

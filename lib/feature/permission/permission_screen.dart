@@ -6,8 +6,8 @@ import 'package:widu/core/ui/theme/colors.dart';
 import 'package:widu/core/ui/theme/typos.dart';
 import 'package:widu/core/ui/widget/ui_event_listener.dart';
 import 'package:widu/core/ui/widget/widu_icon.dart';
-import 'package:widu/core/ui/widget/widyu_permission_dialog.dart';
-import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/ui/widget/widu_permission_dialog.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
 import 'package:widu/core/util/show_toast.dart';
 import 'package:widu/feature/permission/permission_ui_event.dart';
 import 'package:widu/feature/permission/permission_ui_model.dart';
@@ -66,11 +66,11 @@ class PermissionScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                WidyuTextButton(
+                WiduTextButton(
                   onTap: () => viewModel.requestPermissions(
                     showPrompt: (type, mode) =>
                         showPermissionRecoveryPrompt(context, type, mode),
-                    showOverlayNotice: () => WidyuPermissionDialog.show(
+                    showOverlayNotice: () => WiduPermissionDialog.show(
                       context,
                       description: _overlayGuide,
                     ),

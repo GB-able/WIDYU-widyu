@@ -10,7 +10,7 @@ import com.widucorp.widu.presentation.MainViewModel
 import com.widucorp.widu.presentation.model.UiModel.Companion.toUiModel
 
 @Composable
-fun WidyuScreen(mainViewModel: MainViewModel = hiltViewModel()) {
+fun WiduScreen(mainViewModel: MainViewModel = hiltViewModel()) {
     val context = LocalContext.current
 
     PermissionGate(

@@ -189,7 +189,7 @@ class HeartRateRepositoryImpl @Inject constructor(
     }
 
     private companion object {
-        const val TAG = "Widyu"
+        const val TAG = "Widu"
         const val ANCHOR_INTERVAL_MS = 10 * 60 * 1_000L
         const val CLOCK_JUMP_TOLERANCE_MS = 50.0
 

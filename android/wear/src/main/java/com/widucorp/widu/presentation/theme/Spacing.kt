@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Immutable
-data class WidyuSpacing(
+data class WiduSpacing(
     val space2XSmall: Dp = 2.dp,
     val spaceXSmall: Dp = 4.dp,
     val spaceSmall: Dp = 6.dp,
@@ -16,4 +16,4 @@ data class WidyuSpacing(
     val space2XLarge: Dp = 20.dp,
 )
 
-val LocalWidyuSpacing = staticCompositionLocalOf { WidyuSpacing() }
+val LocalWiduSpacing = staticCompositionLocalOf { WiduSpacing() }

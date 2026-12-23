@@ -25,7 +25,7 @@ import androidx.wear.compose.material.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.material.dialog.Dialog
 import com.widucorp.widu.R
-import com.widucorp.widu.presentation.theme.WidyuTheme
+import com.widucorp.widu.presentation.theme.WiduTheme
 
 @Composable
 fun PermissionDialog(
@@ -77,42 +77,42 @@ private fun PermissionDialogContent(
             tint = Color.Unspecified,
         )
 
-        Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceMedium))
+        Spacer(modifier = Modifier.height(WiduTheme.spacing.spaceMedium))
 
         Text(
             text = title,
-            color = WidyuTheme.colors.white,
-            style = WidyuTheme.typography.semibold16.toTextStyle(),
+            color = WiduTheme.colors.white,
+            style = WiduTheme.typography.semibold16.toTextStyle(),
         )
 
-        Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceSmall))
+        Spacer(modifier = Modifier.height(WiduTheme.spacing.spaceSmall))
 
         Text(
             text = description,
-            color = WidyuTheme.colors.gray500,
+            color = WiduTheme.colors.gray500,
             style =
-                WidyuTheme.typography.medium12
+                WiduTheme.typography.medium12
                     .copy(lineHeight = 16.dp, textAlign = TextAlign.Center)
                     .toTextStyle(),
         )
 
-        Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceMedium))
+        Spacer(modifier = Modifier.height(WiduTheme.spacing.spaceMedium))
 
         Button(
             onClick = onNavigateClick,
             modifier = Modifier.size(width = 112.dp, height = 28.dp),
             colors =
                 ButtonDefaults.buttonColors(
-                    backgroundColor = WidyuTheme.colors.primary,
-                    disabledBackgroundColor = WidyuTheme.colors.gray500,
-                    contentColor = WidyuTheme.colors.white,
-                    disabledContentColor = WidyuTheme.colors.white,
+                    backgroundColor = WiduTheme.colors.primary,
+                    disabledBackgroundColor = WiduTheme.colors.gray500,
+                    contentColor = WiduTheme.colors.white,
+                    disabledContentColor = WiduTheme.colors.white,
                 ),
         ) {
             Text(
                 text = "설정으로 이동",
-                color = WidyuTheme.colors.white,
-                style = WidyuTheme.typography.semibold12.toTextStyle(),
+                color = WiduTheme.colors.white,
+                style = WiduTheme.typography.semibold12.toTextStyle(),
             )
         }
     }
@@ -121,7 +121,7 @@ private fun PermissionDialogContent(
 @WearPreviewDevices
 @Composable
 private fun PermissionDialogPreview() {
-    WidyuTheme {
+    WiduTheme {
         PermissionDialog(
             showDialog = true,
             scrollState = rememberScrollState(),

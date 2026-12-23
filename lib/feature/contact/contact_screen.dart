@@ -6,8 +6,8 @@ import 'package:widu/core/model/myPage/contact/representative.dart';
 import 'package:widu/core/ui/theme/colors.dart';
 import 'package:widu/core/ui/theme/typos.dart';
 import 'package:widu/core/ui/widget/ui_event_listener.dart';
+import 'package:widu/core/ui/widget/widu_divider.dart';
 import 'package:widu/core/ui/widget/widu_icon.dart';
-import 'package:widu/core/ui/widget/widyu_divider.dart';
 import 'package:widu/core/util/extension/string_extension.dart';
 import 'package:widu/core/util/show_toast.dart';
 import 'package:widu/feature/contact/contact_ui_event.dart';
@@ -51,7 +51,7 @@ class ContactScreen extends ConsumerWidget {
                     representative: uiState.representative,
                   ),
                   const SizedBox(height: 40),
-                  const WidyuDivider(),
+                  const WiduDivider(),
                   const SizedBox(height: 40),
                   _FamilyContactView(
                     familyMembers: uiState.familyMembers,

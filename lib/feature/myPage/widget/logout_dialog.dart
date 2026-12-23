@@ -14,7 +14,7 @@ class _LogoutDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WidyuDialog(
+    return WiduDialog(
       // 닫기 버튼 줄(20) + 간격(24)만큼 내용을 내린다.
       contentPadding: const EdgeInsets.fromLTRB(16, 60, 16, 16),
       onClose: () => context.pop(false),
@@ -39,13 +39,13 @@ class _LogoutDialog extends StatelessWidget {
             spacing: 8,
             children: [
               Expanded(
-                child: WidyuTextButton(
+                child: WiduTextButton(
                   onTap: () => context.pop(false),
                   text: '취소',
                 ),
               ),
               Expanded(
-                child: WidyuTextButton(
+                child: WiduTextButton(
                   onTap: () => context.pop(true),
                   text: '로그아웃',
                   backgroundColor: MyColor.grey100,
