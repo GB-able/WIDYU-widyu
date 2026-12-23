@@ -16,14 +16,16 @@ class WalkRepositoryImpl implements WalkRepository {
   WalkRepositoryImpl({
     required WalkLocalDataSource localDataSource,
     required WalkRemoteDataSource remoteDataSource,
+    required TokenManager tokenManager,
     this.now = DateTime.now,
   })  : _localDataSource = localDataSource,
-        _remoteDataSource = remoteDataSource;
+        _remoteDataSource = remoteDataSource,
+        _tokenManager = tokenManager;
 
   final WalkLocalDataSource _localDataSource;
   final WalkRemoteDataSource _remoteDataSource;
   final DateTime Function() now;
-  final TokenManager _tokenManager = TokenManager();
+  final TokenManager _tokenManager;
 
   final _todaySteps = BehaviorSubject<int>.seeded(0);
   String? _date;

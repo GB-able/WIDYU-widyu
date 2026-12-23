@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:medication_alarm/medication_alarm.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/data/repository/goal/medication_repository.dart';
 import 'package:widyu/core/data/repository/point/point_repository.dart';
 import 'package:widyu/core/di/providers.dart';
@@ -55,6 +56,7 @@ class MedicationCameraViewModel extends _$MedicationCameraViewModel {
   Future<void> _load() async {
     if (!ref.mounted) return;
     var expired = false;
+    var loadFailed = false;
     try {
       final alarmState = await _medicationRepository.alarmState();
       if (alarmState['memberId'] == group['memberId']) {
@@ -70,15 +72,26 @@ class MedicationCameraViewModel extends _$MedicationCameraViewModel {
           }
         }
       }
-    } catch (_) {}
+    } catch (_) {
+      loadFailed = true;
+    }
     if (!ref.mounted) return;
     if (_pending.isEmpty) {
+      _trackFailed(expired
+          ? 'window_closed'
+          : loadFailed
+              ? 'load_error'
+              : 'not_found');
       _uiEvent.add(
           expired ? const VerifyWindowClosed() : const OccurrenceNotFound());
       return;
     }
     state = state.copyWith(isReady: true);
   }
+
+  void _trackFailed(String reason) =>
+      Analytics.track('medication_verify_failed',
+          taskNo: 3, props: {'reason': reason});
 
   void setPermissionDenied(bool denied) {
     if (!ref.mounted) return;
@@ -90,6 +103,7 @@ class MedicationCameraViewModel extends _$MedicationCameraViewModel {
     final now = DateTime.now();
     _pending.removeWhere((occurrence) => !occurrence.canVerify(now));
     if (_pending.isEmpty) {
+      _trackFailed('window_closed');
       _uiEvent.add(const VerifyWindowClosed());
       return;
     }
@@ -105,9 +119,12 @@ class MedicationCameraViewModel extends _$MedicationCameraViewModel {
       }
       // 인증한 복용 횟수는 약 복용 정보라 남기지 않는다(docs/logging-strategy.md §6.1).
       WiduLog.ui.i('약 복용 인증 성공 earnedPoints=${result.earnedPoints}');
+      Analytics.track('medication_verified',
+          taskNo: 3, props: {'points_earned': result.earnedPoints});
       await pointRepository.refresh();
       if (ref.mounted) _uiEvent.add(VerifySuccess(result));
     } catch (e) {
+      _trackFailed(e is MedicationVerifyException ? e.reason : 'unknown');
       if (!ref.mounted) return;
       state = state.copyWith(isBusy: false);
       _uiEvent.add(VerifyFailure(e is StateError ? e.message : e.toString()));

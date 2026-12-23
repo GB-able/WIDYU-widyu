@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/data/repository/goal/goal_repository.dart';
 import 'package:widyu/core/data/repository/goal/walk_repository.dart';
 import 'package:widyu/core/data/repository/location/location_repository.dart';
@@ -26,6 +27,9 @@ class GoalViewModel extends _$GoalViewModel {
     ...NotificationType.healthScheduleChanges,
     NotificationType.walkGoalChanged,
   };
+
+  // 앱 실행당 한 번만 남긴다.
+  static bool _scheduleViewTracked = false;
 
   String? _loadedDay;
   int _refreshRequest = 0;
@@ -119,6 +123,10 @@ class GoalViewModel extends _$GoalViewModel {
           stepGoal: walk?.goal ?? 0,
           visits: data.todaySchedules,
         );
+        if (data.todaySchedules.isNotEmpty && !_scheduleViewTracked) {
+          _scheduleViewTracked = true;
+          Analytics.track('health_schedule_viewed', taskNo: 4);
+        }
       case Failure<GoalHomeResponse>():
         // 같은 날짜 데이터가 있으면 조용한 갱신 실패는 기존 화면을 둔다.
         // 날짜가 바뀐 뒤 실패하면 어제 일정으로 인증하지 않도록 오류 화면으로 바꾼다.
@@ -132,10 +140,13 @@ class GoalViewModel extends _$GoalViewModel {
     _emit(VerifyMedicationSuccess(result.earnedPoints, result.currentPoints));
   }
 
-  Future<void> findRoute(DailyHealthSchedule visit) => findRouteTo(
-        locationRepository: _locationRepository,
-        address: visit.placeAddress ?? visit.scheduleName,
-        latitude: visit.latitude,
-        longitude: visit.longitude,
-      );
+  Future<void> findRoute(DailyHealthSchedule visit) {
+    Analytics.track('health_schedule_route_tapped', taskNo: 4);
+    return findRouteTo(
+      locationRepository: _locationRepository,
+      address: visit.placeAddress ?? visit.scheduleName,
+      latitude: visit.latitude,
+      longitude: visit.longitude,
+    );
+  }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/data/repository/album/album_repository.dart';
 import 'package:widyu/core/data/repository/myPage/my_page_repository.dart';
 import 'package:widyu/core/di/providers.dart';
@@ -21,6 +22,7 @@ part 'post_view_model.g.dart';
 @riverpod
 class PostViewModel extends _$PostViewModel {
   final _uiEvent = StreamController<PostUiEvent>.broadcast();
+  bool _hasTrackedView = false;
 
   // 일회성 이벤트는 state가 아니라 stream으로 내보낸다.
   // ignore: riverpod_lint/avoid_public_notifier_properties
@@ -128,6 +130,10 @@ class PostViewModel extends _$PostViewModel {
           status: PostStatus.success,
           feed: _normalize(data),
         );
+        if (!_hasTrackedView) {
+          _hasTrackedView = true;
+          Analytics.track('post_viewed', taskNo: 6);
+        }
         _markViewed();
         if (!repository.currentCache.isUnlocked(albumId)) {
           _emit(const FeedLocked());
@@ -209,6 +215,11 @@ class PostViewModel extends _$PostViewModel {
     if (repository.isDisposed) return false;
     if (result case Success<Comment>(:final data)) {
       WiduLog.ui.i('댓글 작성 성공 albumId=$albumId commentId=${data.commentId}');
+      Analytics.track(
+        'comment_created',
+        taskNo: 6,
+        props: {'is_reply': false},
+      );
       // 댓글 수는 공유 캐시라 화면이 닫혀도 반영한다.
       repository.onCommentAdded(albumId);
       if (!ref.mounted) return true;
@@ -219,6 +230,13 @@ class PostViewModel extends _$PostViewModel {
       return true;
     }
 
+    if (result case Failure()) {
+      Analytics.track(
+        'comment_create_failed',
+        taskNo: 6,
+        props: {'reason': Analytics.failureReason(result)},
+      );
+    }
     _emit(const SendCommentFailure());
     if (ref.mounted) state = state.copyWith(isBusy: false);
     return false;
@@ -304,11 +322,23 @@ class PostViewModel extends _$PostViewModel {
         ),
       );
       if (repository.isDisposed || result is! Success<Comment>) {
+        if (!repository.isDisposed && result is Failure<Comment>) {
+          Analytics.track(
+            'comment_create_failed',
+            taskNo: 6,
+            props: {'reason': Analytics.failureReason(result)},
+          );
+        }
         return false;
       }
 
       WiduLog.ui.i('답글 작성 성공 albumId=$albumId '
           'parentCommentId=$parentCommentId commentId=${result.data.commentId}');
+      Analytics.track(
+        'comment_created',
+        taskNo: 6,
+        props: {'is_reply': true},
+      );
       // 댓글 수는 공유 캐시라 화면이 닫혀도 반영한다.
       repository.onCommentAdded(albumId);
       if (ref.mounted) {

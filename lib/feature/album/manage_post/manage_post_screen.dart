@@ -6,6 +6,7 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:widyu/app/route/extra/edit_post_extra.dart';
+import 'package:widyu/core/analytics/analytics.dart';
 import 'package:widyu/core/di/providers.dart';
 import 'package:widyu/core/ui/theme/colors.dart';
 import 'package:widyu/core/ui/theme/effects.dart';
@@ -81,6 +82,11 @@ class _ManagePostScreenState extends ConsumerState<ManagePostScreen> {
                 context.pop();
                 return;
               }
+              Analytics.track(
+                'upload_cancelled',
+                taskNo: 7,
+                props: {'at_screen': 'manage_post'},
+              );
               Navigator.of(context).popUntil((route) => route.isFirst);
             },
             child: WiduIcon(icon: Assets.icons.ic24Close, width: 24),
@@ -179,6 +185,7 @@ class _ManagePostScreenState extends ConsumerState<ManagePostScreen> {
                 builder: (context, _) => WidyuTextButton(
                   onTap: () async {
                     if (type == ManageMode.add) {
+                      Analytics.track('upload_submitted', taskNo: 7);
                       final success = await viewModel.uploadFeed(
                         photos!,
                         _contentController.text,

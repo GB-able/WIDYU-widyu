@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:widyu/background_service.dart';
 import 'package:widyu/core/log/log.dart';
 import 'package:widyu/core/model/location/location_service_state.dart';
-import 'package:widyu/core/network/token_manager.dart';
 import 'package:widyu/core/util/location_service_manager.dart';
 
 typedef HasToken = Future<bool> Function();
@@ -17,7 +16,7 @@ typedef BackgroundServiceAction = Future<void> Function();
 /// 위치 상태는 UI 표시와 배경 isolate의 위치 업로드 on/off 용으로만 추적한다.
 class AppServiceController {
   AppServiceController({
-    HasToken? hasToken,
+    required HasToken hasToken,
     LocationStateReader? refreshLocationState,
     Stream<LocationServiceState>? locationStates,
     LocationMonitor? startMonitoring,
@@ -25,7 +24,7 @@ class AppServiceController {
     AutoStartSetter? setAutoStart,
     BackgroundServiceAction? startBackground,
     BackgroundServiceAction? stopBackground,
-  })  : _hasToken = hasToken ?? TokenManager().hasToken,
+  })  : _hasToken = hasToken,
         _refreshLocationState =
             refreshLocationState ?? LocationServiceManager.refresh,
         _locationStates =

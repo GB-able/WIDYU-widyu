@@ -10,10 +10,14 @@ class TabSlideContainer extends StatefulWidget {
   final int currentIndex;
   final List<Widget> children;
 
+  /// 탭이 바뀐 뒤 새 탭 번호로 부른다. 누름뿐 아니라 코드로 옮긴 경우도 포함한다.
+  final ValueChanged<int>? onIndexChanged;
+
   const TabSlideContainer({
     super.key,
     required this.currentIndex,
     required this.children,
+    this.onIndexChanged,
   });
 
   static const _duration = Duration(milliseconds: 200);
@@ -58,6 +62,7 @@ class _TabSlideContainerState extends State<TabSlideContainer>
     if (oldWidget.currentIndex != widget.currentIndex) {
       _previousIndex = oldWidget.currentIndex;
       _controller.forward(from: 0);
+      widget.onIndexChanged?.call(widget.currentIndex);
     }
   }
 

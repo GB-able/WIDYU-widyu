@@ -110,7 +110,8 @@ Future<bool> onIosBackground(ServiceInstance service) async {
       localDataSource: LocationLocalDataSourceImpl(),
       remoteDataSource:
           LocationRemoteDataSourceImpl(socketClient: socketClient),
-      authLocalDataSource: AuthLocalDataSourceImpl(),
+      authLocalDataSource:
+          AuthLocalDataSourceImpl(tokenManager: TokenManager()),
       deviceLocalDataSource: DeviceLocalDataSourceImpl(),
     ),
     sensorBatchRepository: sensorBatchRepository,
@@ -138,7 +139,7 @@ Future<bool> onIosBackground(ServiceInstance service) async {
 Future<void> connectSocket(SocketClient socketClient) async {
   final authRepository = AuthRepositoryImpl(
     remoteDatasource: AuthRemoteDataSourceImpl(apiClient: ApiClient()),
-    localDataSource: AuthLocalDataSourceImpl(),
+    localDataSource: AuthLocalDataSourceImpl(tokenManager: TokenManager()),
   );
 
   // WS 토큰은 30초·일회용이라 재연결마다 새로 받아야 한다. 소켓이 발급을 직접 호출한다.
