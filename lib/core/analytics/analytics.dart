@@ -20,9 +20,13 @@ class Analytics {
   Analytics._();
 
   static Amplitude? _amplitude;
+  static bool _optOut = false;
 
-  /// 보낼 수 있는 상태인지. 「한 번만 보냄」 기록은 이때만 남겨야 다음 실행에서 놓치지 않는다.
+  /// SDK가 준비됐는지. 회원 정보·optOut 반영은 수집을 끈 상태에서도 해야 한다.
   static bool get isEnabled => _amplitude != null;
+
+  /// 실제로 보내는 상태인지. 「한 번만 보냄」 기록은 이때만 남겨야 나중에 수집을 켜도 놓치지 않는다.
+  static bool get isSending => isEnabled && !_optOut;
 
   static Future<void> init() async {
     final apiKey = dotenv.maybeGet('AMPLITUDE_API_KEY') ?? '';
@@ -56,7 +60,10 @@ class Analytics {
         screenViews: true,
       ),
     ));
-    if (await amplitude.isBuilt) _amplitude = amplitude;
+    if (await amplitude.isBuilt) {
+      _amplitude = amplitude;
+      _optOut = optOut;
+    }
   }
 
   /// [taskNo] 는 현장 체험 과제 번호(1~7).
@@ -90,6 +97,7 @@ class Analytics {
 
   /// 서버가 내려준 회원별 분석 끄기 값. 다음 실행을 위해 저장한다.
   static void setOptOut(bool optOut) {
+    _optOut = optOut;
     _run(AppPreference().setBool(PreferenceKey.analyticsOptOut, optOut));
     _run(_amplitude?.setOptOut(optOut));
   }

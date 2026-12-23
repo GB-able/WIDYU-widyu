@@ -52,8 +52,10 @@ class UserRepositoryImpl extends UserRepository {
     final result = await _remoteDataSource.fetchUser().toApiResult();
     if (_disposed) return false;
     // 로그아웃 직전에 시작된 조회가 늦게 와도 이전 회원을 다시 넣지 않게 토큰을 확인한다.
+    // 저장소 읽기가 실패해도 분석 설정만 건너뛰고 회원 정보는 그대로 내보낸다.
     if (result case Success<User>(:final data)
-        when Analytics.isEnabled && await TokenManager().hasToken()) {
+        when Analytics.isEnabled &&
+            await TokenManager().hasToken().catchError((_) => false)) {
       Analytics.setUser(data.memberId);
       Analytics.setOptOut(data.analyticsOptOut);
     }
