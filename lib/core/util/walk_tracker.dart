@@ -16,11 +16,14 @@ class WalkTracker with WidgetsBindingObserver {
   WalkTracker({
     required WalkRepository repository,
     required PointRepository pointRepository,
+    required TokenManager tokenManager,
   })  : _repository = repository,
-        _pointRepository = pointRepository;
+        _pointRepository = pointRepository,
+        _tokenManager = tokenManager;
 
   final WalkRepository _repository;
   final PointRepository _pointRepository;
+  final TokenManager _tokenManager;
   Timer? _timer;
   StreamSubscription<int>? _live;
   StreamSubscription<void>? _syncRequests;
@@ -40,8 +43,8 @@ class WalkTracker with WidgetsBindingObserver {
 
   Future<void> _start() async {
     try {
-      if (!await TokenManager().hasToken()) return;
-      _memberId = await TokenManager().memberId;
+      if (!await _tokenManager.hasToken()) return;
+      _memberId = await _tokenManager.memberId;
       if (_disposed || _memberId == null) return;
       if (!_observing) {
         WidgetsBinding.instance.addObserver(this);

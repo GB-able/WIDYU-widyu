@@ -20,7 +20,7 @@ class ApiClient {
     dio.options = BaseOptions(
         baseUrl: '$baseUrl$apiPrefix',
         validateStatus: (status) => status != null);
-    dio.interceptors.add(TokenInterceptor());
+    dio.interceptors.add(TokenInterceptor(tokenManager: TokenManager()));
     // 통신 본문·인증 헤더는 디버그 빌드에서만 남긴다(법적 요건 L1).
     if (kDebugMode) dio.interceptors.add(LoggerInterceptor());
   }
