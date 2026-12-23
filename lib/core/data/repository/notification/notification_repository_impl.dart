@@ -175,7 +175,7 @@ class NotificationRepositoryImpl implements NotificationRepository {
         await _remoteDataSource.readNotification(notificationId).toApiResult();
     _reading.remove(notificationId);
     if (result is Success) {
-      WiduLog.data.i('알림 읽음 처리 성공 notificationId=$notificationId');
+      WiduLog.data.d('알림 읽음 처리 성공 notificationId=$notificationId');
       return result;
     }
     if (removed != null && !_disposed) {

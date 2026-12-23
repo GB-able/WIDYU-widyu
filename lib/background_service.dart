@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -40,6 +42,7 @@ import 'package:widyu/core/network/socket_client.dart';
 import 'package:widyu/core/network/token_manager.dart';
 import 'package:widyu/core/util/location_service_manager.dart';
 import 'package:widyu/core/util/permission_manager.dart';
+import 'package:widyu/firebase_options.dart';
 
 Future<void> initializeService({bool autoStartOnBoot = false}) async {
   final service = FlutterBackgroundService();
@@ -164,8 +167,12 @@ void onStart(ServiceInstance service) {
   runZonedGuarded(
     () => _onStart(service),
     (error, stack) {
-      // onError는 바깥 zone에서 실행되어 print 차단이 적용되지 않지만, 로거는 release에서 꺼져 있다.
-      WiduLog.bg.e('zone', error: error, stackTrace: stack);
+      // onError는 바깥 zone에서 실행되어 print 차단이 적용되지 않으므로 release에서는 출력하지 않는다.
+      if (kReleaseMode) {
+        reportError(error, stack, reason: '[BG] zone');
+      } else {
+        WiduLog.bg.e('zone', error: error, stackTrace: stack);
+      }
     },
     zoneSpecification: quietPrintInRelease,
   );
@@ -174,6 +181,12 @@ void onStart(ServiceInstance service) {
 Future<void> _onStart(ServiceInstance service) async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
+  // 별도 isolate라 Crashlytics를 쓰려면 다시 초기화한다. 수집 토글은 main isolate 설정을 따른다.
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (_) {}
   try {
     await dotenv.load();
   } catch (e, stack) {

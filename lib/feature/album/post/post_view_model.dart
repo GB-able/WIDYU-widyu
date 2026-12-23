@@ -214,7 +214,7 @@ class PostViewModel extends _$PostViewModel {
     );
     if (repository.isDisposed) return false;
     if (result case Success<Comment>(:final data)) {
-      WiduLog.ui.i('댓글 작성 성공 albumId=$albumId commentId=${data.commentId}');
+      WiduLog.ui.d('댓글 작성 성공 albumId=$albumId commentId=${data.commentId}');
       Analytics.track(
         'comment_created',
         taskNo: 6,
@@ -283,7 +283,7 @@ class PostViewModel extends _$PostViewModel {
 
       if (removed == 0) return false;
       WiduLog.ui
-          .i('댓글 삭제 성공 albumId=$albumId commentId=$commentId removed=$removed');
+          .d('댓글 삭제 성공 albumId=$albumId commentId=$commentId removed=$removed');
 
       // 댓글 수는 공유 캐시라 화면이 닫혀도 반영한다.
       repository.onCommentDeleted(albumId, count: removed);
@@ -332,7 +332,7 @@ class PostViewModel extends _$PostViewModel {
         return false;
       }
 
-      WiduLog.ui.i('답글 작성 성공 albumId=$albumId '
+      WiduLog.ui.d('답글 작성 성공 albumId=$albumId '
           'parentCommentId=$parentCommentId commentId=${result.data.commentId}');
       Analytics.track(
         'comment_created',
@@ -382,7 +382,7 @@ class PostViewModel extends _$PostViewModel {
         return false;
       }
 
-      WiduLog.ui.i('댓글 수정 성공 albumId=$albumId commentId=$commentId');
+      WiduLog.ui.d('댓글 수정 성공 albumId=$albumId commentId=$commentId');
       if (!ref.mounted) return true;
       final updated = result.data.content;
       state = state.copyWith(
