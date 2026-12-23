@@ -418,8 +418,11 @@ class HomeViewModel extends _$HomeViewModel {
     if (!Analytics.isSending) return;
     final preference = AppPreference();
     if (await preference.getBool(PreferenceKey.watchFirstDataSent)) return;
-    await preference.setBool(PreferenceKey.watchFirstDataSent, true);
+    // 기다리는 사이 수집 거부로 바뀌면 보내지 못한 채 기록만 남지 않게 다시 확인하고,
+    // 보낸 뒤에 기록한다. 기록이 실패하면 다음 실행에 한 번 더 갈 수 있지만 빠지는 것보다 낫다.
+    if (!Analytics.isSending) return;
     Analytics.track('watch_first_data_received', taskNo: 2);
+    await preference.setBool(PreferenceKey.watchFirstDataSent, true);
   }
 
   HeartRateStatus _convertToHeartRateStatus(String status) {

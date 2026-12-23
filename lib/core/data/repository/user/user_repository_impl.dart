@@ -12,9 +12,13 @@ import 'package:widyu/core/util/extension/api_result_extension.dart';
 
 class UserRepositoryImpl extends UserRepository {
   final MyPageRemoteDataSource _remoteDataSource;
+  final TokenManager _tokenManager;
 
-  UserRepositoryImpl({required MyPageRemoteDataSource remoteDataSource})
-      : _remoteDataSource = remoteDataSource;
+  UserRepositoryImpl({
+    required MyPageRemoteDataSource remoteDataSource,
+    required TokenManager tokenManager,
+  })  : _remoteDataSource = remoteDataSource,
+        _tokenManager = tokenManager;
 
   final _status =
       BehaviorSubject<UserStatus>.seeded((user: null, isLoading: false));
@@ -51,13 +55,14 @@ class UserRepositoryImpl extends UserRepository {
     _emit(currentStatus.user, isLoading: true);
     final result = await _remoteDataSource.fetchUser().toApiResult();
     if (_disposed) return false;
-    // 로그아웃 직전에 시작된 조회가 늦게 와도 이전 회원을 다시 넣지 않게 토큰을 확인한다.
-    // 저장소 읽기가 실패해도 분석 설정만 건너뛰고 회원 정보는 그대로 내보낸다.
-    if (result case Success<User>(:final data)
-        when Analytics.isEnabled &&
-            await TokenManager().hasToken().catchError((_) => false)) {
-      Analytics.setUser(data.memberId);
+    if (result case Success<User>(:final data) when Analytics.isEnabled) {
+      // 수집 거부는 토큰 확인과 관계없이 적용해, 저장소 읽기가 실패해도 계속 보내지 않게 한다.
       Analytics.setOptOut(data.analyticsOptOut);
+      // 로그아웃 직전에 시작된 조회가 늦게 와도 이전 회원을 다시 넣지 않게 토큰을 확인한다.
+      // 저장소 읽기가 실패해도 회원 번호만 건너뛰고 회원 정보는 그대로 내보낸다.
+      if (await _tokenManager.hasToken().catchError((_) => false)) {
+        Analytics.setUser(data.memberId);
+      }
     }
     _emit(
       result is Success<User> ? result.data : currentStatus.user,

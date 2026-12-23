@@ -45,6 +45,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(screens, [AppRoute.home.name, AppRoute.post.name]);
   });
+
+  testWidgets('수집 거부를 풀거나 회원을 넣으면 마지막 사용자 속성을 다시 보낸다', (tester) async {
+    final identified = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('amplitude_flutter'),
+      (call) async {
+        if (call.method == 'identify') {
+          identified.add('${((call.arguments as Map)['event'] as Map)}');
+        }
+        return null;
+      },
+    );
+    SharedPreferences.setMockInitialValues({});
+    dotenv.loadFromString(envString: 'AMPLITUDE_API_KEY=test');
+    await Analytics.init();
+
+    Analytics.setOptOut(true);
+    Analytics.setUserProperty('notification_permission', true);
+    await tester.pump();
+    identified.clear();
+
+    Analytics.setOptOut(false);
+    await tester.pump();
+    expect(identified, hasLength(1));
+    expect(identified.single, contains('notification_permission'));
+
+    Analytics.setOptOut(false);
+    await tester.pump();
+    expect(identified, hasLength(1));
+
+    Analytics.setUser(30);
+    await tester.pump();
+    expect(identified, hasLength(2));
+  });
 }
 
 Route<void> _route(String name) => MaterialPageRoute(

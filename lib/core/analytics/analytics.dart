@@ -24,6 +24,9 @@ class Analytics {
   static Amplitude? _amplitude;
   static bool _optOut = false;
 
+  /// 수집 거부 중이나 사용자를 비운 뒤 SDK가 버린 속성을 다시 보내려고 마지막 값을 둔다.
+  static final _userProperties = <String, Object>{};
+
   /// SDK가 준비됐는지. 회원 정보·optOut 반영은 수집을 끈 상태에서도 해야 한다.
   static bool get isEnabled => _amplitude != null;
 
@@ -83,11 +86,22 @@ class Analytics {
   }
 
   /// 회원의 현재 상태. 이벤트가 아니라 값 하나를 덮어쓰고, 이후 이벤트에 함께 찍힌다.
-  static void setUserProperty(String key, Object value) =>
-      _run(_amplitude?.identify(Identify()..set(key, value)));
+  static void setUserProperty(String key, Object value) {
+    _userProperties[key] = value;
+    _run(_amplitude?.identify(Identify()..set(key, value)));
+  }
 
-  static void setUser(int memberId) =>
-      _run(_amplitude?.setUserId(memberId.toString()));
+  static void _reapplyUserProperties() {
+    if (_userProperties.isEmpty) return;
+    final identify = Identify();
+    _userProperties.forEach(identify.set);
+    _run(_amplitude?.identify(identify));
+  }
+
+  static void setUser(int memberId) {
+    _run(_amplitude?.setUserId(memberId.toString()));
+    _reapplyUserProperties();
+  }
 
   /// 로그아웃·토큰 만료 뒤 다음 사용자와 섞이지 않게 비운다.
   /// 실패해도 로그아웃·화면 이동을 막지 않는다.
@@ -103,9 +117,11 @@ class Analytics {
 
   /// 서버가 내려준 회원별 분석 끄기 값. 다음 실행을 위해 저장한다.
   static void setOptOut(bool optOut) {
+    final resumed = _optOut && !optOut;
     _optOut = optOut;
     _run(AppPreference().setBool(PreferenceKey.analyticsOptOut, optOut));
     _run(_amplitude?.setOptOut(optOut));
+    if (resumed) _reapplyUserProperties();
   }
 
   /// 화면 보기 관찰기. 관찰기 하나는 navigator 하나에만 붙으므로 navigator마다 새로 만든다.
