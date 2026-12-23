@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:widu/app/route/app_route.dart';
 import 'package:widu/core/ui/theme/colors.dart';
 import 'package:widu/core/ui/theme/typos.dart';
-import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
 import 'package:widu/gen/assets.gen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -86,7 +86,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             Padding(
               padding: const EdgeInsets.all(16),
-              child: WidyuTextButton(
+              child: WiduTextButton(
                 onTap: () {
                   context.push(AppRoute.login.path);
                 },

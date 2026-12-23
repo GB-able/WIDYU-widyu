@@ -49,7 +49,7 @@ class ImuLocalDataSourceImpl @Inject constructor(
             Log.i(TAG, "Pressure ${pressure?.describe() ?: "not available"} enabled=${config.baroEnabled}")
             val baroSensor = pressure?.takeIf { config.baroEnabled }
 
-            val thread = HandlerThread("widyu-imu").apply { start() }
+            val thread = HandlerThread("widu-imu").apply { start() }
             /** 수집기가 받지 못한 샘플(FIFO 를 비운 것, 취소로 전달되지 못한 것). */
             val drained = mutableListOf<SensorSample>()
             // 버퍼를 두지 않고, 넘겼지만 취소로 처리되지 못한 샘플도 drained 로 돌린다.
@@ -170,7 +170,7 @@ class ImuLocalDataSourceImpl @Inject constructor(
             "fifoReserved=$fifoReservedEventCount fifoMax=$fifoMaxEventCount"
 
     private companion object {
-        const val TAG = "Widyu"
+        const val TAG = "Widu"
 
         /** SM-R860 FIFO 는 300개(50Hz 6초치)라 5초 배치가 들어간다. */
         const val MICROS_PER_SECOND = 1_000_000
@@ -179,7 +179,7 @@ class ImuLocalDataSourceImpl @Inject constructor(
         const val DRAIN_TIMEOUT_MS = 1_000L
 
         /** Play Android vitals 가 이름별로 집계하므로 고정값으로 둔다. */
-        const val WAKE_LOCK_TAG = "Widyu:ImuCollection"
+        const val WAKE_LOCK_TAG = "Widu:ImuCollection"
 
         /** 허브가 화면 꺼짐에도 몇 초마다 CPU 를 깨워 콜백이 오므로, 풀려도 다음 콜백에서 다시 잡힌다. */
         const val WAKE_LOCK_TIMEOUT_MS = 60_000L

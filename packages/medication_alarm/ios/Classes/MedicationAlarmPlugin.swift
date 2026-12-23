@@ -66,4 +66,4 @@ public class MedicationAlarmPlugin: NSObject, FlutterPlugin, FlutterStreamHandle
     deinit { if let observer { NotificationCenter.default.removeObserver(observer) } }
 }
 
-extension Notification.Name { static let medicationAlarmChanged = Notification.Name("widyu.medication.changed") }
+extension Notification.Name { static let medicationAlarmChanged = Notification.Name("widu.medication.changed") }

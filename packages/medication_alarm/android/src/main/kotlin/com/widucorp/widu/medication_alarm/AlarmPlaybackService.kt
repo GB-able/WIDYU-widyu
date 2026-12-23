@@ -72,7 +72,7 @@ class AlarmPlaybackService : Service() {
         vibration = mode?.optBoolean("vibration", true) ?: true
         wakeLock = getSystemService(PowerManager::class.java).newWakeLock(
             PowerManager.PARTIAL_WAKE_LOCK,
-            "widyu:medication-alarm"
+            "widu:medication-alarm"
         ).apply { acquire(5 * 60 * 1000L) }
         vibrate()
         if (vibration) {

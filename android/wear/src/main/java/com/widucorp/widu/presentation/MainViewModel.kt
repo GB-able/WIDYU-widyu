@@ -68,7 +68,7 @@ class MainViewModel @Inject constructor(
                     }
                     measureState.value = MeasureState.Disconnected
                 }.onFailure {
-                    Log.i("Widyu", "Error", it)
+                    Log.i("Widu", "Error", it)
                     measureState.value = MeasureState.Disconnected
                 }
         }
@@ -78,7 +78,7 @@ class MainViewModel @Inject constructor(
         repository
             .getHeartRate()
             .catch {
-                Log.i("Widyu", "Error", it)
+                Log.i("Widu", "Error", it)
                 measureState.value = MeasureState.Disconnected
             }.onEach { measureResult ->
                 when (measureResult) {

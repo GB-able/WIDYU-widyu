@@ -27,7 +27,7 @@ class App : Application() {
             }
         Wearable.getDataClient(this)
             .putDataItem(request.asPutDataRequest())
-            .addOnFailureListener { Log.w("Widyu", "Failed to put watch info", it) }
+            .addOnFailureListener { Log.w("Widu", "Failed to put watch info", it) }
     }
 
     companion object {

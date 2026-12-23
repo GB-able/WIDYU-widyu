@@ -134,7 +134,7 @@ class DeviceStateLocalDataSourceImpl @Inject constructor(
         }
 
     private companion object {
-        const val TAG = "Widyu"
+        const val TAG = "Widu"
         val PHONE_POLL_MS = TimeUnit.SECONDS.toMillis(30)
     }
 }

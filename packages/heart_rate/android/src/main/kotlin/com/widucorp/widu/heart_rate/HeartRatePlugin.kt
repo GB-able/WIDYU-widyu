@@ -242,9 +242,9 @@ class HeartRatePlugin :
                             buffer.release()
                         }
                     if (pending.isEmpty()) return@addOnSuccessListener
-                    Log.d("Widyu", "Replaying ${pending.size} pending sensor items under $prefix")
+                    Log.d("Widu", "Replaying ${pending.size} pending sensor items under $prefix")
                     pending.forEach { (_, json) -> sendSensorBatch(json) }
-                }.addOnFailureListener { Log.w("Widyu", "Failed to read pending sensor items", it) }
+                }.addOnFailureListener { Log.w("Widu", "Failed to read pending sensor items", it) }
         }
     }
 
@@ -263,7 +263,7 @@ class HeartRatePlugin :
         Wearable
             .getDataClient(context)
             .deleteDataItems(Uri.parse("wear://*$prefix$sessionId/$seq"))
-            .addOnFailureListener { Log.w("Widyu", "Failed to consume sensor item", it) }
+            .addOnFailureListener { Log.w("Widu", "Failed to consume sensor item", it) }
     }
 
     /** 워치 이벤트는 `/device_event/<event_id>` 하나씩이다. */
@@ -273,7 +273,7 @@ class HeartRatePlugin :
         Wearable
             .getDataClient(context)
             .deleteDataItems(Uri.parse("wear://*$DEVICE_EVENT_PREFIX$eventId"))
-            .addOnFailureListener { Log.w("Widyu", "Failed to consume device event", it) }
+            .addOnFailureListener { Log.w("Widu", "Failed to consume device event", it) }
     }
 
     /** 기본 네트워크 종류(`wifi`·`mobile`·`none`, 그 밖은 `other`)를 구독 즉시 한 번, 이후 바뀔 때마다 흘린다. 같은 값이 반복될 수 있어 Flutter 가 거른다. */
@@ -351,7 +351,7 @@ class HeartRatePlugin :
         Wearable
             .getDataClient(context)
             .putDataItem(request.asPutDataRequest().setUrgent())
-            .addOnFailureListener { Log.w("Widyu", "Failed to put IMU config", it) }
+            .addOnFailureListener { Log.w("Widu", "Failed to put IMU config", it) }
     }
 
     private fun sendHeartRateStatus(status: String) {
@@ -360,7 +360,7 @@ class HeartRatePlugin :
             nodes.forEach { node ->
                 messageClient
                     .sendMessage(node.id, HEART_RATE_STATUS_PATH, status.toByteArray())
-                    .addOnFailureListener { Log.i("Widyu", "Error in sendHeartRateStatus", it) }
+                    .addOnFailureListener { Log.i("Widu", "Error in sendHeartRateStatus", it) }
             }
         }
     }

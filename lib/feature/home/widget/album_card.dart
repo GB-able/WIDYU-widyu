@@ -44,7 +44,7 @@ class _AlbumCard extends StatelessWidget {
         alignment: Alignment.bottomCenter,
         child: Material(
           type: MaterialType.transparency,
-          child: WidyuTextButton(
+          child: WiduTextButton(
             onTap: () {
               onOpen();
               context.go(AppRoute.album.path);

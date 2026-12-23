@@ -148,7 +148,7 @@ fun PermissionGate(
 
     when (permissionState) {
         is PermissionState.Loading -> {
-            WidyuLoadingIndicator()
+            WiduLoadingIndicator()
         }
 
         is PermissionState.Onboarding -> {

@@ -25,7 +25,7 @@ import androidx.wear.compose.material.TimeText
 import com.widucorp.widu.presentation.UiState
 import com.widucorp.widu.presentation.model.UiModel
 import com.widucorp.widu.presentation.model.UiModel.Companion.toUiModel
-import com.widucorp.widu.presentation.theme.WidyuTheme
+import com.widucorp.widu.presentation.theme.WiduTheme
 
 @Composable
 fun HeartRateScreen(uiModel: UiModel?) {
@@ -34,14 +34,14 @@ fun HeartRateScreen(uiModel: UiModel?) {
         timeText = {
             TimeText(
                 timeTextStyle =
-                    WidyuTheme.typography.semibold16
-                        .copy(color = WidyuTheme.colors.gray700)
+                    WiduTheme.typography.semibold16
+                        .copy(color = WiduTheme.colors.gray700)
                         .toTextStyle(),
             )
         },
     ) {
         if (uiModel == null) {
-            WidyuLoadingIndicator()
+            WiduLoadingIndicator()
         } else {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -68,7 +68,7 @@ fun HeartRateScreen(uiModel: UiModel?) {
                     Text(
                         text = uiModel.text,
                         color = uiModel.primaryColor,
-                        style = WidyuTheme.typography.bold20.toTextStyle(),
+                        style = WiduTheme.typography.bold20.toTextStyle(),
                     )
 
                     Icon(
@@ -83,16 +83,16 @@ fun HeartRateScreen(uiModel: UiModel?) {
                             text = uiModel.heartRate,
                             modifier = Modifier.alignBy(FirstBaseline),
                             color = uiModel.heartRateTextColor,
-                            style = WidyuTheme.typography.bold32.toTextStyle(),
+                            style = WiduTheme.typography.bold32.toTextStyle(),
                         )
 
-                        Spacer(modifier = Modifier.width(WidyuTheme.spacing.spaceXSmall))
+                        Spacer(modifier = Modifier.width(WiduTheme.spacing.spaceXSmall))
 
                         Text(
                             text = "BPM",
                             modifier = Modifier.alignBy(FirstBaseline),
-                            color = WidyuTheme.colors.gray700,
-                            style = WidyuTheme.typography.medium16.toTextStyle(),
+                            color = WiduTheme.colors.gray700,
+                            style = WiduTheme.typography.medium16.toTextStyle(),
                         )
                     }
                 }
@@ -108,7 +108,7 @@ fun HeartRateScreen(uiModel: UiModel?) {
 )
 @Composable
 private fun WatchDisconnectScreenPreview() {
-    WidyuTheme {
+    WiduTheme {
         HeartRateScreen(
             uiModel = UiState.WatchDisconnect.toUiModel()!!,
         )
@@ -122,7 +122,7 @@ private fun WatchDisconnectScreenPreview() {
 )
 @Composable
 private fun StableScreenPreview() {
-    WidyuTheme {
+    WiduTheme {
         HeartRateScreen(
             uiModel = UiState.Stable(90).toUiModel()!!,
         )
@@ -136,7 +136,7 @@ private fun StableScreenPreview() {
 )
 @Composable
 private fun CautionScreenPreview() {
-    WidyuTheme {
+    WiduTheme {
         HeartRateScreen(
             uiModel = UiState.Caution(142).toUiModel()!!,
         )

@@ -29,6 +29,6 @@ class DeviceInfoLocalDataSourceImpl @Inject constructor(
         if (!BuildConfig.DEBUG) return null
         return runCatching {
             FileOutputStream(File(context.filesDir, "imu_raw.csv"), true).bufferedWriter()
-        }.onFailure { Log.w("Widyu", "Failed to open raw IMU log", it) }.getOrNull()
+        }.onFailure { Log.w("Widu", "Failed to open raw IMU log", it) }.getOrNull()
     }
 }

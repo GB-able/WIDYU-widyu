@@ -15,7 +15,7 @@ import 'package:widu/core/ui/widget/custom_app_bar.dart';
 import 'package:widu/core/ui/widget/medication_reward_dialog.dart';
 import 'package:widu/core/ui/widget/network_guard.dart';
 import 'package:widu/core/ui/widget/widu_icon.dart';
-import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
 import 'package:widu/core/util/extension/date_extension.dart';
 import 'package:widu/core/util/medication_verification_launcher.dart';
 import 'package:widu/feature/goal/monthly/monthly_goal_ui_state.dart';

@@ -4,7 +4,7 @@ import 'package:widu/app/route/app_route.dart';
 import 'package:widu/core/ui/theme/colors.dart';
 import 'package:widu/core/ui/theme/typos.dart';
 import 'package:widu/core/ui/widget/widu_icon.dart';
-import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
 import 'package:widu/gen/assets.gen.dart';
 
 class MedicationRewardDialog extends StatelessWidget {
@@ -74,7 +74,7 @@ class MedicationRewardDialog extends StatelessWidget {
                 const SizedBox(height: 24),
                 Material(
                   type: MaterialType.transparency,
-                  child: WidyuTextButton(
+                  child: WiduTextButton(
                     onTap: () {
                       final router = GoRouter.of(context);
                       Navigator.of(context).pop();

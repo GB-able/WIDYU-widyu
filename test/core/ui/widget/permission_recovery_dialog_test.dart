@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:widu/core/model/permission/permission_recovery_prompt.dart';
 import 'package:widu/core/ui/widget/permission_recovery_dialog.dart';
-import 'package:widu/core/ui/widget/widyu_dialog.dart';
+import 'package:widu/core/ui/widget/widu_dialog.dart';
 
 Widget _routerApp(Widget home) {
   final router = GoRouter(routes: [
@@ -54,12 +54,12 @@ void main() {
     await tester.tap(find.text('열기'));
     await tester.pumpAndSettle();
     expect(find.text('알림 권한이 필요해요'), findsOneWidget);
-    expect(find.byType(WidyuDialog), findsOneWidget);
+    expect(find.byType(WiduDialog), findsOneWidget);
 
     await tester.tap(find.text('계속'));
     await tester.pumpAndSettle();
     expect(await result, PermissionRecoveryAction.retry);
-    expect(find.byType(WidyuDialog), findsNothing);
+    expect(find.byType(WiduDialog), findsNothing);
   });
 
   testWidgets('settings mode returns openSettings when 설정으로 이동 is selected',
@@ -92,7 +92,7 @@ void main() {
     await tester.tap(find.text('설정으로 이동'));
     await tester.pumpAndSettle();
     expect(await result, PermissionRecoveryAction.openSettings);
-    expect(find.byType(WidyuDialog), findsNothing);
+    expect(find.byType(WiduDialog), findsNothing);
   });
 
   testWidgets('취소, 바깥 누르기, 뒤로가기는 모두 dialog를 닫는다', (tester) async {
@@ -108,20 +108,20 @@ void main() {
     await tester.tap(find.text('취소'));
     await tester.pumpAndSettle();
     expect(await result, PermissionRecoveryAction.cancel);
-    expect(find.byType(WidyuDialog), findsNothing);
+    expect(find.byType(WiduDialog), findsNothing);
 
     await tester.tap(find.text('열기'));
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     expect(await result, PermissionRecoveryAction.cancel);
-    expect(find.byType(WidyuDialog), findsNothing);
+    expect(find.byType(WiduDialog), findsNothing);
 
     await tester.tap(find.text('열기'));
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(await result, PermissionRecoveryAction.cancel);
-    expect(find.byType(WidyuDialog), findsNothing);
+    expect(find.byType(WiduDialog), findsNothing);
   });
 }

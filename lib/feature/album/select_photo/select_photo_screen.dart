@@ -11,7 +11,7 @@ import 'package:widu/core/ui/theme/typos.dart';
 import 'package:widu/core/ui/widget/custom_dialog.dart';
 import 'package:widu/core/ui/widget/custom_loading_widget.dart';
 import 'package:widu/core/ui/widget/widu_icon.dart';
-import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
 import 'package:widu/core/util/extension/int_extension.dart';
 import 'package:widu/feature/album/select_photo/select_photo_view_model.dart';
 import 'package:widu/gen/assets.gen.dart';
@@ -58,7 +58,7 @@ class SelectPhotoScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               child: uiState.photoPermission == null ||
                       uiState.hasPhotoPermission
-                  ? WidyuTextButton(
+                  ? WiduTextButton(
                       // 누르는 순간의 선택 목록을 넘긴다.
                       onTap: () {
                         final selected =
@@ -92,7 +92,7 @@ class SelectPhotoScreen extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        WidyuTextButton(
+                        WiduTextButton(
                           onTap: () => viewModel.requestAlbumPermission(),
                           text: '설정에서 권한 허용하기',
                         ),

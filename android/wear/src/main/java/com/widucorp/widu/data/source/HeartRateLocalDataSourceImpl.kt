@@ -105,7 +105,7 @@ class HeartRateLocalDataSourceImpl @Inject constructor(
                 while (true) {
                     delay(FLUSH_INTERVAL_MS)
                     runCatching { exerciseClient.flushAsync().await() }
-                        .onFailure { Log.d("Widyu", "Failed to flush exercise data", it) }
+                        .onFailure { Log.d("Widu", "Failed to flush exercise data", it) }
                 }
             }
 
@@ -114,7 +114,7 @@ class HeartRateLocalDataSourceImpl @Inject constructor(
                     stopExerciseSession()
                     // 해제가 끝나기 전에 실행기를 닫으면 늦게 온 콜백이 거절된다.
                     runCatching { exerciseClient.clearUpdateCallbackAsync(callback).await() }
-                        .onFailure { Log.w("Widyu", "Failed to clear exercise callback", it) }
+                        .onFailure { Log.w("Widu", "Failed to clear exercise callback", it) }
                 }
                 callbackExecutor.shutdown()
             }
@@ -132,7 +132,7 @@ class HeartRateLocalDataSourceImpl @Inject constructor(
                 .getCurrentExerciseInfoAsync()
                 .get(OWNERSHIP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
                 .exerciseTrackedStatus == OWNED_EXERCISE_IN_PROGRESS
-        }.onFailure { Log.w("Widyu", "Failed to read current exercise", it) }
+        }.onFailure { Log.w("Widu", "Failed to read current exercise", it) }
             .getOrDefault(false)
 
     private suspend fun startExerciseSession() {
@@ -145,13 +145,13 @@ class HeartRateLocalDataSourceImpl @Inject constructor(
                     .setIsAutoPauseAndResumeEnabled(false)
                     .build()
             exerciseClient.startExerciseAsync(config).await()
-        }.onFailure { Log.e("Widyu", "Failed to start exercise session", it) }
+        }.onFailure { Log.e("Widu", "Failed to start exercise session", it) }
     }
 
     private suspend fun stopExerciseSession() {
         runCatching {
             exerciseClient.endExerciseAsync().await()
-        }.onFailure { Log.e("Widyu", "Failed to stop exercise session", it) }
+        }.onFailure { Log.e("Widu", "Failed to stop exercise session", it) }
     }
 
     private companion object {

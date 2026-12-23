@@ -57,7 +57,7 @@ void main() {
 
   setUp(() {
     PackageInfo.setMockInitialValues(
-      appName: 'widyu',
+      appName: 'widu',
       packageName: 'com.widucorp.widu',
       version: '1.2.3',
       buildNumber: '1',

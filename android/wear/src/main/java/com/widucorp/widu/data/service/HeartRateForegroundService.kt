@@ -15,7 +15,7 @@ import com.widucorp.widu.data.model.MeasureResult
 import com.widucorp.widu.data.repository.DeviceEventRepository
 import com.widucorp.widu.data.repository.HeartRateRepository
 import com.widucorp.widu.data.repository.ImuRepository
-import com.widucorp.widu.presentation.util.WidyuNotificationManager
+import com.widucorp.widu.presentation.util.WiduNotificationManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +39,7 @@ class HeartRateForegroundService : Service() {
     lateinit var deviceEventRepository: DeviceEventRepository
 
     @Inject
-    lateinit var notificationManager: WidyuNotificationManager
+    lateinit var notificationManager: WiduNotificationManager
 
     private val serviceScope: CoroutineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private var isRunning: Boolean = false
@@ -77,7 +77,7 @@ class HeartRateForegroundService : Service() {
         notificationManager.createChannel()
         ServiceCompat.startForeground(
             this,
-            WidyuNotificationManager.NOTIFICATION_ID,
+            WiduNotificationManager.NOTIFICATION_ID,
             notificationManager.buildNotification(),
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
@@ -93,7 +93,7 @@ class HeartRateForegroundService : Service() {
         job =
             repository
                 .getHeartRate()
-                .catch { Log.e("Widyu", "Service Measurement Error", it) }
+                .catch { Log.e("Widu", "Service Measurement Error", it) }
                 .onEach { result ->
                     when (result) {
                         is MeasureResult.Availability -> {
@@ -101,7 +101,7 @@ class HeartRateForegroundService : Service() {
                         }
 
                         is MeasureResult.HeartRate -> {
-                            if (BuildConfig.DEBUG) Log.d("Widyu", "Service Heart Rate: ${result.value}")
+                            if (BuildConfig.DEBUG) Log.d("Widu", "Service Heart Rate: ${result.value}")
                         }
 
                         is MeasureResult.SessionSuperseded -> {
@@ -113,15 +113,15 @@ class HeartRateForegroundService : Service() {
         imuJob =
             imuRepository
                 .batches()
-                .catch { Log.e("Widyu", "IMU collection error", it) }
+                .catch { Log.e("Widu", "IMU collection error", it) }
                 .onEach { batch -> if (BuildConfig.DEBUG) logImuBatch(batch) }
                 .launchIn(serviceScope)
 
         eventJob =
             deviceEventRepository
                 .events()
-                .catch { Log.e("Widyu", "Device event error", it) }
-                .onEach { event -> if (BuildConfig.DEBUG) Log.d("Widyu", "Device event ${event.kind}") }
+                .catch { Log.e("Widu", "Device event error", it) }
+                .onEach { event -> if (BuildConfig.DEBUG) Log.d("Widu", "Device event ${event.kind}") }
                 .launchIn(serviceScope)
     }
 
@@ -152,7 +152,7 @@ class HeartRateForegroundService : Service() {
         val fromPrevMs = lastImuEndNs?.let { (acc.t0ElapsedNs - it) / 1_000_000 }
         lastImuEndNs = endNs
         Log.d(
-            "Widyu",
+            "Widu",
             "IMU batch seq=${batch.seq} n=${acc.n} t0=${acc.t0ElapsedNs} end=$endNs " +
                 "spanMs=${(endNs - acc.t0ElapsedNs) / 1_000_000} holes=${holes.size} missing=$missing " +
                 "maxDtMs=${(acc.dtNs.maxOrNull() ?: 0) / 1_000_000} fromPrevMs=$fromPrevMs " +

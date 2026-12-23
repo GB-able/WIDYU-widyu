@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widu/core/ui/widget/widyu_permission_dialog.dart';
+import 'package:widu/core/ui/widget/widu_permission_dialog.dart';
 
 void main() {
   Future<void> openDialog(
@@ -14,7 +14,7 @@ void main() {
           path: '/',
           builder: (context, state) => Scaffold(
             body: TextButton(
-              onPressed: () => onResult(WidyuPermissionDialog.show(
+              onPressed: () => onResult(WiduPermissionDialog.show(
                 context,
                 description: '위치 권한을 항상 허용으로 설정해 주세요.',
               )),
@@ -33,11 +33,11 @@ void main() {
   testWidgets('설정 이동을 선택해야 설정 열기에 동의한다', (tester) async {
     late Future<bool> result;
     await openDialog(tester, (value) => result = value);
-    expect(find.byType(WidyuPermissionDialog), findsOneWidget);
+    expect(find.byType(WiduPermissionDialog), findsOneWidget);
     await tester.tap(find.text('설정으로 이동'));
     await tester.pumpAndSettle();
     expect(await result, isTrue);
-    expect(find.byType(WidyuPermissionDialog), findsNothing);
+    expect(find.byType(WiduPermissionDialog), findsNothing);
     expect(find.text('열기'), findsOneWidget);
   });
 
@@ -47,7 +47,7 @@ void main() {
     await tester.tap(find.text('나중에 하기'));
     await tester.pumpAndSettle();
     expect(await result, isFalse);
-    expect(find.byType(WidyuPermissionDialog), findsNothing);
+    expect(find.byType(WiduPermissionDialog), findsNothing);
     expect(find.text('열기'), findsOneWidget);
   });
 
@@ -63,7 +63,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(await result, isFalse);
-    expect(find.byType(WidyuPermissionDialog), findsNothing);
+    expect(find.byType(WiduPermissionDialog), findsNothing);
     expect(find.text('열기'), findsOneWidget);
   });
 }

@@ -4,7 +4,7 @@ import 'package:widu/core/di/providers.dart';
 import 'package:widu/core/ui/theme/colors.dart';
 import 'package:widu/core/ui/theme/typos.dart';
 import 'package:widu/core/ui/widget/widu_icon.dart';
-import 'package:widu/core/ui/widget/widyu_text_button.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
 import 'package:widu/gen/assets.gen.dart';
 
 /// 네트워크가 끊겨 있으면 [child] 대신 미연결 안내를 보여준다.
@@ -71,7 +71,7 @@ class _OfflineView extends ConsumerWidget {
             ),
             SizedBox(
               width: 160,
-              child: WidyuTextButton(
+              child: WiduTextButton(
                 // 다시 확인하는 동안 이전 값(false)이 유지되어 화면이 깜빡이지 않는다.
                 onTap: () => ref.invalidate(isOnlineProvider),
                 text: '다시 시도',

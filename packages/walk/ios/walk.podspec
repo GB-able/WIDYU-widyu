@@ -1,11 +1,11 @@
 Pod::Spec.new do |s|
   s.name = 'walk'
   s.version = '0.0.1'
-  s.summary = 'Step count bridge for Widyu.'
+  s.summary = 'Step count bridge for Widu.'
   s.description = 'CoreMotion pedometer queries usable from background Flutter engines.'
   s.homepage = 'https://widyu.store'
   s.license = { :type => 'Proprietary' }
-  s.author = { 'Widyu' => 'dev@widyu.store' }
+  s.author = { 'Widu' => 'dev@widyu.store' }
   s.source = { :path => '.' }
   s.source_files = 'Classes/**/*'
   s.dependency 'Flutter'

@@ -29,7 +29,7 @@ import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import com.widucorp.widu.R
-import com.widucorp.widu.presentation.theme.WidyuTheme
+import com.widucorp.widu.presentation.theme.WiduTheme
 
 @Composable
 fun PermissionOnboardingScreen(
@@ -49,34 +49,34 @@ fun PermissionOnboardingScreen(
         ) {
             Text(
                 text = "필수 권한 안내",
-                color = WidyuTheme.colors.white,
+                color = WiduTheme.colors.white,
                 style =
-                    WidyuTheme.typography.semibold16
+                    WiduTheme.typography.semibold16
                         .copy(fontSize = 15.dp, lineHeight = 21.dp)
                         .toTextStyle(),
             )
 
-            Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceSmall))
+            Spacer(modifier = Modifier.height(WiduTheme.spacing.spaceSmall))
 
             Text(
                 text = "심박수를 측정하려면\n아래 권한이 필요해요.",
-                color = WidyuTheme.colors.gray300,
+                color = WiduTheme.colors.gray300,
                 style =
-                    WidyuTheme.typography.medium12
+                    WiduTheme.typography.medium12
                         .copy(lineHeight = 16.dp, textAlign = TextAlign.Center)
                         .toTextStyle(),
             )
 
-            Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceSmall))
+            Spacer(modifier = Modifier.height(WiduTheme.spacing.spaceSmall))
 
             Column(
                 modifier =
                     Modifier
                         .width(137.dp)
                         .background(
-                            color = WidyuTheme.colors.gray900,
+                            color = WiduTheme.colors.gray900,
                             shape = RoundedCornerShape(10.dp),
-                        ).padding(WidyuTheme.spacing.spaceLarge),
+                        ).padding(WiduTheme.spacing.spaceLarge),
             ) {
                 PermissionContent(
                     resId = R.drawable.ic_notification,
@@ -84,7 +84,7 @@ fun PermissionOnboardingScreen(
                     description = "측정 상태 알림",
                 )
 
-                Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceMedium))
+                Spacer(modifier = Modifier.height(WiduTheme.spacing.spaceMedium))
 
                 PermissionContent(
                     resId = R.drawable.ic_heart_rate,
@@ -93,35 +93,35 @@ fun PermissionOnboardingScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceSmall))
+            Spacer(modifier = Modifier.height(WiduTheme.spacing.spaceSmall))
 
             Text(
                 text = "앱을 닫아도 측정하려면\n'항상 허용'이 필요해요.",
-                color = WidyuTheme.colors.gray500,
+                color = WiduTheme.colors.gray500,
                 style =
-                    WidyuTheme.typography.medium8
+                    WiduTheme.typography.medium8
                         .copy(lineHeight = 12.dp, textAlign = TextAlign.Center)
                         .toTextStyle(),
             )
 
-            Spacer(modifier = Modifier.height(WidyuTheme.spacing.spaceMedium))
+            Spacer(modifier = Modifier.height(WiduTheme.spacing.spaceMedium))
 
             Button(
                 onClick = onConfirmClick,
                 modifier = Modifier.size(width = 65.dp, height = 28.dp),
                 colors =
                     ButtonDefaults.buttonColors(
-                        backgroundColor = WidyuTheme.colors.primary,
-                        disabledBackgroundColor = WidyuTheme.colors.gray500,
-                        contentColor = WidyuTheme.colors.white,
-                        disabledContentColor = WidyuTheme.colors.white,
+                        backgroundColor = WiduTheme.colors.primary,
+                        disabledBackgroundColor = WiduTheme.colors.gray500,
+                        contentColor = WiduTheme.colors.white,
+                        disabledContentColor = WiduTheme.colors.white,
                     ),
             ) {
                 Text(
                     text = "확인",
-                    color = WidyuTheme.colors.white,
+                    color = WiduTheme.colors.white,
                     style =
-                        WidyuTheme.typography.semibold12
+                        WiduTheme.typography.semibold12
                             .copy(fontSize = 13.dp, lineHeight = 21.dp)
                             .toTextStyle(),
                 )
@@ -148,25 +148,25 @@ private fun PermissionContent(
             tint = Color.Unspecified,
         )
 
-        Spacer(modifier = Modifier.width(WidyuTheme.spacing.spaceSmall))
+        Spacer(modifier = Modifier.width(WiduTheme.spacing.spaceSmall))
 
         Column {
             Text(
                 text = title,
-                color = WidyuTheme.colors.white,
+                color = WiduTheme.colors.white,
                 style =
-                    WidyuTheme.typography.semibold10
+                    WiduTheme.typography.semibold10
                         .copy(fontSize = 11.dp, lineHeight = 16.dp)
                         .toTextStyle(),
             )
 
-            Spacer(modifier = Modifier.height(WidyuTheme.spacing.space2XSmall))
+            Spacer(modifier = Modifier.height(WiduTheme.spacing.space2XSmall))
 
             Text(
                 text = description,
-                color = WidyuTheme.colors.gray500,
+                color = WiduTheme.colors.gray500,
                 style =
-                    WidyuTheme.typography.medium8
+                    WiduTheme.typography.medium8
                         .copy(fontSize = 9.dp, lineHeight = 13.dp)
                         .toTextStyle(),
             )
@@ -177,7 +177,7 @@ private fun PermissionContent(
 @WearPreviewDevices
 @Composable
 private fun PermissionOnboardingScreenPreview() {
-    WidyuTheme {
+    WiduTheme {
         PermissionOnboardingScreen(
             scrollState = rememberScrollState(),
             onConfirmClick = {},
