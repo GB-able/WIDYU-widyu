@@ -5,8 +5,8 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/notification/notification_type.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/notification/notification_type.dart';
 
 /// FCM 메시지를 수신했을 때 로컬 푸시를 띄우기 위한 범용 래퍼.
 /// 알림 표시/취소, 알림 탭 처리(콜드 스타트 포함)를 담당한다.

@@ -1,12 +1,12 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
-import 'package:widyu/core/model/goal/monthly/daily_medicine_schedule.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/core/util/extension/string_extension.dart';
-import 'package:widyu/feature/goal/main/goal_screen.dart';
-import 'package:widyu/feature/goal/widget/goal_timeline.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/model/goal/monthly/daily_medicine_schedule.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/core/util/extension/string_extension.dart';
+import 'package:widu/feature/goal/main/goal_screen.dart';
+import 'package:widu/feature/goal/widget/goal_timeline.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 /// 하루치 약 복용 타임라인. 오늘이면 인증 시간 안의 회차에 약 인증하기 버튼을 띄운다.
 class MedicineTimelineCard extends StatelessWidget {

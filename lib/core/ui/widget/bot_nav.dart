@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 class BotNav extends StatelessWidget {
   static const height = 64.0;
@@ -46,6 +47,11 @@ class BotNav extends StatelessWidget {
           elevation: 0,
           currentIndex: navigationShell.currentIndex,
           onTap: (index) {
+            // 탭 화면은 화면 보기 기록에 다시 잡히지 않아 누름을 따로 남긴다.
+            Analytics.track(
+              'tab_selected',
+              props: {'tab': _routes[index].route.name},
+            );
             navigationShell.goBranch(
               index,
               initialLocation: index ==

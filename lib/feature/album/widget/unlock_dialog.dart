@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:widyu/core/data/repository/point/point_repository.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/core/ui/widget/widyu_text_button.dart';
-import 'package:widyu/core/util/show_toast.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/data/repository/point/point_repository.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
+import 'package:widu/core/util/show_toast.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 bool _waitingPoint = false;
 
@@ -28,7 +29,18 @@ Future<bool> showUnlockDialog(
     return false;
   }
 
+  Analytics.track(
+    'unlock_dialog_shown',
+    taskNo: 5,
+    props: {'cost': price, 'balance': point},
+  );
+
   if (point < price) {
+    Analytics.track(
+      'album_unlock_failed',
+      taskNo: 5,
+      props: {'reason': 'not_enough_points'},
+    );
     await showDialog<void>(
       context: context,
       builder: (_) => UnlockDialog.notEnough(
@@ -48,6 +60,19 @@ Future<bool> showUnlockDialog(
       onPurchase: onPurchase,
     ),
   );
+  if (success == true) {
+    Analytics.track(
+      'album_unlocked',
+      taskNo: 5,
+      props: {
+        'cost': price,
+        // 구매 처리가 포인트를 다시 받아 두므로 그 값을 쓴다. 다이얼로그 중 보상이 들어와도 맞다.
+        'balance_after': pointRepository.currentStatus.point ?? point - price,
+      },
+    );
+  } else {
+    Analytics.track('unlock_dialog_cancelled', taskNo: 5);
+  }
   return success == true;
 }
 
@@ -133,6 +158,11 @@ class _UnlockDialogState extends State<UnlockDialog> {
     if (success) {
       Navigator.pop(context, true);
     } else {
+      Analytics.track(
+        'album_unlock_failed',
+        taskNo: 5,
+        props: {'reason': 'error'},
+      );
       setState(() {
         _loading = false;
         _failed = true;
@@ -195,7 +225,7 @@ class _UnlockDialogState extends State<UnlockDialog> {
                       const Text('소식을 여는 데 실패했어요. 다시 시도해주세요.'),
                       const SizedBox(height: 12),
                     ],
-                    WidyuTextButton(
+                    WiduTextButton(
                       onTap: _submit,
                       text: widget.buttonText,
                       isLoading: _loading,

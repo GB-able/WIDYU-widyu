@@ -3,21 +3,25 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/ui_event_listener.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/core/ui/widget/widyu_divider.dart';
-import 'package:widyu/core/util/show_toast.dart';
-import 'package:widyu/feature/myPage/my_page_ui_event.dart';
-import 'package:widyu/feature/myPage/my_page_view_model.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/network_guard.dart';
+import 'package:widu/core/ui/widget/ui_event_listener.dart';
+import 'package:widu/core/ui/widget/widu_dialog.dart';
+import 'package:widu/core/ui/widget/widu_divider.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
+import 'package:widu/core/util/show_toast.dart';
+import 'package:widu/feature/myPage/my_page_ui_event.dart';
+import 'package:widu/feature/myPage/my_page_view_model.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 part 'widget/copyright_view.dart';
 part 'widget/header_content.dart';
 part 'widget/information_menu_view.dart';
+part 'widget/logout_dialog.dart';
 part 'widget/management_menu_view.dart';
 part 'widget/my_page_app_bar.dart';
 part 'widget/my_page_header.dart';
@@ -53,36 +57,42 @@ class MyPageScreen extends ConsumerWidget {
       runWhileInactive: (event) => event is LogoutSuccess,
       child: Scaffold(
         appBar: const _MyPageAppBar(),
-        body: Column(
-          children: [
-            _MyPageHeader(
-              profileImage: uiState.profileImage,
-              name: uiState.name,
-              isLoading: uiState.isLoading,
-              point: uiState.point,
-              isPointLoading: uiState.isPointLoading,
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewPadding.bottom + 64,
-                ),
-                child: Column(
-                  children: [
-                    const _ManagementMenuView(),
-                    const WidyuDivider(),
-                    // const _SettingMenuView(),
-                    _InformationMenuView(
-                      appVersion: uiState.appVersion,
-                      onLogout: viewModel.logout,
-                    ),
-                    const SizedBox(height: 16),
-                    const _CopyrightView(),
-                  ],
-                ),
+        body: NetworkGuard(
+          child: Column(
+            children: [
+              _MyPageHeader(
+                profileImage: uiState.profileImage,
+                name: uiState.name,
+                isLoading: uiState.isLoading,
+                point: uiState.point,
+                isPointLoading: uiState.isPointLoading,
               ),
-            )
-          ],
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(context).viewPadding.bottom + 64,
+                  ),
+                  child: Column(
+                    children: [
+                      const _ManagementMenuView(),
+                      const WiduDivider(),
+                      // const _SettingMenuView(),
+                      _InformationMenuView(
+                        appVersion: uiState.appVersion,
+                        onLogout: () async {
+                          if (await _LogoutDialog.show(context)) {
+                            await viewModel.logout();
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      const _CopyrightView(),
+                    ],
+                  ),
+                ),
+              )
+            ],
+          ),
         ),
       ),
     );

@@ -5,17 +5,18 @@ import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 import 'package:video_player/video_player.dart';
-import 'package:widyu/app/route/extra/edit_post_extra.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/effects.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/custom_app_bar.dart';
-import 'package:widyu/core/ui/widget/custom_network_image.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/core/ui/widget/widyu_text_button.dart';
-import 'package:widyu/feature/album/manage_post/manage_post_view_model.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/app/route/extra/edit_post_extra.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/effects.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/custom_app_bar.dart';
+import 'package:widu/core/ui/widget/custom_network_image.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
+import 'package:widu/feature/album/manage_post/manage_post_view_model.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 part 'widget/asset_video_preview.dart';
 part 'widget/media_carousel.dart';
@@ -81,6 +82,11 @@ class _ManagePostScreenState extends ConsumerState<ManagePostScreen> {
                 context.pop();
                 return;
               }
+              Analytics.track(
+                'upload_cancelled',
+                taskNo: 7,
+                props: {'at_screen': 'manage_post'},
+              );
               Navigator.of(context).popUntil((route) => route.isFirst);
             },
             child: WiduIcon(icon: Assets.icons.ic24Close, width: 24),
@@ -176,9 +182,10 @@ class _ManagePostScreenState extends ConsumerState<ManagePostScreen> {
               padding: const EdgeInsets.all(16),
               child: ListenableBuilder(
                 listenable: _contentController,
-                builder: (context, _) => WidyuTextButton(
+                builder: (context, _) => WiduTextButton(
                   onTap: () async {
                     if (type == ManageMode.add) {
+                      Analytics.track('upload_submitted', taskNo: 7);
                       final success = await viewModel.uploadFeed(
                         photos!,
                         _contentController.text,

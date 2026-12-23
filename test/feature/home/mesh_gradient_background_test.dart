@@ -1,7 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/feature/home/home_screen.dart';
+import 'package:widu/feature/home/home_screen.dart';
 
 void main() {
   testWidgets('메시 배경은 여러 개여도 초당 약 12번만 그리고, 화면 밖·백그라운드에서 멈췄다가 돌아오면 다시 움직인다',

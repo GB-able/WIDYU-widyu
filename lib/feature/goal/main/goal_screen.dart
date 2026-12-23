@@ -5,31 +5,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/goal/hospital/daily_health_schedule.dart';
-import 'package:widyu/core/model/goal/medication/medication.dart';
-import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/medication_reward_dialog.dart';
-import 'package:widyu/core/ui/widget/point_banner.dart';
-import 'package:widyu/core/ui/widget/skeleton_box.dart';
-import 'package:widyu/core/ui/widget/ui_event_listener.dart';
-import 'package:widyu/core/ui/widget/wave_pulse_effect.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/core/ui/widget/widyu_text_button.dart';
-import 'package:widyu/core/util/extension/int_extension.dart';
-import 'package:widyu/core/util/extension/medication_extension.dart';
-import 'package:widyu/core/util/medication_verification_launcher.dart';
-import 'package:widyu/core/util/show_toast.dart';
-import 'package:widyu/feature/goal/main/goal_schedule.dart';
-import 'package:widyu/feature/goal/main/goal_ui_event.dart';
-import 'package:widyu/feature/goal/main/goal_ui_state.dart';
-import 'package:widyu/feature/goal/main/goal_view_model.dart';
-import 'package:widyu/feature/goal/widget/goal_timeline.dart';
-import 'package:widyu/feature/goal/widget/icon_tile.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/goal/hospital/daily_health_schedule.dart';
+import 'package:widu/core/model/goal/medication/medication.dart';
+import 'package:widu/core/model/goal/medication/medication_point_result.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/medication_reward_dialog.dart';
+import 'package:widu/core/ui/widget/network_guard.dart';
+import 'package:widu/core/ui/widget/point_banner.dart';
+import 'package:widu/core/ui/widget/skeleton_box.dart';
+import 'package:widu/core/ui/widget/ui_event_listener.dart';
+import 'package:widu/core/ui/widget/wave_pulse_effect.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
+import 'package:widu/core/util/extension/int_extension.dart';
+import 'package:widu/core/util/extension/medication_extension.dart';
+import 'package:widu/core/util/medication_verification_launcher.dart';
+import 'package:widu/core/util/show_toast.dart';
+import 'package:widu/feature/goal/main/goal_schedule.dart';
+import 'package:widu/feature/goal/main/goal_ui_event.dart';
+import 'package:widu/feature/goal/main/goal_ui_state.dart';
+import 'package:widu/feature/goal/main/goal_view_model.dart';
+import 'package:widu/feature/goal/widget/goal_timeline.dart';
+import 'package:widu/feature/goal/widget/icon_tile.dart';
+import 'package:widu/feature/notification/notification_bell.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 part 'widget/goal_app_bar.dart';
 part 'widget/goal_content.dart';
@@ -67,37 +70,39 @@ class GoalScreen extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: MyColor.white,
         appBar: const _GoalAppBar(),
-        body: Stack(
-          children: [
-            SingleChildScrollView(
-              padding: EdgeInsets.only(
-                bottom: 100 + MediaQuery.of(context).padding.bottom,
-              ),
-              child: Skeletonizer(
-                enabled: uiState.isLoading,
-                // 기기에서 동작 줄이기를 켜면 움직이지 않는 블록만 보여 준다.
-                effect: MediaQuery.disableAnimationsOf(context)
-                    ? const SolidColorEffect(color: MyColor.grey200)
-                    : const WavePulseEffect(),
-                containersColor: MyColor.grey50,
-                // 시안처럼 글자 블록도 모서리를 6으로 둥글린다.
-                textBoneBorderRadius:
-                    TextBoneBorderRadius(BorderRadius.circular(6)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _GoalHeader(point: uiState.point),
-                    _GoalContent(
-                      state: uiState,
-                      onRetry: viewModel.refresh,
-                      onMedicationVerified: viewModel.onMedicationVerified,
-                      findRoute: viewModel.findRoute,
-                    ),
-                  ],
+        body: NetworkGuard(
+          child: Stack(
+            children: [
+              SingleChildScrollView(
+                padding: EdgeInsets.only(
+                  bottom: 100 + MediaQuery.of(context).padding.bottom,
+                ),
+                child: Skeletonizer(
+                  enabled: uiState.isLoading,
+                  // 기기에서 동작 줄이기를 켜면 움직이지 않는 블록만 보여 준다.
+                  effect: MediaQuery.disableAnimationsOf(context)
+                      ? const SolidColorEffect(color: MyColor.grey200)
+                      : const WavePulseEffect(),
+                  containersColor: MyColor.grey50,
+                  // 시안처럼 글자 블록도 모서리를 6으로 둥글린다.
+                  textBoneBorderRadius:
+                      TextBoneBorderRadius(BorderRadius.circular(6)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _GoalHeader(point: uiState.point),
+                      _GoalContent(
+                        state: uiState,
+                        onRetry: viewModel.refresh,
+                        onMedicationVerified: viewModel.onMedicationVerified,
+                        findRoute: viewModel.findRoute,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

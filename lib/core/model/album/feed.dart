@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:widyu/core/model/album/feed_base.dart';
-import 'package:widyu/core/model/album/member.dart';
+import 'package:widu/core/model/album/feed_base.dart';
+import 'package:widu/core/model/album/member.dart';
 
 part 'feed.freezed.dart';
 part 'feed.g.dart';

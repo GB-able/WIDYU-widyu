@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerWidget, WidgetRef;
-import 'package:widyu/core/di/providers.dart';
+import 'package:widu/core/di/providers.dart';
 
 /// 로그인 후 사용하는 화면들이 공유하는 저장소의 수명
 ///
@@ -17,6 +17,7 @@ class UserSessionScope extends ConsumerWidget {
       ..listen(fcmTokenServiceProvider, (_, __) {})
       ..listen(pointRepositoryProvider, (_, __) {})
       ..listen(userRepositoryProvider, (_, __) {})
+      ..listen(notificationRepositoryProvider, (_, __) {})
       ..listen(walkRepositoryProvider, (_, __) {})
       ..listen(walkTrackerProvider, (_, __) {})
       ..listen(albumRepositoryProvider, (_, __) {});

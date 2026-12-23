@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:widyu/core/data/source/device/device_status_local_data_source.dart';
-import 'package:widyu/core/log/log.dart';
+import 'package:widu/core/data/source/device/device_status_local_data_source.dart';
+import 'package:widu/core/log/log.dart';
 
 class DeviceStatusLocalDataSourceImpl implements DeviceStatusLocalDataSource {
   static const _channel = MethodChannel('com.widucorp.widu/device_status');
@@ -24,8 +24,13 @@ class DeviceStatusLocalDataSourceImpl implements DeviceStatusLocalDataSource {
   }
 
   @override
-  Future<String> appVersion() async =>
-      (await PackageInfo.fromPlatform()).version;
+  Future<Map<String, dynamic>> appInfo() async {
+    final info = await PackageInfo.fromPlatform();
+    return {
+      'app_ver': info.version,
+      if (info.buildNumber.isNotEmpty) 'app_build': info.buildNumber,
+    };
+  }
 
   @override
   Future<String> locationPermission() async =>
@@ -50,16 +55,17 @@ class DeviceStatusLocalDataSourceImpl implements DeviceStatusLocalDataSource {
   }
 
   @override
-  Future<String?> watchAppVersion(String deviceId) async {
+  Future<Map<String, dynamic>> watchAppInfo() async {
     try {
-      return await _channel
-          .invokeMethod<String>('watchAppVersion', {'deviceId': deviceId});
+      final info =
+          await _channel.invokeMapMethod<String, dynamic>('watchAppInfo');
+      return {...?info}..removeWhere((_, value) => value == null);
     } on PlatformException catch (error) {
       WiduLog.data.w('워치 앱 버전 조회 실패 code=${error.code}');
     } on MissingPluginException {
       WiduLog.data.w('폰 상태 채널 없음');
     }
-    return null;
+    return {};
   }
 
   @override

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/point/point_repository_impl.dart';
-import 'package:widyu/core/data/source/point/point_remote_data_source.dart';
-import 'package:widyu/core/model/api/api_response.dart';
+import 'package:widu/core/data/repository/point/point_repository_impl.dart';
+import 'package:widu/core/data/source/point/point_remote_data_source.dart';
+import 'package:widu/core/model/api/api_response.dart';
 
 void main() {
   test('요청 전에 읽은 revision 뒤로 refresh가 시작됐으면 화면 응답을 무시한다', () async {

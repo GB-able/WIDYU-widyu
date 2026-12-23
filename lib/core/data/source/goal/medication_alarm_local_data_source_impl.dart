@@ -1,5 +1,5 @@
 import 'package:medication_alarm/medication_alarm.dart';
-import 'package:widyu/core/data/source/goal/medication_alarm_local_data_source.dart';
+import 'package:widu/core/data/source/goal/medication_alarm_local_data_source.dart';
 
 class MedicationAlarmLocalDataSourceImpl
     implements MedicationAlarmLocalDataSource {

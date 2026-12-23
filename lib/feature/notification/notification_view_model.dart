@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:widyu/core/data/repository/notification/notification_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/api/infinite_page_result.dart';
-import 'package:widyu/core/model/notification/notification_category.dart';
-import 'package:widyu/core/model/notification/notification_page.dart';
-import 'package:widyu/core/util/infinite_scroll.dart';
-import 'package:widyu/feature/notification/notification_ui_model.dart';
-import 'package:widyu/feature/notification/notification_ui_state.dart';
+import 'package:widu/core/data/repository/notification/notification_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/api/infinite_page_result.dart';
+import 'package:widu/core/model/notification/notification_category.dart';
+import 'package:widu/core/model/notification/notification_page.dart';
+import 'package:widu/core/util/infinite_scroll.dart';
+import 'package:widu/feature/notification/notification_ui_model.dart';
+import 'package:widu/feature/notification/notification_ui_state.dart';
 
 part 'notification_view_model.g.dart';
 

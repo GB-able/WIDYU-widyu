@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
-import 'package:widyu/core/data/repository/device/heartbeat_repository.dart';
-import 'package:widyu/core/data/source/device/device_local_data_source.dart';
-import 'package:widyu/core/data/source/device/device_status_local_data_source.dart';
-import 'package:widyu/core/data/source/device/heartbeat_remote_data_source.dart';
-import 'package:widyu/core/data/source/sensor/sensor_batch_local_data_source.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/sensor/sensor_batch.dart';
-import 'package:widyu/core/model/sensor/sensor_config.dart';
-import 'package:widyu/core/model/sensor/sensor_message.dart';
-import 'package:widyu/core/util/random_uuid.dart';
+import 'package:widu/core/data/repository/device/heartbeat_repository.dart';
+import 'package:widu/core/data/source/device/device_local_data_source.dart';
+import 'package:widu/core/data/source/device/device_status_local_data_source.dart';
+import 'package:widu/core/data/source/device/heartbeat_remote_data_source.dart';
+import 'package:widu/core/data/source/sensor/sensor_batch_local_data_source.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/sensor/sensor_batch.dart';
+import 'package:widu/core/model/sensor/sensor_config.dart';
+import 'package:widu/core/model/sensor/sensor_message.dart';
+import 'package:widu/core/util/random_uuid.dart';
 
 class HeartbeatRepositoryImpl implements HeartbeatRepository {
   HeartbeatRepositoryImpl({
@@ -123,6 +123,12 @@ class HeartbeatRepositoryImpl implements HeartbeatRepository {
       return null;
     }
     final watchConnected = await _deviceStatusLocalDataSource.watchConnected();
+    final watchInfo = watchConnected
+        ? await _deviceStatusLocalDataSource.watchAppInfo()
+        : const <String, dynamic>{};
+    // 워치를 바꾼 직후처럼 연결된 워치와 배치를 보낸 워치가 다르면 배치에서 얻은 값은 싣지 않는다.
+    final infoDeviceId = watchInfo['device_id'];
+    final batchMatches = infoDeviceId == null || infoDeviceId == _watchDeviceId;
     return {
       'v': 1,
       'ts_ms': clock.now().millisecondsSinceEpoch,
@@ -130,7 +136,7 @@ class HeartbeatRepositoryImpl implements HeartbeatRepository {
       'session_id': _sessionId,
       'phone': {
         ...phone,
-        'app_ver': await _deviceStatusLocalDataSource.appVersion(),
+        ...await _deviceStatusLocalDataSource.appInfo(),
         'socket_connected': _socketConnected(),
         'location_permission':
             await _deviceStatusLocalDataSource.locationPermission(),
@@ -141,21 +147,17 @@ class HeartbeatRepositoryImpl implements HeartbeatRepository {
           ? ({
               'connected': true,
               'device_id': _watchDeviceId,
-              'battery_pct': _watchBatteryPct,
-              'app_ver': await _watchAppVersion(),
-              'on_body': _watchOnBody,
-              'last_hr_ts_ms': _lastHrTsMs,
-              'last_imu_ts_ms': _lastImuTsMs,
+              // 연결된 워치의 /watch/info 가 있으면 device_id 도 그 값으로 덮는다. 배치를 받기 전에도 채워진다.
+              ...watchInfo,
+              if (batchMatches) ...{
+                'battery_pct': _watchBatteryPct,
+                'on_body': _watchOnBody,
+                'last_hr_ts_ms': _lastHrTsMs,
+                'last_imu_ts_ms': _lastImuTsMs,
+              },
             }..removeWhere((_, value) => value == null))
           : {'connected': false},
     };
-  }
-
-  /// 하트비트 watch.device_id 와 같은 워치의 버전만 싣는다. 배치를 아직 못 받았으면 생략한다.
-  Future<String?> _watchAppVersion() async {
-    final deviceId = _watchDeviceId;
-    if (deviceId == null) return null;
-    return _deviceStatusLocalDataSource.watchAppVersion(deviceId);
   }
 
   static int _max(int? current, int next) =>

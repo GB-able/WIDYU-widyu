@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/bot_nav.dart';
-import 'package:widyu/core/ui/widget/custom_app_bar.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/feature/album/calendar/calendar_tab_view.dart';
-import 'package:widyu/feature/album/feed/feed_tab_view.dart';
-import 'package:widyu/feature/album/photo/photo_tab_view.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/bot_nav.dart';
+import 'package:widu/core/ui/widget/custom_app_bar.dart';
+import 'package:widu/core/ui/widget/network_guard.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/feature/album/calendar/calendar_tab_view.dart';
+import 'package:widu/feature/album/feed/feed_tab_view.dart';
+import 'package:widu/feature/album/photo/photo_tab_view.dart';
+import 'package:widu/feature/notification/notification_bell.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 class AlbumScreen extends ConsumerStatefulWidget {
   const AlbumScreen({super.key});
@@ -45,60 +48,54 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(
+      appBar: const CustomAppBar(
         canBack: false,
         title: '앨범 위듀',
         actions: [
-          GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () => context.push(AppRoute.notification.path),
-            child: WiduIcon(
-              icon: Assets.icons.ic22Notification,
-              width: 22,
-              color: MyColor.grey600,
-            ),
-          ),
+          NotificationBell(color: MyColor.grey600),
         ],
       ),
-      body: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.only(
-              bottom: BotNav.height + MediaQuery.of(context).padding.bottom),
-          child: Column(
-            children: [
-              TabBar(
-                controller: _tabController,
-                indicator: const BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: MyColor.primary, width: 3),
+      body: NetworkGuard(
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.only(
+                bottom: BotNav.height + MediaQuery.of(context).padding.bottom),
+            child: Column(
+              children: [
+                TabBar(
+                  controller: _tabController,
+                  indicator: const BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: MyColor.primary, width: 3),
+                    ),
+                  ),
+                  indicatorSize: TabBarIndicatorSize.label,
+                  labelColor: MyColor.primary,
+                  unselectedLabelColor: MyColor.grey500,
+                  labelStyle: MyTypo.tab,
+                  unselectedLabelStyle: MyTypo.tab,
+                  tabs: const [
+                    Tab(text: '피드'),
+                    Tab(text: '앨범'),
+                    Tab(text: '캘린더'),
+                  ],
+                  overlayColor: WidgetStateProperty.all(MyColor.grey100),
+                  dividerColor: Colors.transparent,
+                  dividerHeight: 0,
+                ),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: const [
+                      _KeepAlive(child: FeedTabView()),
+                      _KeepAlive(child: PhotoTabView()),
+                      _KeepAlive(child: CalendarTabView()),
+                    ],
                   ),
                 ),
-                indicatorSize: TabBarIndicatorSize.label,
-                labelColor: MyColor.primary,
-                unselectedLabelColor: MyColor.grey500,
-                labelStyle: MyTypo.tab,
-                unselectedLabelStyle: MyTypo.tab,
-                tabs: const [
-                  Tab(text: '피드'),
-                  Tab(text: '앨범'),
-                  Tab(text: '캘린더'),
-                ],
-                overlayColor: WidgetStateProperty.all(MyColor.grey100),
-                dividerColor: Colors.transparent,
-                dividerHeight: 0,
-              ),
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: const [
-                    _KeepAlive(child: FeedTabView()),
-                    _KeepAlive(child: PhotoTabView()),
-                    _KeepAlive(child: CalendarTabView()),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -113,7 +110,10 @@ class _AlbumScreenState extends ConsumerState<AlbumScreen>
           color: MyColor.primary,
           child: InkWell(
             borderRadius: BorderRadius.circular(24),
-            onTap: () => context.push(AppRoute.selectPhoto.path),
+            onTap: () {
+              Analytics.track('upload_started', taskNo: 7);
+              context.push(AppRoute.selectPhoto.path);
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 12,

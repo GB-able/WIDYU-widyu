@@ -4,27 +4,27 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:table_calendar/table_calendar.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/goal/hospital/daily_health_schedule.dart';
-import 'package:widyu/core/model/goal/monthly/daily_medicine_schedule.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/bot_nav.dart';
-import 'package:widyu/core/ui/widget/custom_app_bar.dart';
-import 'package:widyu/core/ui/widget/medication_reward_dialog.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/core/ui/widget/widyu_text_button.dart';
-import 'package:widyu/core/util/extension/date_extension.dart';
-import 'package:widyu/core/util/medication_verification_launcher.dart';
-import 'package:widyu/feature/goal/monthly/monthly_goal_ui_state.dart';
-import 'package:widyu/feature/goal/monthly/monthly_goal_view_model.dart';
-import 'package:widyu/feature/goal/widget/health_timeline_card.dart';
-import 'package:widyu/feature/goal/widget/medicine_timeline_card.dart';
-import 'package:widyu/feature/goal/widget/walk_donut_card.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/goal/hospital/daily_health_schedule.dart';
+import 'package:widu/core/model/goal/monthly/daily_medicine_schedule.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/bot_nav.dart';
+import 'package:widu/core/ui/widget/custom_app_bar.dart';
+import 'package:widu/core/ui/widget/medication_reward_dialog.dart';
+import 'package:widu/core/ui/widget/network_guard.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
+import 'package:widu/core/util/extension/date_extension.dart';
+import 'package:widu/core/util/medication_verification_launcher.dart';
+import 'package:widu/feature/goal/monthly/monthly_goal_ui_state.dart';
+import 'package:widu/feature/goal/monthly/monthly_goal_view_model.dart';
+import 'package:widu/feature/goal/widget/health_timeline_card.dart';
+import 'package:widu/feature/goal/widget/medicine_timeline_card.dart';
+import 'package:widu/feature/goal/widget/walk_donut_card.dart';
+import 'package:widu/feature/notification/notification_bell.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 part 'widget/monthly_calendar.dart';
 part 'widget/monthly_goal_day_view.dart';
@@ -131,6 +131,7 @@ class _MonthlyGoalScreenState extends ConsumerState<MonthlyGoalScreen>
       context,
       schedule.medicineScheduleId,
       date,
+      entry: 'goal_tab',
       doseCount: schedule.totalCount,
     );
     if (result == null || !mounted) return;
@@ -150,105 +151,99 @@ class _MonthlyGoalScreenState extends ConsumerState<MonthlyGoalScreen>
 
     return Scaffold(
       backgroundColor: MyColor.white,
-      appBar: CustomAppBar(
+      appBar: const CustomAppBar(
         title: '월간 목표',
         actions: [
-          GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () => context.push(AppRoute.notification.path),
-            child: WiduIcon(
-              icon: Assets.icons.ic22Notification,
-              width: 22,
-              color: MyColor.grey600,
-            ),
-          ),
+          NotificationBell(color: MyColor.grey600),
         ],
       ),
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onVerticalDragUpdate: (details) =>
-                    _applyShrinkDelta(-details.delta.dy),
-                onVerticalDragEnd: (details) =>
-                    _snap(velocity: -(details.primaryVelocity ?? 0)),
-                child: Consumer(
-                  builder: (context, ref, _) {
-                    final calendar = ref.watch(
-                      monthlyGoalViewModelProvider.select(
-                        (s) => (
-                          s.today,
-                          s.focusedMonth,
-                          s.selectedDay,
-                          s.healthDays,
-                          s.firstMonth,
-                          s.lastMonth,
+      body: NetworkGuard(
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onVerticalDragUpdate: (details) =>
+                      _applyShrinkDelta(-details.delta.dy),
+                  onVerticalDragEnd: (details) =>
+                      _snap(velocity: -(details.primaryVelocity ?? 0)),
+                  child: Consumer(
+                    builder: (context, ref, _) {
+                      final calendar = ref.watch(
+                        monthlyGoalViewModelProvider.select(
+                          (s) => (
+                            s.today,
+                            s.focusedMonth,
+                            s.selectedDay,
+                            s.healthDays,
+                            s.firstMonth,
+                            s.lastMonth,
+                          ),
                         ),
-                      ),
-                    );
-                    return AnimatedBuilder(
-                      animation: _shrink,
-                      builder: (context, _) => _MonthlyCalendar(
-                        today: calendar.$1,
-                        focusedMonth: calendar.$2,
-                        selectedDay: calendar.$3,
-                        healthDays: calendar.$4,
-                        firstMonth: calendar.$5,
-                        lastMonth: calendar.$6,
-                        shrink: _shrink.value,
-                        onMonthChanged: _changeMonth,
-                        onSelectDay: viewModel.selectDay,
-                      ),
-                    );
-                  },
+                      );
+                      return AnimatedBuilder(
+                        animation: _shrink,
+                        builder: (context, _) => _MonthlyCalendar(
+                          today: calendar.$1,
+                          focusedMonth: calendar.$2,
+                          selectedDay: calendar.$3,
+                          healthDays: calendar.$4,
+                          firstMonth: calendar.$5,
+                          lastMonth: calendar.$6,
+                          shrink: _shrink.value,
+                          onMonthChanged: _changeMonth,
+                          onSelectDay: viewModel.selectDay,
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              Expanded(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: _handleScroll,
-                  child: _MonthlyGoalDayView(
-                    physics: _CalendarFirstScrollPhysics(
-                      consume: _consumeScroll,
-                      holdFling: () => _isShrinkMidway,
+                Expanded(
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _handleScroll,
+                    child: _MonthlyGoalDayView(
+                      physics: _CalendarFirstScrollPhysics(
+                        consume: _consumeScroll,
+                        holdFling: () => _isShrinkMidway,
+                      ),
+                      bottomInset: bottomInset,
+                      onRetry: viewModel.retry,
+                      onVerify: _verify,
+                      onFindRoute: viewModel.findRoute,
                     ),
-                    bottomInset: bottomInset,
-                    onRetry: viewModel.retry,
-                    onVerify: _verify,
-                    onFindRoute: viewModel.findRoute,
                   ),
                 ),
-              ),
-            ],
-          ),
-          // 오늘이 아닌 날을 고르거나 다른 달을 보고 있으면 오늘로 돌아가는 버튼을 띄운다.
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: bottomInset + 16,
-            child: Consumer(
-              builder: (context, ref, child) {
-                final visible = ref.watch(
-                  monthlyGoalViewModelProvider.select(
-                    (s) =>
-                        !s.selectedDay.isSameDay(s.today) ||
-                        !s.focusedMonth.isSameMonth(s.today),
-                  ),
-                );
-                return IgnorePointer(
-                  ignoring: !visible,
-                  child: AnimatedOpacity(
-                    opacity: visible ? 1 : 0,
-                    duration: _snapDuration,
-                    child: child,
-                  ),
-                );
-              },
-              child: Center(child: _BackToTodayButton(onTap: _goToday)),
+              ],
             ),
-          ),
-        ],
+            // 오늘이 아닌 날을 고르거나 다른 달을 보고 있으면 오늘로 돌아가는 버튼을 띄운다.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: bottomInset + 16,
+              child: Consumer(
+                builder: (context, ref, child) {
+                  final visible = ref.watch(
+                    monthlyGoalViewModelProvider.select(
+                      (s) =>
+                          !s.selectedDay.isSameDay(s.today) ||
+                          !s.focusedMonth.isSameMonth(s.today),
+                    ),
+                  );
+                  return IgnorePointer(
+                    ignoring: !visible,
+                    child: AnimatedOpacity(
+                      opacity: visible ? 1 : 0,
+                      duration: _snapDuration,
+                      child: child,
+                    ),
+                  );
+                },
+                child: Center(child: _BackToTodayButton(onTap: _goToday)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

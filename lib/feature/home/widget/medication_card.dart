@@ -166,7 +166,7 @@ class _MedicationCard extends StatelessWidget {
                 if (_showCameraButton)
                   Material(
                     type: MaterialType.transparency,
-                    child: WidyuTextButton(
+                    child: WiduTextButton(
                       onTap: onCameraTap,
                       text: '카메라',
                     ),

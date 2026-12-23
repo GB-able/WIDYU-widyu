@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/model/album/comment.dart';
+import 'package:widu/core/model/album/comment.dart';
 
 void main() {
   test('author 객체 형태를 파싱한다', () {

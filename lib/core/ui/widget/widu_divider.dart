@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/colors.dart';
 
-class WidyuDivider extends StatelessWidget {
+class WiduDivider extends StatelessWidget {
   final double height;
 
-  const WidyuDivider({super.key, this.height = 10});
+  const WiduDivider({super.key, this.height = 10});
 
   @override
   Widget build(BuildContext context) {

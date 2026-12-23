@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:widyu/core/model/permission/permission_recovery_prompt.dart';
-import 'package:widyu/core/model/permission/permission_type.dart';
-import 'package:widyu/core/ui/widget/permission_recovery_dialog.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/model/permission/permission_recovery_prompt.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/ui/widget/permission_recovery_dialog.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 extension PermissionTypeDisplay on PermissionType {
   String get title => switch (this) {
@@ -30,7 +30,7 @@ extension PermissionTypeDisplay on PermissionType {
   SvgGenImage get icon => switch (this) {
         PermissionType.notification => Assets.icons.ic18Notification,
         PermissionType.alarm => Assets.icons.ic18Alarm,
-        PermissionType.overlay => Assets.icons.ic18Alarm,
+        PermissionType.overlay => Assets.icons.ic18Layer,
         PermissionType.id => Assets.icons.ic18Profile,
         PermissionType.phone => Assets.icons.ic18Phone,
         PermissionType.location => Assets.icons.ic18Location,

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/model/home/medication_status.dart';
-import 'package:widyu/core/model/home/senior_card.dart';
+import 'package:widu/core/model/home/medication_status.dart';
+import 'package:widu/core/model/home/senior_card.dart';
 
 MedicationDoseStatus _dose(String time, {required bool taken}) =>
     MedicationDoseStatus(doseTime: time, taken: taken);

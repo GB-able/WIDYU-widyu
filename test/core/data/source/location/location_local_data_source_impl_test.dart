@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geolocator_android/geolocator_android.dart';
-import 'package:widyu/core/data/source/location/location_local_data_source_impl.dart';
+import 'package:widu/core/data/source/location/location_local_data_source_impl.dart';
 
 Position _position({
   required bool hasSpeed,

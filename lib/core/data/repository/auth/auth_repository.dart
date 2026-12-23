@@ -1,4 +1,4 @@
-import 'package:widyu/core/model/api/api_result.dart';
+import 'package:widu/core/model/api/api_result.dart';
 
 abstract class AuthRepository {
   Future<ApiResult<void>> login(String inviteCode, String phoneNumber);

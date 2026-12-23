@@ -4,16 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/custom_dialog.dart';
-import 'package:widyu/core/ui/widget/custom_loading_widget.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/core/ui/widget/widyu_text_button.dart';
-import 'package:widyu/core/util/extension/int_extension.dart';
-import 'package:widyu/feature/album/select_photo/select_photo_view_model.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/custom_dialog.dart';
+import 'package:widu/core/ui/widget/custom_loading_widget.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
+import 'package:widu/core/util/extension/int_extension.dart';
+import 'package:widu/feature/album/select_photo/select_photo_view_model.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 part 'widget/permission_denied_widget.dart';
 part 'widget/photo_grid.dart';
@@ -57,12 +58,18 @@ class SelectPhotoScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               child: uiState.photoPermission == null ||
                       uiState.hasPhotoPermission
-                  ? WidyuTextButton(
+                  ? WiduTextButton(
                       // 누르는 순간의 선택 목록을 넘긴다.
-                      onTap: () => context.push(
-                        AppRoute.managePost.path,
-                        extra: ref.read(selectPhotoViewModelProvider).selected,
-                      ),
+                      onTap: () {
+                        final selected =
+                            ref.read(selectPhotoViewModelProvider).selected;
+                        Analytics.track('photo_selected', taskNo: 7, props: {
+                          'count': selected.length,
+                          'has_video':
+                              selected.any((e) => e.type == AssetType.video),
+                        });
+                        context.push(AppRoute.managePost.path, extra: selected);
+                      },
                       text: '게시글 작성하기',
                       enable: uiState.selected.isNotEmpty,
                     )
@@ -70,7 +77,7 @@ class SelectPhotoScreen extends ConsumerWidget {
                       spacing: 8,
                       children: [
                         GestureDetector(
-                          onTap: () => context.pop(),
+                          onTap: () => cancelPhotoUpload(context),
                           child: Container(
                             width: double.infinity,
                             height: 40,
@@ -85,7 +92,7 @@ class SelectPhotoScreen extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        WidyuTextButton(
+                        WiduTextButton(
                           onTap: () => viewModel.requestAlbumPermission(),
                           text: '설정에서 권한 허용하기',
                         ),
@@ -97,4 +104,14 @@ class SelectPhotoScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 사진 고르기를 그만두고 닫는다. 닫기 버튼·「나중에 하기」·시스템 뒤로 가기가 함께 쓴다.
+void cancelPhotoUpload(BuildContext context) {
+  Analytics.track(
+    'upload_cancelled',
+    taskNo: 7,
+    props: {'at_screen': 'select_photo'},
+  );
+  context.pop();
 }

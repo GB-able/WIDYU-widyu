@@ -7,10 +7,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.wear.compose.material.CircularProgressIndicator
-import com.widucorp.widu.presentation.theme.WidyuTheme
+import com.widucorp.widu.presentation.theme.WiduTheme
 
 @Composable
-fun WidyuLoadingIndicator() {
+fun WiduLoadingIndicator() {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
@@ -21,8 +21,8 @@ fun WidyuLoadingIndicator() {
 
 @Preview(showBackground = true)
 @Composable
-private fun WidyuLoadingIndicatorPreview() {
-    WidyuTheme {
-        WidyuLoadingIndicator()
+private fun WiduLoadingIndicatorPreview() {
+    WiduTheme {
+        WiduLoadingIndicator()
     }
 }

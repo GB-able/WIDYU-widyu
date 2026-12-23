@@ -6,14 +6,15 @@ import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 import 'package:video_player/video_player.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/custom_app_bar.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/core/ui/widget/widyu_text_button.dart';
-import 'package:widyu/feature/album/select_photo/select_photo_view_model.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/custom_app_bar.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
+import 'package:widu/feature/album/select_photo/select_photo_view_model.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 part 'widget/image_preview.dart';
 part 'widget/video_preview.dart';
@@ -49,9 +50,18 @@ class _PhotoPreviewScreenState extends ConsumerState<PhotoPreviewScreen> {
   }
 
   void _onWritePost() {
+    final selected = ref.read(selectPhotoViewModelProvider).selected;
+    Analytics.track(
+      'photo_selected',
+      taskNo: 7,
+      props: {
+        'count': selected.length,
+        'has_video': selected.any((e) => e.type == AssetType.video),
+      },
+    );
     context.push(
       AppRoute.managePost.path,
-      extra: ref.read(selectPhotoViewModelProvider).selected,
+      extra: selected,
     );
   }
 
@@ -152,7 +162,7 @@ class _PhotoPreviewScreenState extends ConsumerState<PhotoPreviewScreen> {
             ),
             Container(
               padding: const EdgeInsets.all(16),
-              child: WidyuTextButton(
+              child: WiduTextButton(
                 onTap: _onWritePost,
                 text: '게시글 작성하기',
                 enable: uiState.selected.isNotEmpty,

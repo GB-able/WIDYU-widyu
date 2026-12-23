@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/gen/fonts.gen.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/gen/fonts.gen.dart';
 
 class MyTheme {
   static final myTheme = ThemeData(

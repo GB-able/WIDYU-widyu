@@ -45,7 +45,7 @@ class _PhotoHeader extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         GestureDetector(
-          onTap: () => context.pop(),
+          onTap: () => cancelPhotoUpload(context),
           child: WiduIcon(
             icon: Assets.icons.ic24Close,
             width: 24,

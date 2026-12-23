@@ -4,11 +4,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/util/permission_manager.dart';
-import 'package:widyu/core/util/settings_return_controller.dart';
-import 'package:widyu/core/util/show_toast.dart';
-import 'package:widyu/feature/album/select_photo/select_photo_ui_state.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/util/permission_manager.dart';
+import 'package:widu/core/util/settings_return_controller.dart';
+import 'package:widu/core/util/show_toast.dart';
+import 'package:widu/feature/album/select_photo/select_photo_ui_state.dart';
 
 part 'select_photo_view_model.g.dart';
 
@@ -95,6 +96,11 @@ class SelectPhotoViewModel extends _$SelectPhotoViewModel {
     final result = await permission;
     if (!ref.mounted) return;
     state = state.copyWith(photoPermission: result);
+    Analytics.track(
+      'photo_permission_result',
+      taskNo: 7,
+      props: {'granted': state.hasPhotoPermission},
+    );
     if (state.hasPhotoPermission) await _loadAssets(state.filter);
   }
 

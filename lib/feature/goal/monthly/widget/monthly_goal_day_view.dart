@@ -228,7 +228,7 @@ class _DayError extends StatelessWidget {
           ),
           SizedBox(
             width: 160,
-            child: WidyuTextButton(text: '다시 시도', onTap: onRetry),
+            child: WiduTextButton(text: '다시 시도', onTap: onRetry),
           ),
         ],
       ),

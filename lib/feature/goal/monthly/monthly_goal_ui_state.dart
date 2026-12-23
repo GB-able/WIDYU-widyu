@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:widyu/core/model/goal/hospital/daily_health_schedule.dart';
-import 'package:widyu/core/model/goal/monthly/daily_medicine_schedule.dart';
-import 'package:widyu/core/model/goal/monthly/walk_daily.dart';
+import 'package:widu/core/model/goal/hospital/daily_health_schedule.dart';
+import 'package:widu/core/model/goal/monthly/daily_medicine_schedule.dart';
+import 'package:widu/core/model/goal/monthly/walk_daily.dart';
 
 part 'monthly_goal_ui_state.freezed.dart';
 

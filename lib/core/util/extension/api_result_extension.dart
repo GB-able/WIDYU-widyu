@@ -1,6 +1,6 @@
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/api/api_response.dart';
-import 'package:widyu/core/model/api/api_result.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/api/api_response.dart';
+import 'package:widu/core/model/api/api_result.dart';
 
 extension ApiResponseHandler<T> on Future<ApiResponse<T>> {
   Future<ApiResult<T>> toApiResult() async {

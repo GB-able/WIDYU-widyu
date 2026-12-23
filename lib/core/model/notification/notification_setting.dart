@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:widyu/core/model/notification/notification_group.dart';
+import 'package:widu/core/model/notification/notification_group.dart';
 
 part 'notification_setting.freezed.dart';
 part 'notification_setting.g.dart';

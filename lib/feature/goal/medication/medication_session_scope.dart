@@ -7,19 +7,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/data/repository/goal/medication_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
-import 'package:widyu/core/model/permission/permission_recovery_prompt.dart';
-import 'package:widyu/core/model/permission/permission_type.dart';
-import 'package:widyu/core/notification/local_notification_manager.dart';
-import 'package:widyu/core/notification/medication_push_manager.dart';
-import 'package:widyu/core/ui/widget/medication_reward_dialog.dart';
-import 'package:widyu/core/ui/widget/permission_recovery_dialog.dart';
-import 'package:widyu/core/util/permission_manager.dart';
-import 'package:widyu/feature/goal/medication/medication_ringing_screen.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/data/repository/goal/medication_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/goal/medication/medication_point_result.dart';
+import 'package:widu/core/model/permission/permission_recovery_prompt.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/notification/local_notification_manager.dart';
+import 'package:widu/core/notification/medication_push_manager.dart';
+import 'package:widu/core/ui/widget/medication_reward_dialog.dart';
+import 'package:widu/core/ui/widget/permission_recovery_dialog.dart';
+import 'package:widu/core/util/permission_manager.dart';
+import 'package:widu/feature/goal/medication/medication_ringing_screen.dart';
 
 class MedicationSessionScope extends ConsumerStatefulWidget {
   const MedicationSessionScope({super.key, required this.child});
@@ -164,7 +165,7 @@ class _MedicationSessionScopeState extends ConsumerState<MedicationSessionScope>
 
   void onMessage(RemoteMessage message) {
     if (!MedicationPushManager.isMedicationChange(message)) return;
-    WiduLog.data.i('약 복용 일정 변경 푸시 수신');
+    WiduLog.data.d('약 복용 일정 변경 푸시 수신');
     WiduLog.data.t(() => '약 복용 푸시 data: ${message.data}');
     unawaited(repository.syncAlarmSchedule());
   }
@@ -216,6 +217,8 @@ class _MedicationSessionScopeState extends ConsumerState<MedicationSessionScope>
         alarmActionBusy = false;
       });
       if (verify) {
+        Analytics.track('medication_verify_started',
+            taskNo: 3, props: {'entry': 'alarm'});
         final result = await context.push<MedicationPointResult>(
             AppRoute.medicationCamera.path,
             extra: group);
@@ -259,6 +262,8 @@ class _MedicationSessionScopeState extends ConsumerState<MedicationSessionScope>
       final group = Map<String, dynamic>.from(launch['group'] as Map);
       unawaited(repository.stopAlarm(group['groupId'] as String));
       if (!mounted) return;
+      Analytics.track('medication_verify_started',
+          taskNo: 3, props: {'entry': 'alarm'});
       final result = await context.push<MedicationPointResult>(
           AppRoute.medicationCamera.path,
           extra: launch['group']);

@@ -14,6 +14,7 @@
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <uses-feature android:name="android.hardware.type.watch" />
 
@@ -26,6 +27,10 @@
         android:theme="@android:style/Theme.DeviceDefault">
         <meta-data
             android:name="com.google.android.wearable.standalone"
+            android:value="false" />
+        <!-- Crashlytics 수집 기본값은 끔. release에서만 코드가 켠다(debug·profile 첫 실행에도 보내지 않도록). -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
             android:value="false" />
         <activity
             android:name=".presentation.MainActivity"

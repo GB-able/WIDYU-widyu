@@ -4,22 +4,22 @@ import 'package:fake_async/fake_async.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/goal/goal_repository.dart';
-import 'package:widyu/core/data/repository/goal/medication_repository.dart';
-import 'package:widyu/core/data/repository/goal/walk_repository.dart';
-import 'package:widyu/core/data/repository/point/point_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/goal/goal_home_response.dart';
-import 'package:widyu/core/model/goal/medication/medication.dart';
-import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
-import 'package:widyu/core/model/goal/walk/walk.dart';
-import 'package:widyu/core/util/extension/walk_extension.dart';
-import 'package:widyu/core/util/refresh_signals.dart';
-import 'package:widyu/core/util/walk_tracker.dart';
-import 'package:widyu/feature/goal/main/goal_ui_event.dart';
-import 'package:widyu/feature/goal/main/goal_ui_state.dart';
-import 'package:widyu/feature/goal/main/goal_view_model.dart';
+import 'package:widu/core/data/repository/goal/goal_repository.dart';
+import 'package:widu/core/data/repository/goal/medication_repository.dart';
+import 'package:widu/core/data/repository/goal/walk_repository.dart';
+import 'package:widu/core/data/repository/point/point_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/goal/goal_home_response.dart';
+import 'package:widu/core/model/goal/medication/medication.dart';
+import 'package:widu/core/model/goal/medication/medication_point_result.dart';
+import 'package:widu/core/model/goal/walk/walk.dart';
+import 'package:widu/core/util/extension/walk_extension.dart';
+import 'package:widu/core/util/refresh_signals.dart';
+import 'package:widu/core/util/walk_tracker.dart';
+import 'package:widu/feature/goal/main/goal_ui_event.dart';
+import 'package:widu/feature/goal/main/goal_ui_state.dart';
+import 'package:widu/feature/goal/main/goal_view_model.dart';
 
 class _Goal extends Fake implements GoalRepository {
   ApiResult<GoalHomeResponse> home = const ApiResult.success(

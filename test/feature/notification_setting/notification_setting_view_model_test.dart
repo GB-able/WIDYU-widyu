@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/notification/notification_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/notification/notification_group.dart';
-import 'package:widyu/core/model/notification/notification_setting.dart';
-import 'package:widyu/feature/notification_setting/notification_setting_ui_event.dart';
-import 'package:widyu/feature/notification_setting/notification_setting_view_model.dart';
+import 'package:widu/core/data/repository/notification/notification_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/notification/notification_group.dart';
+import 'package:widu/core/model/notification/notification_setting.dart';
+import 'package:widu/feature/notification_setting/notification_setting_ui_event.dart';
+import 'package:widu/feature/notification_setting/notification_setting_view_model.dart';
 
 class _Repository extends Fake implements NotificationRepository {
   final pending = Completer<ApiResult<List<NotificationSetting>>>();

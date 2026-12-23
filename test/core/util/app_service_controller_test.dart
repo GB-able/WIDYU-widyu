@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/model/location/location_service_state.dart';
-import 'package:widyu/core/util/app_service_controller.dart';
+import 'package:widu/core/model/location/location_service_state.dart';
+import 'package:widu/core/util/app_service_controller.dart';
 
 LocationServiceState state({required bool gps, required bool alwaysAllowed}) =>
     LocationServiceState(

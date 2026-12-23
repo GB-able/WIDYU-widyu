@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
 
 class CommentEditField extends StatelessWidget {
   const CommentEditField({

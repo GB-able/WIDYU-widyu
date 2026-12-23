@@ -4,14 +4,14 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/permission/permission_recovery_prompt.dart';
-import 'package:widyu/core/model/permission/permission_type.dart';
-import 'package:widyu/core/util/permission_manager.dart';
-import 'package:widyu/core/util/permission_recovery_controller.dart';
-import 'package:widyu/core/util/settings_return_controller.dart';
-import 'package:widyu/feature/permission/permission_ui_event.dart';
-import 'package:widyu/feature/permission/permission_view_model.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/permission/permission_recovery_prompt.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/util/permission_manager.dart';
+import 'package:widu/core/util/permission_recovery_controller.dart';
+import 'package:widu/core/util/settings_return_controller.dart';
+import 'package:widu/feature/permission/permission_ui_event.dart';
+import 'package:widu/feature/permission/permission_view_model.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -57,7 +57,7 @@ void main() {
   ) async =>
       PermissionRecoveryAction.cancel;
 
-  test('전체 권한 목록은 유지하고 최초 요청은 알림, 알람, 다른 앱 위에 표시, 위치 순서로 한정한다', () async {
+  test('전체 권한 목록은 유지하고 최초 요청은 알림, 알람, 위치 순서로 한정한다', () async {
     final requested = <PermissionType>[];
     final statuses = <PermissionType>[];
     final (_, viewModel, events) = start(
@@ -73,7 +73,8 @@ void main() {
       ),
     );
 
-    await viewModel.requestPermissions(showPrompt: cancelPrompt);
+    await viewModel.requestPermissions(
+        showPrompt: cancelPrompt, showOverlayNotice: () async => false);
     await Future<void>.delayed(Duration.zero);
 
     expect(
@@ -81,12 +82,15 @@ void main() {
         ...PermissionViewModel.requiredPermissions,
         ...PermissionViewModel.optionalPermissions,
       },
-      PermissionType.values.where((type) => Platform.isAndroid || type != PermissionType.overlay).toSet(),
+      PermissionType.values
+          .where((type) =>
+              Platform.isAndroid ||
+              (type != PermissionType.overlay && type != PermissionType.phone))
+          .toSet(),
     );
     const initial = [
       PermissionType.notification,
       PermissionType.alarm,
-      PermissionType.overlay,
       PermissionType.location,
     ];
     expect(requested, initial);
@@ -107,6 +111,7 @@ void main() {
 
     final request = viewModel.requestPermissions(
       showPrompt: (_, __) => prompt.future,
+      showOverlayNotice: () async => false,
     );
     await Future<void>.delayed(Duration.zero);
     expect(events.whereType<NavigateToNext>(), isEmpty);
@@ -116,7 +121,8 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(events.whereType<NavigateToNext>(), hasLength(1));
 
-    await viewModel.requestPermissions(showPrompt: cancelPrompt);
+    await viewModel.requestPermissions(
+        showPrompt: cancelPrompt, showOverlayNotice: () async => false);
     expect(events.whereType<NavigateToNext>(), hasLength(1));
   });
 
@@ -131,6 +137,7 @@ void main() {
 
     final request = viewModel.requestPermissions(
       showPrompt: (_, __) => prompt.future,
+      showOverlayNotice: () async => false,
     );
     await Future<void>.delayed(Duration.zero);
     container.dispose();

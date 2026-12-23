@@ -25,7 +25,7 @@ val Pretendard =
     )
 
 @Immutable
-data class WidyuTextStyle(
+data class WiduTextStyle(
     val fontFamily: FontFamily = Pretendard,
     val fontWeight: FontWeight = FontWeight.Medium,
     val fontSize: Dp = Dp.Unspecified,
@@ -48,63 +48,63 @@ data class WidyuTextStyle(
 
     companion object {
         @Stable
-        val Default = WidyuTextStyle()
+        val Default = WiduTextStyle()
     }
 }
 
 @Immutable
-data class WidyuTypography(
-    val medium12: WidyuTextStyle =
-        WidyuTextStyle(
+data class WiduTypography(
+    val medium12: WiduTextStyle =
+        WiduTextStyle(
             fontFamily = Pretendard,
             fontWeight = FontWeight.W500,
             fontSize = 12.dp,
             lineHeight = 12.dp,
         ),
-    val medium16: WidyuTextStyle =
-        WidyuTextStyle(
+    val medium16: WiduTextStyle =
+        WiduTextStyle(
             fontFamily = Pretendard,
             fontWeight = FontWeight.W500,
             fontSize = 16.dp,
             lineHeight = 16.dp,
         ),
-    val medium8: WidyuTextStyle =
-        WidyuTextStyle(
+    val medium8: WiduTextStyle =
+        WiduTextStyle(
             fontFamily = Pretendard,
             fontWeight = FontWeight.W500,
             fontSize = 8.dp,
             lineHeight = 8.dp,
         ),
-    val semibold10: WidyuTextStyle =
-        WidyuTextStyle(
+    val semibold10: WiduTextStyle =
+        WiduTextStyle(
             fontFamily = Pretendard,
             fontWeight = FontWeight.W600,
             fontSize = 10.dp,
             lineHeight = 10.dp,
         ),
-    val semibold12: WidyuTextStyle =
-        WidyuTextStyle(
+    val semibold12: WiduTextStyle =
+        WiduTextStyle(
             fontFamily = Pretendard,
             fontWeight = FontWeight.W600,
             fontSize = 12.dp,
             lineHeight = 12.dp,
         ),
-    val semibold16: WidyuTextStyle =
-        WidyuTextStyle(
+    val semibold16: WiduTextStyle =
+        WiduTextStyle(
             fontFamily = Pretendard,
             fontWeight = FontWeight.W600,
             fontSize = 16.dp,
             lineHeight = 16.dp,
         ),
-    val bold20: WidyuTextStyle =
-        WidyuTextStyle(
+    val bold20: WiduTextStyle =
+        WiduTextStyle(
             fontFamily = Pretendard,
             fontWeight = FontWeight.W700,
             fontSize = 20.dp,
             lineHeight = 20.dp,
         ),
-    val bold32: WidyuTextStyle =
-        WidyuTextStyle(
+    val bold32: WiduTextStyle =
+        WiduTextStyle(
             fontFamily = Pretendard,
             fontWeight = FontWeight.W700,
             fontSize = 32.dp,
@@ -112,4 +112,4 @@ data class WidyuTypography(
         ),
 )
 
-val LocalWidyuTypography = staticCompositionLocalOf { WidyuTypography() }
+val LocalWiduTypography = staticCompositionLocalOf { WiduTypography() }

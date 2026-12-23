@@ -1,8 +1,11 @@
-import 'package:widyu/core/data/source/auth/auth_local_data_source.dart';
-import 'package:widyu/core/network/token_manager.dart';
+import 'package:widu/core/data/source/auth/auth_local_data_source.dart';
+import 'package:widu/core/network/token_manager.dart';
 
 class AuthLocalDataSourceImpl implements AuthLocalDataSource {
-  final TokenManager _tokenManager = TokenManager();
+  AuthLocalDataSourceImpl({required TokenManager tokenManager})
+      : _tokenManager = tokenManager;
+
+  final TokenManager _tokenManager;
 
   @override
   Future<void> saveAuthentication(

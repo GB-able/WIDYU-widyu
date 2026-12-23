@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/util/extension/medication_extension.dart';
+import 'package:widu/core/util/extension/medication_extension.dart';
 
 void main() {
   test('자정을 넘는 알람도 전후 30분 그대로 인증할 수 있다', () {

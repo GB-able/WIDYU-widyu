@@ -12,26 +12,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/heartRate/heart_rate_status.dart';
-import 'package:widyu/core/model/home/medication_status.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/bot_nav.dart';
-import 'package:widyu/core/ui/widget/custom_network_image.dart';
-import 'package:widyu/core/ui/widget/medication_reward_dialog.dart';
-import 'package:widyu/core/ui/widget/ui_event_listener.dart';
-import 'package:widyu/core/ui/widget/wave_pulse_effect.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/core/ui/widget/widyu_permission_dialog.dart';
-import 'package:widyu/core/ui/widget/widyu_text_button.dart';
-import 'package:widyu/core/util/medication_verification_launcher.dart';
-import 'package:widyu/core/util/show_toast.dart';
-import 'package:widyu/feature/home/home_ui_event.dart';
-import 'package:widyu/feature/home/home_view_model.dart';
-import 'package:widyu/feature/permission/permission_ui_model.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/heartRate/heart_rate_status.dart';
+import 'package:widu/core/model/home/medication_status.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/bot_nav.dart';
+import 'package:widu/core/ui/widget/custom_network_image.dart';
+import 'package:widu/core/ui/widget/medication_reward_dialog.dart';
+import 'package:widu/core/ui/widget/network_guard.dart';
+import 'package:widu/core/ui/widget/ui_event_listener.dart';
+import 'package:widu/core/ui/widget/wave_pulse_effect.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/core/ui/widget/widu_permission_dialog.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
+import 'package:widu/core/util/medication_verification_launcher.dart';
+import 'package:widu/core/util/show_toast.dart';
+import 'package:widu/feature/home/home_ui_event.dart';
+import 'package:widu/feature/home/home_view_model.dart';
+import 'package:widu/feature/notification/notification_bell.dart';
+import 'package:widu/feature/permission/permission_ui_model.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 part 'widget/album_card.dart';
 part 'widget/carousel_card_shell.dart';
@@ -59,7 +62,7 @@ class HomeScreen extends ConsumerWidget {
   Future<void> _showBackgroundLocationNotice(
       BuildContext context, HomeViewModel viewModel) async {
     if (!_isCurrentRoute(context)) return;
-    final openSettings = await WidyuPermissionDialog.show(
+    final openSettings = await WiduPermissionDialog.show(
       context,
       description: _backgroundLocationNoticeDescription,
     );
@@ -75,7 +78,7 @@ class HomeScreen extends ConsumerWidget {
       DateTime? scheduledAt) async {
     final result = await openMedicationForSchedule(
         context, scheduleId, DateTime.now(),
-        doseCount: doseCount, scheduledAt: scheduledAt);
+        entry: 'home_card', doseCount: doseCount, scheduledAt: scheduledAt);
     if (result != null) viewModel.onMedicationVerified(result);
   }
 
@@ -149,100 +152,104 @@ class HomeScreen extends ConsumerWidget {
         backgroundColor: isInitialLoading ? MyColor.white : MyColor.grey100,
         extendBodyBehindAppBar: true,
         appBar: const _HomeAppBar(),
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final backgroundMinHeight = constraints.maxHeight -
-                _CarouselMenu.sheetHeightOf(context) +
-                _CarouselMenu.sheetRadius;
+        body: NetworkGuard(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final backgroundMinHeight = constraints.maxHeight -
+                  _CarouselMenu.sheetHeightOf(context) +
+                  _CarouselMenu.sheetRadius;
 
-            return Stack(
-              children: [
-                if (!isInitialLoading)
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: ConstrainedBox(
-                      constraints:
-                          BoxConstraints(minHeight: backgroundMinHeight),
-                      child: Assets.images.img375HomeBackground.image(
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
+              return Stack(
+                children: [
+                  if (!isInitialLoading)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: ConstrainedBox(
+                        constraints:
+                            BoxConstraints(minHeight: backgroundMinHeight),
+                        child: Assets.images.img375HomeBackground.image(
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                        ),
                       ),
                     ),
-                  ),
-                Padding(
-                  padding: EdgeInsets.only(
-                    top: Scaffold.of(context).appBarMaxHeight!,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: isInitialLoading
-                            ? const _HomeSkeleton()
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (notification == null)
-                                    const SizedBox(height: 28)
-                                  else ...[
-                                    _NotificationView(
-                                      id: notification.notificationId,
-                                      icon: notification.icon,
-                                      description: notification.description,
-                                      onTap: viewModel.markNotificationAsRead,
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: Scaffold.of(context).appBarMaxHeight!,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: isInitialLoading
+                              ? const _HomeSkeleton()
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (notification == null)
+                                      const SizedBox(height: 28)
+                                    else ...[
+                                      _NotificationView(
+                                        id: notification.notificationId,
+                                        icon: notification.icon,
+                                        description: notification.description,
+                                        onTap: viewModel.markNotificationAsRead,
+                                      ),
+                                      const SizedBox(height: 10),
+                                    ],
+                                    _HomeGreetingView(
+                                      isLoading: uiState.isUserLoading,
+                                      name: uiState.name,
                                     ),
-                                    const SizedBox(height: 10),
+                                    const SizedBox(height: 26),
+                                    _WatchDataView(
+                                      isLoading: uiState.isHeartRateLoading,
+                                      isWearing: uiState.isWearing,
+                                      heartRate: uiState.heartRate,
+                                      status: uiState.heartRateStatus,
+                                      measuredAt: uiState.measuredAt,
+                                      onHeartRateClick:
+                                          viewModel.fetchHeartRate,
+                                    ),
                                   ],
-                                  _HomeGreetingView(
-                                    isLoading: uiState.isUserLoading,
-                                    name: uiState.name,
-                                  ),
-                                  const SizedBox(height: 26),
-                                  _WatchDataView(
-                                    isLoading: uiState.isHeartRateLoading,
-                                    isWearing: uiState.isWearing,
-                                    heartRate: uiState.heartRate,
-                                    status: uiState.heartRateStatus,
-                                    measuredAt: uiState.measuredAt,
-                                    onHeartRateClick: viewModel.fetchHeartRate,
-                                  ),
-                                ],
+                                ),
+                        ),
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 24),
+                            child: _CarouselMenu(
+                              isInitialLoading: isInitialLoading,
+                              isLoading: isInitialLoading ||
+                                  uiState.isSeniorCardLoading,
+                              hasGoal: uiState.hasGoal,
+                              thumbanils: uiState.thumbnails,
+                              medicationStatus: uiState.medicationStatus,
+                              stepGoal: uiState.stepGoal,
+                              hasHealthSchedule: uiState.hasHealthSchedule,
+                              onCameraTap: () => viewModel.takeMedicationPhoto(
+                                showPrompt: (type, mode) =>
+                                    showPermissionRecoveryPrompt(
+                                        context, type, mode),
                               ),
-                      ),
-                      Flexible(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 24),
-                          child: _CarouselMenu(
-                            isInitialLoading: isInitialLoading,
-                            isLoading:
-                                isInitialLoading || uiState.isSeniorCardLoading,
-                            hasGoal: uiState.hasGoal,
-                            thumbanils: uiState.thumbnails,
-                            medicationStatus: uiState.medicationStatus,
-                            stepGoal: uiState.stepGoal,
-                            hasHealthSchedule: uiState.hasHealthSchedule,
-                            onCameraTap: () => viewModel.takeMedicationPhoto(
-                              showPrompt: (type, mode) =>
-                                  showPermissionRecoveryPrompt(
-                                      context, type, mode),
-                            ),
-                            onRouteTap: () => viewModel.openHealthScheduleRoute(
-                              showPrompt: (type, mode) =>
-                                  showPermissionRecoveryPrompt(
-                                      context, type, mode),
+                              onRouteTap: () =>
+                                  viewModel.openHealthScheduleRoute(
+                                showPrompt: (type, mode) =>
+                                    showPermissionRecoveryPrompt(
+                                        context, type, mode),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

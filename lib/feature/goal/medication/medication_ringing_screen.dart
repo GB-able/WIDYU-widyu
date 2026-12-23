@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/util/extension/medication_extension.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/util/extension/medication_extension.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 class MedicationRingingScreen extends StatefulWidget {
   const MedicationRingingScreen({

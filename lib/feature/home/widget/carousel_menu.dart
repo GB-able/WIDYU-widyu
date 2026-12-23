@@ -89,17 +89,32 @@ class _CarouselMenuState extends State<_CarouselMenu> {
     return switch (cards[_indexAt(page, cards.length)]) {
       _CarouselCard.medication => _MedicationCard(
           medicationStatus: widget.medicationStatus,
-          onCameraTap: widget.onCameraTap,
+          onCameraTap: () {
+            _trackCardTap(_CarouselCard.medication, 'camera');
+            widget.onCameraTap();
+          },
           isCentered: isCentered,
         ),
       _CarouselCard.healthSchedule => _HealthScheduleCard(
           isCentered: isCentered,
-          onRouteTap: widget.onRouteTap,
+          onRouteTap: () {
+            _trackCardTap(_CarouselCard.healthSchedule, 'route');
+            widget.onRouteTap();
+          },
         ),
       _CarouselCard.walking => _WalkingCard(stepGoal: widget.stepGoal),
-      _CarouselCard.album => _AlbumCard(thumbnails: widget.thumbanils),
+      _CarouselCard.album => _AlbumCard(
+          thumbnails: widget.thumbanils,
+          onOpen: () => _trackCardTap(_CarouselCard.album, 'album'),
+        ),
     };
   }
+
+  /// [action] 은 card(카드를 눌러 가운데로)·camera·route·album(카드 안 버튼).
+  void _trackCardTap(_CarouselCard card, String action) => Analytics.track(
+        'home_card_tapped',
+        props: {'card': card.name, 'action': action},
+      );
 
   @override
   void didChangeDependencies() {
@@ -210,11 +225,19 @@ class _CarouselMenuState extends State<_CarouselMenu> {
                         width: _carouselCardWidth,
                         height: _carouselCardMaxHeight,
                         child: GestureDetector(
-                          onTap: () => controller.animateToPage(
-                            index,
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeOut,
-                          ),
+                          onTap: () {
+                            if (!widget.isLoading) {
+                              _trackCardTap(
+                                cards[_indexAt(index, cards.length)],
+                                'card',
+                              );
+                            }
+                            controller.animateToPage(
+                              index,
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOut,
+                            );
+                          },
                           child: _cardAt(index, cards),
                         ),
                       ),
@@ -270,7 +293,7 @@ class _CarouselEmptyView extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           // const SizedBox(height: 20),
-          // WidyuTextButton(
+          // WiduTextButton(
           //   onTap: () => context.go(AppRoute.goal.path),
           //   text: '+   목표 추가하기',
           //   backgroundColor: MyColor.white,

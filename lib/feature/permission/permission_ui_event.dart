@@ -1,4 +1,4 @@
-import 'package:widyu/core/model/permission/permission_type.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
 
 sealed class PermissionUiEvent {
   const PermissionUiEvent();
@@ -22,4 +22,9 @@ class PermissionSettingsLaunchFailure extends PermissionUiEvent {
   final List<PermissionType> types;
 
   const PermissionSettingsLaunchFailure(this.types);
+}
+
+/// 다른 앱 위에 표시 안내를 거절했거나 설정에서 허용하지 않은 경우.
+class OverlayPermissionDenied extends PermissionUiEvent {
+  const OverlayPermissionDenied();
 }

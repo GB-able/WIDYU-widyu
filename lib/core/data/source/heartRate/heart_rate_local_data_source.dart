@@ -1,4 +1,4 @@
-import 'package:widyu/core/model/heartRate/heart_rate.dart';
+import 'package:widu/core/model/heartRate/heart_rate.dart';
 
 abstract class HeartRateLocalDataSource {
   Stream<HeartRate> getHeartRates();

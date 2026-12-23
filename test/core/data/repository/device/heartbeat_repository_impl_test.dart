@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/device/heartbeat_repository_impl.dart';
-import 'package:widyu/core/data/source/device/device_local_data_source.dart';
-import 'package:widyu/core/data/source/device/device_status_local_data_source.dart';
-import 'package:widyu/core/data/source/device/heartbeat_remote_data_source.dart';
-import 'package:widyu/core/data/source/sensor/sensor_batch_local_data_source.dart';
-import 'package:widyu/core/model/sensor/sensor_batch.dart';
-import 'package:widyu/core/model/sensor/sensor_config.dart';
-import 'package:widyu/core/model/sensor/sensor_message.dart';
+import 'package:widu/core/data/repository/device/heartbeat_repository_impl.dart';
+import 'package:widu/core/data/source/device/device_local_data_source.dart';
+import 'package:widu/core/data/source/device/device_status_local_data_source.dart';
+import 'package:widu/core/data/source/device/heartbeat_remote_data_source.dart';
+import 'package:widu/core/data/source/sensor/sensor_batch_local_data_source.dart';
+import 'package:widu/core/model/sensor/sensor_batch.dart';
+import 'package:widu/core/model/sensor/sensor_config.dart';
+import 'package:widu/core/model/sensor/sensor_message.dart';
 
 void main() {
   // 저장소 기본 주기와 같다.
@@ -70,9 +70,44 @@ void main() {
         'battery_pct': 71,
         'charging': false,
         'app_ver': '1.4.2',
+        'app_build': '42',
         'socket_connected': true,
         'location_permission': 'always',
         'queue_depth': 3,
+      });
+      repository.stop();
+    });
+  });
+
+  test('배치를 받기 전에도 연결된 워치의 기기 ID·버전을 싣는다', () {
+    fakeAsync((async) {
+      repository.start();
+      configs.add(const SensorConfig(collectionMode: 'research'));
+      async.flushMicrotasks();
+
+      expect(remote.sent.single['watch'], {
+        'connected': true,
+        'device_id': 'gw-test',
+        'app_ver': '1.4.1',
+        'app_build': '1000041',
+      });
+      repository.stop();
+    });
+  });
+
+  test('연결된 워치와 배치를 보낸 워치가 다르면 배치에서 얻은 값은 싣지 않는다', () {
+    fakeAsync((async) {
+      repository.start();
+      // 워치를 바꾸기 전 워치의 배치
+      sensorLocal.add(_batch(epochMs: 2000, battery: 60, deviceId: 'gw-old'));
+      configs.add(const SensorConfig(collectionMode: 'research'));
+      async.flushMicrotasks();
+
+      expect(remote.sent.single['watch'], {
+        'connected': true,
+        'device_id': 'gw-test',
+        'app_ver': '1.4.1',
+        'app_build': '1000041',
       });
       repository.stop();
     });
@@ -92,6 +127,7 @@ void main() {
         'device_id': 'gw-test',
         'battery_pct': 60,
         'app_ver': '1.4.1',
+        'app_build': '1000041',
         'on_body': true,
         // 기준점 시각 + 마지막 샘플까지의 경과(t0 + Σdt − 기준점) 20ms
         'last_imu_ts_ms': 2020,
@@ -101,9 +137,14 @@ void main() {
   });
 }
 
-SensorBatch _batch({required int epochMs, required int battery}) => SensorBatch(
+SensorBatch _batch({
+  required int epochMs,
+  required int battery,
+  String deviceId = 'gw-test',
+}) =>
+    SensorBatch(
       batchId: 'batch-$epochMs',
-      deviceId: 'gw-test',
+      deviceId: deviceId,
       sessionId: 'session-1',
       seq: 0,
       clock: ClockInfo(
@@ -162,7 +203,8 @@ class _Status implements DeviceStatusLocalDataSource {
       {'battery_pct': 71, 'charging': false};
 
   @override
-  Future<String> appVersion() async => '1.4.2';
+  Future<Map<String, dynamic>> appInfo() async =>
+      {'app_ver': '1.4.2', 'app_build': '42'};
 
   @override
   Future<String> locationPermission() async => 'always';
@@ -171,8 +213,9 @@ class _Status implements DeviceStatusLocalDataSource {
   Future<bool> watchConnected() async => connected;
 
   @override
-  Future<String?> watchAppVersion(String deviceId) async =>
-      deviceId == 'gw-test' ? '1.4.1' : null;
+  @override
+  Future<Map<String, dynamic>> watchAppInfo() async =>
+      {'device_id': 'gw-test', 'app_ver': '1.4.1', 'app_build': '1000041'};
 
   @override
   Stream<String> networkType() => const Stream.empty();

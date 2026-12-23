@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:widyu/core/data/repository/location/location_repository.dart';
-import 'package:widyu/core/data/source/auth/auth_local_data_source.dart';
-import 'package:widyu/core/data/source/device/device_local_data_source.dart';
-import 'package:widyu/core/data/source/location/location_local_data_source.dart';
-import 'package:widyu/core/data/source/location/location_remote_data_source.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/location/location_config.dart';
-import 'package:widyu/core/model/location/location_update_request.dart';
-import 'package:widyu/core/model/location/user_location.dart';
-import 'package:widyu/core/util/random_uuid.dart';
+import 'package:widu/core/data/repository/location/location_repository.dart';
+import 'package:widu/core/data/source/auth/auth_local_data_source.dart';
+import 'package:widu/core/data/source/device/device_local_data_source.dart';
+import 'package:widu/core/data/source/location/location_local_data_source.dart';
+import 'package:widu/core/data/source/location/location_remote_data_source.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/location/location_config.dart';
+import 'package:widu/core/model/location/location_update_request.dart';
+import 'package:widu/core/model/location/user_location.dart';
+import 'package:widu/core/util/random_uuid.dart';
 
 class LocationRepositoryImpl implements LocationRepository {
   LocationRepositoryImpl({

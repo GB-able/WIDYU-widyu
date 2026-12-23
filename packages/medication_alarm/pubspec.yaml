@@ -1,5 +1,5 @@
 name: medication_alarm
-description: Persistent native medication alarms for Widyu.
+description: Persistent native medication alarms for Widu.
 version: 0.1.0
 publish_to: none
 environment:

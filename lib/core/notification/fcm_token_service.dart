@@ -4,16 +4,20 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:widyu/core/data/repository/notification/notification_repository.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/network/token_manager.dart';
+import 'package:widu/core/data/repository/notification/notification_repository.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/network/token_manager.dart';
 
 class FcmTokenService {
-  FcmTokenService({required NotificationRepository repository})
-      : _repository = repository;
+  FcmTokenService({
+    required NotificationRepository repository,
+    required TokenManager tokenManager,
+  })  : _repository = repository,
+        _tokenManager = tokenManager;
 
   final NotificationRepository _repository;
+  final TokenManager _tokenManager;
   StreamSubscription<String>? _tokenRefreshSubscription;
   bool _disposed = false;
 
@@ -31,7 +35,7 @@ class FcmTokenService {
 
   Future<String?> _fetchToken() async {
     try {
-      if (_disposed || !await TokenManager().hasToken()) return null;
+      if (_disposed || !await _tokenManager.hasToken()) return null;
 
       await FirebaseMessaging.instance.requestPermission();
 
@@ -49,7 +53,7 @@ class FcmTokenService {
   Future<void> registerToken(String token) async {
     if (kDebugMode) WiduLog.data.i('FCM 토큰: $token');
     try {
-      if (_disposed || token.isEmpty || !await TokenManager().hasToken()) {
+      if (_disposed || token.isEmpty || !await _tokenManager.hasToken()) {
         return;
       }
 

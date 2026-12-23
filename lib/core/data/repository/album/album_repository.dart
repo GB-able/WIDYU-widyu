@@ -1,16 +1,16 @@
 import 'dart:io';
 
-import 'package:widyu/core/model/album/album_cache.dart';
-import 'package:widyu/core/model/album/album_comment_create_request.dart';
-import 'package:widyu/core/model/album/album_comment_update_request.dart';
-import 'package:widyu/core/model/album/comment.dart';
-import 'package:widyu/core/model/album/feed.dart';
-import 'package:widyu/core/model/album/feed_base.dart';
-import 'package:widyu/core/model/album/feed_detail.dart';
-import 'package:widyu/core/model/album/media.dart';
-import 'package:widyu/core/model/album/member.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/api/infinite_page_result.dart';
+import 'package:widu/core/model/album/album_cache.dart';
+import 'package:widu/core/model/album/album_comment_create_request.dart';
+import 'package:widu/core/model/album/album_comment_update_request.dart';
+import 'package:widu/core/model/album/comment.dart';
+import 'package:widu/core/model/album/feed.dart';
+import 'package:widu/core/model/album/feed_base.dart';
+import 'package:widu/core/model/album/feed_detail.dart';
+import 'package:widu/core/model/album/media.dart';
+import 'package:widu/core/model/album/member.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/api/infinite_page_result.dart';
 
 abstract class AlbumRepository {
   /// 게시물·좋아요·잠금 해제 캐시. 구독 시 최신 값을 먼저 받는다.

@@ -3,38 +3,40 @@ import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:widyu/app/route/app_route.dart';
-import 'package:widyu/app/route/custom_page.dart';
-import 'package:widyu/app/route/extra/edit_post_extra.dart';
-import 'package:widyu/app/route/notification_tap_listener.dart';
-import 'package:widyu/app/route/safety_check_listener.dart';
-import 'package:widyu/app/route/user_session_scope.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/network/token_manager.dart';
-import 'package:widyu/core/ui/widget/bot_nav.dart';
-import 'package:widyu/core/util/show_toast.dart';
-import 'package:widyu/feature/album/album_screen.dart';
-import 'package:widyu/feature/album/manage_post/manage_post_screen.dart';
-import 'package:widyu/feature/album/post/post_screen.dart';
-import 'package:widyu/feature/album/preview/photo_preview_screen.dart';
-import 'package:widyu/feature/album/select_photo/select_photo_screen.dart';
-import 'package:widyu/feature/auth/login_screen.dart';
-import 'package:widyu/feature/auth/onboarding_screen.dart';
-import 'package:widyu/feature/contact/contact_screen.dart';
-import 'package:widyu/feature/goal/main/goal_screen.dart';
-import 'package:widyu/feature/goal/medication/medication_session_scope.dart';
-import 'package:widyu/feature/goal/monthly/monthly_goal_screen.dart';
-import 'package:widyu/feature/home/home_screen.dart';
-import 'package:widyu/feature/management/management_screen.dart';
-import 'package:widyu/feature/medication_camera/medication_camera_screen.dart';
-import 'package:widyu/feature/myPage/my_page_screen.dart';
-import 'package:widyu/feature/notification/notification_screen.dart';
-import 'package:widyu/feature/notification_setting/notification_setting_screen.dart';
-import 'package:widyu/feature/permission/permission_screen.dart';
-import 'package:widyu/feature/point/point_screen.dart';
-import 'package:widyu/feature/profile/profile_screen.dart';
-import 'package:widyu/feature/safety_check/safety_check_screen.dart';
-import 'package:widyu/feature/splash_screen.dart';
+import 'package:widu/app/route/app_route.dart';
+import 'package:widu/app/route/custom_page.dart';
+import 'package:widu/app/route/extra/edit_post_extra.dart';
+import 'package:widu/app/route/notification_tap_listener.dart';
+import 'package:widu/app/route/safety_check_listener.dart';
+import 'package:widu/app/route/user_session_scope.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/network/token_manager.dart';
+import 'package:widu/core/ui/widget/bot_nav.dart';
+import 'package:widu/core/ui/widget/tab_slide_container.dart';
+import 'package:widu/core/util/show_toast.dart';
+import 'package:widu/feature/album/album_screen.dart';
+import 'package:widu/feature/album/manage_post/manage_post_screen.dart';
+import 'package:widu/feature/album/post/post_screen.dart';
+import 'package:widu/feature/album/preview/photo_preview_screen.dart';
+import 'package:widu/feature/album/select_photo/select_photo_screen.dart';
+import 'package:widu/feature/auth/login_screen.dart';
+import 'package:widu/feature/auth/onboarding_screen.dart';
+import 'package:widu/feature/contact/contact_screen.dart';
+import 'package:widu/feature/goal/main/goal_screen.dart';
+import 'package:widu/feature/goal/medication/medication_session_scope.dart';
+import 'package:widu/feature/goal/monthly/monthly_goal_screen.dart';
+import 'package:widu/feature/home/home_screen.dart';
+import 'package:widu/feature/management/management_screen.dart';
+import 'package:widu/feature/medication_camera/medication_camera_screen.dart';
+import 'package:widu/feature/myPage/my_page_screen.dart';
+import 'package:widu/feature/notification/notification_screen.dart';
+import 'package:widu/feature/notification_setting/notification_setting_screen.dart';
+import 'package:widu/feature/permission/permission_screen.dart';
+import 'package:widu/feature/point/point_screen.dart';
+import 'package:widu/feature/profile/profile_screen.dart';
+import 'package:widu/feature/safety_check/safety_check_screen.dart';
+import 'package:widu/feature/splash_screen.dart';
 
 class CustomRouter {
   static bool _initialRedirectHandled = false;
@@ -64,6 +66,7 @@ class CustomRouter {
 
   static final router = GoRouter(
     initialLocation: AppRoute.splash.path,
+    observers: Analytics.observers(),
     redirect: (context, state) async {
       if (!_initialRedirectHandled) {
         _initialRedirectHandled = true;
@@ -80,6 +83,7 @@ class CustomRouter {
         AppRoute.login.path,
       }.contains(state.uri.path);
       if (!isPublic && !await TokenManager().hasToken()) {
+        await Analytics.clearUser();
         return AppRoute.onboarding.path;
       }
       return null;
@@ -110,6 +114,7 @@ class CustomRouter {
         builder: (context, state) => const LoginScreen(),
       ),
       ShellRoute(
+        observers: Analytics.observers(),
         builder: (context, state, child) => UserSessionScope(
           child: SafetyCheckListener(
             child: NotificationTapListener(
@@ -122,9 +127,11 @@ class CustomRouter {
             route: AppRoute.medicationCamera,
             builder: (_, state) => state.extra is Map
                 ? MedicationCameraScreen(
-                    group: Map<String, dynamic>.from(state.extra as Map))
+                    group: Map<String, dynamic>.from(state.extra as Map),
+                  )
                 : const Scaffold(
-                    body: Center(child: Text('복용 정보를 확인할 수 없어요.'))),
+                    body: Center(child: Text('복용 정보를 확인할 수 없어요.')),
+                  ),
           ),
           CustomGoRoute.fadeRoute(
             route: AppRoute.safetyCheck,
@@ -132,9 +139,19 @@ class CustomRouter {
                 ? SafetyCheckScreen(incidentId: state.extra as String)
                 : const Scaffold(body: Center(child: Text('확인 요청을 찾을 수 없어요.'))),
           ),
-          StatefulShellRoute.indexedStack(
+          StatefulShellRoute(
+            navigatorContainerBuilder: (context, navigationShell, children) =>
+                TabSlideContainer(
+                  currentIndex: navigationShell.currentIndex,
+                  onIndexChanged: (index) {
+                    // 앨범 탭은 살아 있어 initState가 한 번뿐이라 탭이 보일 때마다 여기서 남긴다.
+                    if (index == 2) Analytics.track('album_tab_viewed', taskNo: 5);
+                  },
+                  children: children,
+                ),
             branches: [
               StatefulShellBranch(
+                observers: Analytics.observers(),
                 routes: [
                   CustomGoRoute.staticRoute(
                     route: AppRoute.home,
@@ -143,6 +160,7 @@ class CustomRouter {
                 ],
               ),
               StatefulShellBranch(
+                observers: Analytics.observers(),
                 routes: [
                   CustomGoRoute.staticRoute(
                     route: AppRoute.goal,
@@ -156,6 +174,7 @@ class CustomRouter {
                 ],
               ),
               StatefulShellBranch(
+                observers: Analytics.observers(),
                 routes: [
                   CustomGoRoute.staticRoute(
                     route: AppRoute.album,
@@ -164,6 +183,7 @@ class CustomRouter {
                 ],
               ),
               StatefulShellBranch(
+                observers: Analytics.observers(),
                 routes: [
                   CustomGoRoute.staticRoute(
                     route: AppRoute.my,
@@ -230,7 +250,16 @@ class CustomRouter {
           ),
           // 두 화면이 같은 SelectPhotoViewModel을 watch해 상태를 공유하고, 둘 다 닫히면 함께 폐기된다.
           CustomGoRoute.closeShellRoute(
-            builder: (_, __, child) => child,
+            // 시스템 뒤로 가기가 이 shell을 닫을 때만 취소로 남긴다.
+            // 업로드 성공 뒤 popUntil은 강제로 닫으므로 여기를 거치지 않는다.
+            // 미리보기가 열려 있으면 안쪽 navigator가 먼저 pop해 여기까지 오지 않는다.
+            builder: (context, _, child) => PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) cancelPhotoUpload(context);
+              },
+              child: child,
+            ),
             routes: [
               CustomGoRoute.staticRoute(
                 route: AppRoute.selectPhoto,

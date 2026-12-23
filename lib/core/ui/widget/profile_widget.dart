@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 class ProfileWidget extends StatelessWidget {
   const ProfileWidget({super.key, this.profileImage, this.size = 40});

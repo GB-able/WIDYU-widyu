@@ -3,20 +3,21 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:widyu/core/data/repository/goal/goal_repository.dart';
-import 'package:widyu/core/data/repository/goal/walk_repository.dart';
-import 'package:widyu/core/data/repository/location/location_repository.dart';
-import 'package:widyu/core/data/repository/point/point_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/goal/goal_home_response.dart';
-import 'package:widyu/core/model/goal/hospital/daily_health_schedule.dart';
-import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
-import 'package:widyu/core/model/notification/notification_type.dart';
-import 'package:widyu/core/util/extension/walk_extension.dart';
-import 'package:widyu/core/util/find_route.dart';
-import 'package:widyu/feature/goal/main/goal_ui_event.dart';
-import 'package:widyu/feature/goal/main/goal_ui_state.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/data/repository/goal/goal_repository.dart';
+import 'package:widu/core/data/repository/goal/walk_repository.dart';
+import 'package:widu/core/data/repository/location/location_repository.dart';
+import 'package:widu/core/data/repository/point/point_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/goal/goal_home_response.dart';
+import 'package:widu/core/model/goal/hospital/daily_health_schedule.dart';
+import 'package:widu/core/model/goal/medication/medication_point_result.dart';
+import 'package:widu/core/model/notification/notification_type.dart';
+import 'package:widu/core/util/extension/walk_extension.dart';
+import 'package:widu/core/util/find_route.dart';
+import 'package:widu/feature/goal/main/goal_ui_event.dart';
+import 'package:widu/feature/goal/main/goal_ui_state.dart';
 
 part 'goal_view_model.g.dart';
 
@@ -27,7 +28,11 @@ class GoalViewModel extends _$GoalViewModel {
     NotificationType.walkGoalChanged,
   };
 
+  // 앱 실행당 한 번만 남긴다.
+  static bool _scheduleViewTracked = false;
+
   String? _loadedDay;
+  int _refreshRequest = 0;
 
   final _uiEvent = StreamController<GoalUiEvent>.broadcast();
 
@@ -87,13 +92,15 @@ class GoalViewModel extends _$GoalViewModel {
   }
 
   Future<void> refresh({bool showLoading = true}) async {
+    final request = ++_refreshRequest;
     final requestedDay = clock.now().walkDate;
     if (showLoading) {
       state = state.copyWith(isLoading: true);
     }
 
     final home = await _repository.fetchGoalHome();
-    if (!ref.mounted) return;
+    // 겹친 조회 중 늦게 끝난 이전 요청이 최신 결과를 덮지 않게 한다.
+    if (!ref.mounted || request != _refreshRequest) return;
     unawaited(_pointRepository.refresh());
 
     switch (home) {
@@ -116,6 +123,10 @@ class GoalViewModel extends _$GoalViewModel {
           stepGoal: walk?.goal ?? 0,
           visits: data.todaySchedules,
         );
+        if (data.todaySchedules.isNotEmpty && !_scheduleViewTracked) {
+          _scheduleViewTracked = true;
+          Analytics.track('health_schedule_viewed', taskNo: 4);
+        }
       case Failure<GoalHomeResponse>():
         // 같은 날짜 데이터가 있으면 조용한 갱신 실패는 기존 화면을 둔다.
         // 날짜가 바뀐 뒤 실패하면 어제 일정으로 인증하지 않도록 오류 화면으로 바꾼다.
@@ -129,10 +140,13 @@ class GoalViewModel extends _$GoalViewModel {
     _emit(VerifyMedicationSuccess(result.earnedPoints, result.currentPoints));
   }
 
-  Future<void> findRoute(DailyHealthSchedule visit) => findRouteTo(
-        locationRepository: _locationRepository,
-        address: visit.placeAddress ?? visit.scheduleName,
-        latitude: visit.latitude,
-        longitude: visit.longitude,
-      );
+  Future<void> findRoute(DailyHealthSchedule visit) {
+    Analytics.track('health_schedule_route_tapped', taskNo: 4);
+    return findRouteTo(
+      locationRepository: _locationRepository,
+      address: visit.placeAddress ?? visit.scheduleName,
+      latitude: visit.latitude,
+      longitude: visit.longitude,
+    );
+  }
 }

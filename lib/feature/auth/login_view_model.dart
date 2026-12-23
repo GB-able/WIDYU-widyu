@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:get_phone_number/get_phone_number.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:widyu/core/data/repository/auth/auth_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/permission/permission_type.dart';
-import 'package:widyu/core/util/permission_manager.dart';
-import 'package:widyu/feature/auth/login_ui_state.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/data/repository/auth/auth_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/util/permission_manager.dart';
+import 'package:widu/feature/auth/login_ui_state.dart';
 
 part 'login_view_model.g.dart';
 
@@ -110,7 +111,20 @@ class LoginViewModel extends _$LoginViewModel {
     assert(_phoneNumber != null && _phoneNumber!.isNotEmpty);
     assert(inviteCode.length == inviteCodeLength);
 
+    Analytics.track('login_submitted', taskNo: 1);
     final result = await _authRepository.login(inviteCode, _phoneNumber!);
+    switch (result) {
+      case Success():
+        Analytics.track('login_succeeded', taskNo: 1);
+      case Failure():
+        Analytics.track('login_failed', taskNo: 1, props: {
+          'reason': switch (result.statusCode) {
+            404 => 'invite_code_or_phone_mismatch',
+            null => 'network',
+            _ => 'other',
+          },
+        });
+    }
     if (!ref.mounted) return;
     switch (result) {
       case Success():

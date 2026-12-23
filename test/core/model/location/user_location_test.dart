@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/model/location/user_location.dart';
+import 'package:widu/core/model/location/user_location.dart';
 
 void main() {
   test('측정 시각과 센서 부가 정보가 직렬화에 포함된다', () {

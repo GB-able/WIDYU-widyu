@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/user/user_repository_impl.dart';
-import 'package:widyu/core/data/source/myPage/my_page_remote_data_source.dart';
-import 'package:widyu/core/model/api/api_response.dart';
-import 'package:widyu/core/model/myPage/user/user.dart';
+import 'package:widu/core/data/repository/user/user_repository_impl.dart';
+import 'package:widu/core/data/source/myPage/my_page_remote_data_source.dart';
+import 'package:widu/core/model/api/api_response.dart';
+import 'package:widu/core/model/myPage/user/user.dart';
+import 'package:widu/core/network/token_manager.dart';
 
 void main() {
   late _Remote remote;
@@ -12,7 +13,10 @@ void main() {
 
   setUp(() {
     remote = _Remote();
-    repository = UserRepositoryImpl(remoteDataSource: remote);
+    repository = UserRepositoryImpl(
+      remoteDataSource: remote,
+      tokenManager: TokenManager(),
+    );
   });
 
   tearDown(() => repository.dispose());

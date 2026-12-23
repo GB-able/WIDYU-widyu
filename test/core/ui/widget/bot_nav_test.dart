@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/core/ui/widget/bot_nav.dart';
+import 'package:widu/core/ui/widget/bot_nav.dart';
 
 /// 실제 라우터와 같은 모양(StatefulShellRoute + BotNav)만 최소로 흉내낸다.
 GoRouter buildRouter() {

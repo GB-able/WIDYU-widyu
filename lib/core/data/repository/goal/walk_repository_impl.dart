@@ -4,26 +4,28 @@ import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:widyu/core/data/repository/goal/walk_repository.dart';
-import 'package:widyu/core/data/source/goal/walk_local_data_source.dart';
-import 'package:widyu/core/data/source/goal/walk_remote_data_source.dart';
-import 'package:widyu/core/model/goal/walk/walk_detail.dart';
-import 'package:widyu/core/model/goal/walk/walk_sync_result.dart';
-import 'package:widyu/core/network/token_manager.dart';
-import 'package:widyu/core/util/extension/walk_extension.dart';
+import 'package:widu/core/data/repository/goal/walk_repository.dart';
+import 'package:widu/core/data/source/goal/walk_local_data_source.dart';
+import 'package:widu/core/data/source/goal/walk_remote_data_source.dart';
+import 'package:widu/core/model/goal/walk/walk_detail.dart';
+import 'package:widu/core/model/goal/walk/walk_sync_result.dart';
+import 'package:widu/core/network/token_manager.dart';
+import 'package:widu/core/util/extension/walk_extension.dart';
 
 class WalkRepositoryImpl implements WalkRepository {
   WalkRepositoryImpl({
     required WalkLocalDataSource localDataSource,
     required WalkRemoteDataSource remoteDataSource,
+    required TokenManager tokenManager,
     this.now = DateTime.now,
   })  : _localDataSource = localDataSource,
-        _remoteDataSource = remoteDataSource;
+        _remoteDataSource = remoteDataSource,
+        _tokenManager = tokenManager;
 
   final WalkLocalDataSource _localDataSource;
   final WalkRemoteDataSource _remoteDataSource;
   final DateTime Function() now;
-  final TokenManager _tokenManager = TokenManager();
+  final TokenManager _tokenManager;
 
   final _todaySteps = BehaviorSubject<int>.seeded(0);
   String? _date;

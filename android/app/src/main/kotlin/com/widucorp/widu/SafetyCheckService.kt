@@ -96,7 +96,7 @@ class SafetyCheckService : Service() {
         getSystemService(PowerManager::class.java)
             .newWakeLock(
                 PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
-                "widyu:safety-check-screen"
+                "widu:safety-check-screen"
             )
             .acquire(SCREEN_WAKE_MS)
     }
@@ -134,7 +134,7 @@ class SafetyCheckService : Service() {
         focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(attributes).build().also { audio.requestAudioFocus(it) }
         wakeLock = getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "widyu:safety-check")
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "widu:safety-check")
             .apply { acquire(TIMEOUT_MS) }
         try {
             tone = ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME).apply {

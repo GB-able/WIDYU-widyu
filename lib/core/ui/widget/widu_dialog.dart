@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 /// 위듀 다이얼로그의 공통 외형. 내용과 닫기 동작은 호출부에서 구성한다.
-class WidyuDialog extends StatelessWidget {
+class WiduDialog extends StatelessWidget {
   final Widget child;
   final EdgeInsets insetPadding;
   final EdgeInsetsGeometry contentPadding;
   final VoidCallback? onClose;
 
-  const WidyuDialog({
+  const WiduDialog({
     super.key,
     required this.child,
     this.insetPadding = const EdgeInsets.symmetric(horizontal: 16),

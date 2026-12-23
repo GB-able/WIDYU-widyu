@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/album/album_repository_impl.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/feature/album/manage_post/manage_post_view_model.dart';
+import 'package:widu/core/data/repository/album/album_repository_impl.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/feature/album/manage_post/manage_post_view_model.dart';
 
 import 'album_fakes.dart';
 

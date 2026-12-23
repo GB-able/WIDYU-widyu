@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/colors.dart';
 
 /// 스켈레톤 블록이 흐려졌다 진해지기를 반복하되, 왼쪽부터 늦게 시작해
 /// 페이드가 왼쪽에서 오른쪽으로 물결처럼 지나가는 효과.

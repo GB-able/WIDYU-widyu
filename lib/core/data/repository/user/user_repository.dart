@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/myPage/user/user.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/myPage/user/user.dart';
 
 typedef UserStatus = ({User? user, bool isLoading});
 

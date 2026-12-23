@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:widyu/core/data/repository/user/user_repository.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/myPage/user/user.dart';
+import 'package:widu/core/data/repository/user/user_repository.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/myPage/user/user.dart';
 
 /// 처음 [ensureLoaded]에서 [pending]을 기다린 뒤 [result]를 캐시한다.
 class FakeUserRepository extends Fake implements UserRepository {

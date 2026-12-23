@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:widyu/core/data/repository/auth/auth_repository.dart';
-import 'package:widyu/core/data/repository/point/point_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/myPage/user/user.dart';
-import 'package:widyu/core/notification/fcm_token_service.dart';
-import 'package:widyu/feature/myPage/my_page_ui_event.dart';
-import 'package:widyu/feature/myPage/my_page_view_model.dart';
+import 'package:widu/core/data/repository/auth/auth_repository.dart';
+import 'package:widu/core/data/repository/point/point_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/myPage/user/user.dart';
+import 'package:widu/core/notification/fcm_token_service.dart';
+import 'package:widu/feature/myPage/my_page_ui_event.dart';
+import 'package:widu/feature/myPage/my_page_view_model.dart';
 
 import '../user_fakes.dart';
 
@@ -57,7 +57,7 @@ void main() {
 
   setUp(() {
     PackageInfo.setMockInitialValues(
-      appName: 'widyu',
+      appName: 'widu',
       packageName: 'com.widucorp.widu',
       version: '1.2.3',
       buildNumber: '1',

@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/repository/album/album_repository_impl.dart';
-import 'package:widyu/core/model/album/album_cache.dart';
-import 'package:widyu/core/model/album/album_stat.dart';
-import 'package:widyu/core/model/album/album_unlock.dart';
+import 'package:widu/core/data/repository/album/album_repository_impl.dart';
+import 'package:widu/core/model/album/album_cache.dart';
+import 'package:widu/core/model/album/album_stat.dart';
+import 'package:widu/core/model/album/album_unlock.dart';
 
 import '../../../../feature/album/album_fakes.dart';
 

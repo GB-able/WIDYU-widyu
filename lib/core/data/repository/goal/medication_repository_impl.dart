@@ -2,13 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:medication_alarm/medication_alarm.dart';
-import 'package:widyu/core/data/repository/goal/medication_repository.dart';
-import 'package:widyu/core/data/source/goal/medication_alarm_local_data_source.dart';
-import 'package:widyu/core/data/source/goal/medication_remote_data_source.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
-import 'package:widyu/core/util/extension/api_result_extension.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/data/repository/goal/medication_repository.dart';
+import 'package:widu/core/data/source/goal/medication_alarm_local_data_source.dart';
+import 'package:widu/core/data/source/goal/medication_remote_data_source.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/goal/medication/medication_point_result.dart';
+import 'package:widu/core/util/extension/api_result_extension.dart';
 
 typedef _Session = ({
   String member,
@@ -48,7 +49,8 @@ class MedicationRepositoryImpl extends MedicationRepository {
         scheduleId: occurrence.scheduleId,
         proofImages: [proofImage]).toApiResult()) {
       Success(:final data) => data,
-      Failure(:final message) => throw StateError(message),
+      Failure() && final failure => throw MedicationVerifyException(
+          failure.message, Analytics.failureReason(failure)),
     };
     _medicationChanges.add(null);
     if ((await _session())?.session != current.session) return point;

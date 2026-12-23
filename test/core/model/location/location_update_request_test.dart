@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/model/location/location_update_request.dart';
+import 'package:widu/core/model/location/location_update_request.dart';
 
 void main() {
   const request = LocationUpdateRequest(

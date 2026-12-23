@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widyu/core/data/source/heartRate/heart_rate_local_data_source_impl.dart';
-import 'package:widyu/core/model/heartRate/heart_rate.dart';
+import 'package:widu/core/data/source/heartRate/heart_rate_local_data_source_impl.dart';
+import 'package:widu/core/model/heartRate/heart_rate.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

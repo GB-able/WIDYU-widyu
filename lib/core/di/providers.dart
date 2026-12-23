@@ -1,67 +1,69 @@
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:widyu/core/data/repository/album/album_repository.dart';
-import 'package:widyu/core/data/repository/album/album_repository_impl.dart';
-import 'package:widyu/core/data/repository/auth/auth_repository.dart';
-import 'package:widyu/core/data/repository/auth/auth_repository_impl.dart';
-import 'package:widyu/core/data/repository/goal/goal_repository.dart';
-import 'package:widyu/core/data/repository/goal/goal_repository_impl.dart';
-import 'package:widyu/core/data/repository/goal/medication_repository.dart';
-import 'package:widyu/core/data/repository/goal/medication_repository_impl.dart';
-import 'package:widyu/core/data/repository/goal/walk_repository.dart';
-import 'package:widyu/core/data/repository/goal/walk_repository_impl.dart';
-import 'package:widyu/core/data/repository/heartRate/heart_rate_repository.dart';
-import 'package:widyu/core/data/repository/heartRate/heart_rate_repository_impl.dart';
-import 'package:widyu/core/data/repository/home/home_repository.dart';
-import 'package:widyu/core/data/repository/home/home_repository_impl.dart';
-import 'package:widyu/core/data/repository/incident/incident_repository.dart';
-import 'package:widyu/core/data/repository/incident/incident_repository_impl.dart';
-import 'package:widyu/core/data/repository/location/location_repository.dart';
-import 'package:widyu/core/data/repository/location/location_repository_impl.dart';
-import 'package:widyu/core/data/repository/myPage/my_page_repository.dart';
-import 'package:widyu/core/data/repository/myPage/my_page_repository_impl.dart';
-import 'package:widyu/core/data/repository/notification/notification_repository.dart';
-import 'package:widyu/core/data/repository/notification/notification_repository_impl.dart';
-import 'package:widyu/core/data/repository/point/point_repository.dart';
-import 'package:widyu/core/data/repository/point/point_repository_impl.dart';
-import 'package:widyu/core/data/repository/user/user_repository.dart';
-import 'package:widyu/core/data/repository/user/user_repository_impl.dart';
-import 'package:widyu/core/data/source/album/album_remote_data_source_impl.dart';
-import 'package:widyu/core/data/source/auth/auth_local_data_source_impl.dart';
-import 'package:widyu/core/data/source/auth/auth_remote_data_source_impl.dart';
-import 'package:widyu/core/data/source/device/device_local_data_source_impl.dart';
-import 'package:widyu/core/data/source/goal/goal_remote_data_source_impl.dart';
-import 'package:widyu/core/data/source/goal/medication_alarm_local_data_source_impl.dart';
-import 'package:widyu/core/data/source/goal/medication_remote_data_source_impl.dart';
-import 'package:widyu/core/data/source/goal/walk_local_data_source.dart';
-import 'package:widyu/core/data/source/goal/walk_local_data_source_impl.dart';
-import 'package:widyu/core/data/source/goal/walk_remote_data_source_impl.dart';
-import 'package:widyu/core/data/source/heartRate/heart_rate_local_data_source_impl.dart';
-import 'package:widyu/core/data/source/heartRate/heart_rate_remote_data_source_impl.dart';
-import 'package:widyu/core/data/source/home/home_remote_data_source_impl.dart';
-import 'package:widyu/core/data/source/incident/incident_remote_data_source_impl.dart';
-import 'package:widyu/core/data/source/location/location_local_data_source_impl.dart';
-import 'package:widyu/core/data/source/location/location_remote_data_source_impl.dart';
-import 'package:widyu/core/data/source/myPage/my_page_remote_data_source_impl.dart';
-import 'package:widyu/core/data/source/notification/notification_remote_data_source_impl.dart';
-import 'package:widyu/core/data/source/point/point_remote_data_source_impl.dart';
-import 'package:widyu/core/model/permission/permission_type.dart';
-import 'package:widyu/core/network/api_client.dart';
-import 'package:widyu/core/network/socket_client.dart';
-import 'package:widyu/core/notification/fcm_token_service.dart';
-import 'package:widyu/core/notification/medication_push_manager.dart';
-import 'package:widyu/core/util/app_service_controller.dart';
-import 'package:widyu/core/util/background_location_notice_controller.dart';
-import 'package:widyu/core/util/kakao_map_launcher.dart';
-import 'package:widyu/core/util/permission_manager.dart';
-import 'package:widyu/core/util/permission_recovery_controller.dart';
-import 'package:widyu/core/util/refresh_signals.dart';
-import 'package:widyu/core/util/walk_tracker.dart';
+import 'package:widu/core/data/repository/album/album_repository.dart';
+import 'package:widu/core/data/repository/album/album_repository_impl.dart';
+import 'package:widu/core/data/repository/auth/auth_repository.dart';
+import 'package:widu/core/data/repository/auth/auth_repository_impl.dart';
+import 'package:widu/core/data/repository/goal/goal_repository.dart';
+import 'package:widu/core/data/repository/goal/goal_repository_impl.dart';
+import 'package:widu/core/data/repository/goal/medication_repository.dart';
+import 'package:widu/core/data/repository/goal/medication_repository_impl.dart';
+import 'package:widu/core/data/repository/goal/walk_repository.dart';
+import 'package:widu/core/data/repository/goal/walk_repository_impl.dart';
+import 'package:widu/core/data/repository/heartRate/heart_rate_repository.dart';
+import 'package:widu/core/data/repository/heartRate/heart_rate_repository_impl.dart';
+import 'package:widu/core/data/repository/home/home_repository.dart';
+import 'package:widu/core/data/repository/home/home_repository_impl.dart';
+import 'package:widu/core/data/repository/incident/incident_repository.dart';
+import 'package:widu/core/data/repository/incident/incident_repository_impl.dart';
+import 'package:widu/core/data/repository/location/location_repository.dart';
+import 'package:widu/core/data/repository/location/location_repository_impl.dart';
+import 'package:widu/core/data/repository/myPage/my_page_repository.dart';
+import 'package:widu/core/data/repository/myPage/my_page_repository_impl.dart';
+import 'package:widu/core/data/repository/notification/notification_repository.dart';
+import 'package:widu/core/data/repository/notification/notification_repository_impl.dart';
+import 'package:widu/core/data/repository/point/point_repository.dart';
+import 'package:widu/core/data/repository/point/point_repository_impl.dart';
+import 'package:widu/core/data/repository/user/user_repository.dart';
+import 'package:widu/core/data/repository/user/user_repository_impl.dart';
+import 'package:widu/core/data/source/album/album_remote_data_source_impl.dart';
+import 'package:widu/core/data/source/auth/auth_local_data_source_impl.dart';
+import 'package:widu/core/data/source/auth/auth_remote_data_source_impl.dart';
+import 'package:widu/core/data/source/device/device_local_data_source_impl.dart';
+import 'package:widu/core/data/source/goal/goal_remote_data_source_impl.dart';
+import 'package:widu/core/data/source/goal/medication_alarm_local_data_source_impl.dart';
+import 'package:widu/core/data/source/goal/medication_remote_data_source_impl.dart';
+import 'package:widu/core/data/source/goal/walk_local_data_source.dart';
+import 'package:widu/core/data/source/goal/walk_local_data_source_impl.dart';
+import 'package:widu/core/data/source/goal/walk_remote_data_source_impl.dart';
+import 'package:widu/core/data/source/heartRate/heart_rate_local_data_source_impl.dart';
+import 'package:widu/core/data/source/heartRate/heart_rate_remote_data_source_impl.dart';
+import 'package:widu/core/data/source/home/home_remote_data_source_impl.dart';
+import 'package:widu/core/data/source/incident/incident_remote_data_source_impl.dart';
+import 'package:widu/core/data/source/location/location_local_data_source_impl.dart';
+import 'package:widu/core/data/source/location/location_remote_data_source_impl.dart';
+import 'package:widu/core/data/source/myPage/my_page_remote_data_source_impl.dart';
+import 'package:widu/core/data/source/notification/notification_remote_data_source_impl.dart';
+import 'package:widu/core/data/source/point/point_remote_data_source_impl.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/network/api_client.dart';
+import 'package:widu/core/network/socket_client.dart';
+import 'package:widu/core/network/token_manager.dart';
+import 'package:widu/core/notification/fcm_token_service.dart';
+import 'package:widu/core/notification/medication_push_manager.dart';
+import 'package:widu/core/util/app_service_controller.dart';
+import 'package:widu/core/util/background_location_notice_controller.dart';
+import 'package:widu/core/util/kakao_map_launcher.dart';
+import 'package:widu/core/util/permission_manager.dart';
+import 'package:widu/core/util/permission_recovery_controller.dart';
+import 'package:widu/core/util/refresh_signals.dart';
+import 'package:widu/core/util/walk_tracker.dart';
 
 part 'providers.g.dart';
 
@@ -70,7 +72,7 @@ part 'providers.g.dart';
 
 @Riverpod(keepAlive: true)
 AppServiceController appServiceController(Ref ref) {
-  final controller = AppServiceController();
+  final controller = AppServiceController(hasToken: TokenManager().hasToken);
   ref.onDispose(controller.dispose);
   return controller;
 }
@@ -87,11 +89,28 @@ BackgroundLocationNoticeController backgroundLocationNoticeController(
 @Riverpod(keepAlive: true)
 KakaoMapRouteOpener kakaoMapRouteOpener(Ref ref) => KakaoMapLauncher.openRoute;
 
+/// OS 기준 네트워크 연결 여부. 와이파이·셀룰러 등 아무 연결도 없을 때만 false.
+@Riverpod(keepAlive: true)
+Stream<bool> isOnline(Ref ref) async* {
+  final connectivity = Connectivity();
+  // iOS는 백그라운드에서 바뀐 연결을 알려주지 않으므로 다시 화면에 나올 때 새로 확인한다.
+  final listener = AppLifecycleListener(onShow: ref.invalidateSelf);
+  ref.onDispose(listener.dispose);
+  bool online(List<ConnectivityResult> results) =>
+      results.any((result) => result != ConnectivityResult.none);
+  yield online(await connectivity.checkConnectivity());
+  yield* connectivity.onConnectivityChanged.map(online);
+}
+
 @Riverpod(keepAlive: true)
 RefreshSignals refreshSignals(Ref ref) {
   final resumes = StreamController<void>.broadcast();
   // onResume은 알림창·권한 팝업에서 돌아와도 불리므로, 백그라운드에서 돌아올 때만 불리는 onShow를 쓴다.
   final listener = AppLifecycleListener(onShow: () => resumes.add(null));
+  // 끊겼다가 다시 연결되면 끊긴 동안 실패한 조회를 다시 한다.
+  ref.listen(isOnlineProvider, (previous, next) {
+    if (previous?.value == false && next.value == true) resumes.add(null);
+  });
   ref.onDispose(() {
     listener.dispose();
     unawaited(resumes.close());
@@ -107,7 +126,7 @@ RefreshSignals refreshSignals(Ref ref) {
 @Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) => AuthRepositoryImpl(
       remoteDatasource: AuthRemoteDataSourceImpl(apiClient: ApiClient()),
-      localDataSource: AuthLocalDataSourceImpl(),
+      localDataSource: AuthLocalDataSourceImpl(tokenManager: TokenManager()),
     );
 
 @Riverpod(keepAlive: true)
@@ -174,20 +193,14 @@ LocationRepository locationRepository(Ref ref) => LocationRepositoryImpl(
       localDataSource: LocationLocalDataSourceImpl(),
       remoteDataSource:
           LocationRemoteDataSourceImpl(socketClient: SocketClient()),
-      authLocalDataSource: AuthLocalDataSourceImpl(),
+      authLocalDataSource:
+          AuthLocalDataSourceImpl(tokenManager: TokenManager()),
       deviceLocalDataSource: DeviceLocalDataSourceImpl(),
     );
 
 @Riverpod(keepAlive: true)
 MyPageRepository myPageRepository(Ref ref) => MyPageRepositoryImpl(
       remoteDataSource: MyPageRemoteDataSourceImpl(apiClient: ApiClient()),
-    );
-
-@Riverpod(keepAlive: true)
-NotificationRepository notificationRepository(Ref ref) =>
-    NotificationRepositoryImpl(
-      remoteDataSource:
-          NotificationRemoteDataSourceImpl(apiClient: ApiClient()),
     );
 
 /// 걸음 데이터베이스·Health 설정을 세션이 바뀌어도 다시 하지 않도록 앱 수명으로 둔다.
@@ -199,9 +212,10 @@ WalkLocalDataSource walkLocalDataSource(Ref ref) => WalkLocalDataSourceImpl();
 
 @riverpod
 FcmTokenService fcmTokenService(Ref ref) {
-  final service =
-      FcmTokenService(repository: ref.watch(notificationRepositoryProvider))
-        ..start();
+  final service = FcmTokenService(
+    repository: ref.watch(notificationRepositoryProvider),
+    tokenManager: TokenManager(),
+  )..start();
   ref.onDispose(service.dispose);
   return service;
 }
@@ -216,9 +230,20 @@ PointRepository pointRepository(Ref ref) {
 }
 
 @riverpod
+NotificationRepository notificationRepository(Ref ref) {
+  final repository = NotificationRepositoryImpl(
+    remoteDataSource: NotificationRemoteDataSourceImpl(apiClient: ApiClient()),
+    signals: ref.watch(refreshSignalsProvider),
+  );
+  ref.onDispose(repository.dispose);
+  return repository;
+}
+
+@riverpod
 UserRepository userRepository(Ref ref) {
   final repository = UserRepositoryImpl(
     remoteDataSource: MyPageRemoteDataSourceImpl(apiClient: ApiClient()),
+    tokenManager: TokenManager(),
   );
   ref.onDispose(repository.dispose);
   return repository;
@@ -229,6 +254,7 @@ WalkRepository walkRepository(Ref ref) {
   final repository = WalkRepositoryImpl(
     localDataSource: ref.watch(walkLocalDataSourceProvider),
     remoteDataSource: WalkRemoteDataSourceImpl(apiClient: ApiClient()),
+    tokenManager: TokenManager(),
   );
   ref.onDispose(repository.dispose);
   return repository;
@@ -239,6 +265,7 @@ WalkTracker walkTracker(Ref ref) {
   final tracker = WalkTracker(
     repository: ref.watch(walkRepositoryProvider),
     pointRepository: ref.watch(pointRepositoryProvider),
+    tokenManager: TokenManager(),
   )..start();
   ref.onDispose(tracker.dispose);
   return tracker;

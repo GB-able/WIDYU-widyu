@@ -11,6 +11,7 @@ _User _$UserFromJson(Map<String, dynamic> json) => _User(
       profileImage: json['profileImage'] as String?,
       name: json['name'] as String,
       points: (json['points'] as num).toInt(),
+      analyticsOptOut: json['analyticsOptOut'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
@@ -18,4 +19,5 @@ Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
       'profileImage': instance.profileImage,
       'name': instance.name,
       'points': instance.points,
+      'analyticsOptOut': instance.analyticsOptOut,
     };

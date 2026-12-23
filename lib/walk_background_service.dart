@@ -4,12 +4,12 @@ import 'dart:ui';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:widyu/core/data/repository/goal/walk_repository_impl.dart';
-import 'package:widyu/core/data/source/goal/walk_local_data_source_impl.dart';
-import 'package:widyu/core/data/source/goal/walk_remote_data_source_impl.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/network/api_client.dart';
-import 'package:widyu/core/network/token_manager.dart';
+import 'package:widu/core/data/repository/goal/walk_repository_impl.dart';
+import 'package:widu/core/data/source/goal/walk_local_data_source_impl.dart';
+import 'package:widu/core/data/source/goal/walk_remote_data_source_impl.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/network/api_client.dart';
+import 'package:widu/core/network/token_manager.dart';
 import 'package:workmanager/workmanager.dart';
 
 const _walkBackgroundTaskName = 'widyu.steps.sync';
@@ -69,6 +69,7 @@ Future<void> syncWalkBackground() async {
   final repository = WalkRepositoryImpl(
     localDataSource: WalkLocalDataSourceImpl(),
     remoteDataSource: WalkRemoteDataSourceImpl(apiClient: ApiClient()),
+    tokenManager: tokenManager,
   );
   final result = await repository.sync(memberId: memberId, background: true);
   if (result.unauthorized) {

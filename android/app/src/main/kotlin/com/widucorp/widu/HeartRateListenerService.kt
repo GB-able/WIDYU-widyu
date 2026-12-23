@@ -47,7 +47,7 @@ class HeartRateListenerService : WearableListenerService() {
     }
 
     companion object {
-        private const val TAG = "Widyu"
+        private const val TAG = "Widu"
         private const val IMU_PREFIX = "/imu/"
         private const val HR_PREFIX = "/hr/"
         private const val HR_BATCH_PREFIX = "/hr/batch/"

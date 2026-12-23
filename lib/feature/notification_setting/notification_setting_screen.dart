@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/ui_event_listener.dart';
-import 'package:widyu/core/ui/widget/widu_icon.dart';
-import 'package:widyu/core/util/show_toast.dart';
-import 'package:widyu/feature/notification_setting/notification_setting_ui_event.dart';
-import 'package:widyu/feature/notification_setting/notification_setting_ui_model.dart';
-import 'package:widyu/feature/notification_setting/notification_setting_view_model.dart';
-import 'package:widyu/gen/assets.gen.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/ui_event_listener.dart';
+import 'package:widu/core/ui/widget/widu_icon.dart';
+import 'package:widu/core/util/show_toast.dart';
+import 'package:widu/feature/notification_setting/notification_setting_ui_event.dart';
+import 'package:widu/feature/notification_setting/notification_setting_ui_model.dart';
+import 'package:widu/feature/notification_setting/notification_setting_view_model.dart';
+import 'package:widu/gen/assets.gen.dart';
 
 part 'widget/notification_setting_app_bar.dart';
 part 'widget/notification_setting_toggle.dart';

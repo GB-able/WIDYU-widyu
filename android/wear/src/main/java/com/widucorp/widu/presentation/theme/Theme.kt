@@ -5,29 +5,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 
-object WidyuTheme {
-    val colors: WidyuColorSystem
+object WiduTheme {
+    val colors: WiduColorSystem
         @Composable
         @ReadOnlyComposable
-        get() = LocalWidyuColorSystem.current
+        get() = LocalWiduColorSystem.current
 
-    val spacing: WidyuSpacing
+    val spacing: WiduSpacing
         @Composable
         @ReadOnlyComposable
-        get() = LocalWidyuSpacing.current
+        get() = LocalWiduSpacing.current
 
-    val typography: WidyuTypography
+    val typography: WiduTypography
         @Composable
         @RequiresPermission.Read
-        get() = LocalWidyuTypography.current
+        get() = LocalWiduTypography.current
 }
 
 @Composable
-fun WidyuTheme(content: @Composable () -> Unit) {
+fun WiduTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(
-        LocalWidyuColorSystem provides WidyuColorSystem(),
-        LocalWidyuSpacing provides WidyuSpacing(),
-        LocalWidyuTypography provides WidyuTypography(),
+        LocalWiduColorSystem provides WiduColorSystem(),
+        LocalWiduSpacing provides WiduSpacing(),
+        LocalWiduTypography provides WiduTypography(),
     ) {
         content()
     }

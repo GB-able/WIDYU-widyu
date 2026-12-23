@@ -5,9 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:medication_alarm/medication_alarm.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:walk/walk.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/permission/permission_type.dart';
-import 'package:widyu/core/util/settings_return_controller.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/log/log.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/util/settings_return_controller.dart';
 
 /// 권한 요청 결과.
 enum PermissionRequestResult {
@@ -27,7 +28,7 @@ class PermissionManager {
   PermissionManager._();
 
   static const MethodChannel permissionPlatformChannel = MethodChannel(
-    'widyu/permissions',
+    'widu/permissions',
   );
 
   static Future<bool> isGranted(PermissionType type) async {
@@ -115,23 +116,31 @@ class PermissionManager {
     try {
       final current = await status(type);
       if (current != PermissionRequestResult.denied) return current;
+
+      Analytics.track('permission_requested', taskNo: 1, props: {
+        'permission': type.name,
+      });
+      final PermissionRequestResult result;
       switch (type) {
         case PermissionType.notification:
-          return mapStatus(await Permission.notification.request());
+          result = mapStatus(await Permission.notification.request());
 
         case PermissionType.alarm:
           // 정확한 알람(SCHEDULE_EXACT_ALARM).
           // Android 12+ 에서는 인앱 다이얼로그가 아니라 시스템 설정 화면으로 이동한다.
           if (Platform.isIOS) {
-            return _alarmKitResult(await MedicationAlarm().requestPermissions(),
-                denied: PermissionRequestResult.permanentlyDenied);
+            result = _alarmKitResult(
+              await MedicationAlarm().requestPermissions(),
+              denied: PermissionRequestResult.permanentlyDenied,
+            );
+            break;
           }
           if (!Platform.isAndroid) return PermissionRequestResult.unsupported;
-          return mapStatus(await Permission.scheduleExactAlarm.request());
+          result = mapStatus(await Permission.scheduleExactAlarm.request());
 
         case PermissionType.overlay:
           if (!Platform.isAndroid) return PermissionRequestResult.unsupported;
-          return mapStatus(await Permission.systemAlertWindow.request());
+          result = mapStatus(await Permission.systemAlertWindow.request());
 
         case PermissionType.id:
           // 런타임 권한이 아니므로 요청을 시도하지 않는다.
@@ -140,22 +149,27 @@ class PermissionManager {
         case PermissionType.phone:
           // iOS 에는 대응 개념이 없으므로 요청하지 않는다.
           if (!Platform.isAndroid) return PermissionRequestResult.unsupported;
-          return mapStatus(await Permission.phone.request());
+          result = mapStatus(await Permission.phone.request());
 
         case PermissionType.location:
           // 포그라운드 위치만 요청한다.
           // '항상 허용' 은 설정 화면으로 이탈시키므로 requestBackgroundLocation() 으로 분리.
-          return mapStatus(await Permission.location.request());
+          result = mapStatus(await Permission.location.request());
 
         case PermissionType.fitness:
           // Android 는 ACTIVITY_RECOGNITION, iOS 는 CoreMotion(sensors)
-          return _fitnessResult(await _fitnessPermission.request());
+          result = _fitnessResult(await _fitnessPermission.request());
 
         case PermissionType.camera:
           // 카메라만 요청한다. 갤러리 접근은 image_picker 의 Photo Picker 가
           // 권한 없이 처리하므로 READ_MEDIA_IMAGES 를 런타임에 요청하지 않는다.
-          return mapStatus(await Permission.camera.request());
+          result = mapStatus(await Permission.camera.request());
       }
+      Analytics.track('permission_result', taskNo: 1, props: {
+        'permission': type.name,
+        'granted': result == PermissionRequestResult.granted,
+      });
+      return result;
     } catch (e, stack) {
       WiduLog.data.w('$type 권한 요청 실패', error: e, stackTrace: stack);
       return PermissionRequestResult.denied;

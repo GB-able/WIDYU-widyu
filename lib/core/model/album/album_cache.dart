@@ -1,5 +1,5 @@
-import 'package:widyu/core/model/album/album_post.dart';
-import 'package:widyu/core/model/album/album_stat.dart';
+import 'package:widu/core/model/album/album_post.dart';
+import 'package:widu/core/model/album/album_stat.dart';
 
 /// 세션 동안 공유하는 앨범 캐시.
 /// 바뀐 컬렉션만 새로 만들기 때문에 `identical`로 무엇이 바뀌었는지 알 수 있다.

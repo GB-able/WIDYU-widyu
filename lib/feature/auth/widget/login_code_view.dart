@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:widyu/core/ui/theme/colors.dart';
-import 'package:widyu/core/ui/theme/typos.dart';
-import 'package:widyu/core/ui/widget/widyu_text_button.dart';
-import 'package:widyu/feature/auth/login_ui_state.dart';
-import 'package:widyu/feature/auth/login_view_model.dart';
-import 'package:widyu/feature/auth/widget/login_base_view.dart';
+import 'package:widu/core/ui/theme/colors.dart';
+import 'package:widu/core/ui/theme/typos.dart';
+import 'package:widu/core/ui/widget/widu_text_button.dart';
+import 'package:widu/feature/auth/login_ui_state.dart';
+import 'package:widu/feature/auth/login_view_model.dart';
+import 'package:widu/feature/auth/widget/login_base_view.dart';
 
 class LoginCodeView extends StatelessWidget {
   const LoginCodeView({
@@ -30,7 +30,7 @@ class LoginCodeView extends StatelessWidget {
       description: '보호자 계정에서 생성된 초대숫자로 로그인해 주세요.',
       onBack: onBack,
       isLoading: isLoading,
-      btn: WidyuTextButton(
+      btn: WiduTextButton(
         onTap: onLogin,
         text: '로그인',
         enable: !isLoading &&

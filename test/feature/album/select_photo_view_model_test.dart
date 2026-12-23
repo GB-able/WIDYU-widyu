@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:widyu/feature/album/select_photo/select_photo_ui_state.dart';
-import 'package:widyu/feature/album/select_photo/select_photo_view_model.dart';
+import 'package:widu/feature/album/select_photo/select_photo_ui_state.dart';
+import 'package:widu/feature/album/select_photo/select_photo_view_model.dart';
 
 // ViewModel이 권한·사진 플러그인을 직접 부르므로 플랫폼 채널 응답을 흉내 낸다.
 const _permissionChannel =

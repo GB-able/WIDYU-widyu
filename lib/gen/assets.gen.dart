@@ -118,6 +118,10 @@ class $AssetsIconsGen {
   SvgGenImage get ic18Fitness =>
       const SvgGenImage('assets/icons/ic_18_fitness.svg');
 
+  /// File path: assets/icons/ic_18_layer.svg
+  SvgGenImage get ic18Layer =>
+      const SvgGenImage('assets/icons/ic_18_layer.svg');
+
   /// File path: assets/icons/ic_18_location.svg
   SvgGenImage get ic18Location =>
       const SvgGenImage('assets/icons/ic_18_location.svg');
@@ -195,10 +199,6 @@ class $AssetsIconsGen {
 
   /// File path: assets/icons/ic_22_more.svg
   SvgGenImage get ic22More => const SvgGenImage('assets/icons/ic_22_more.svg');
-
-  /// File path: assets/icons/ic_22_notification.svg
-  SvgGenImage get ic22Notification =>
-      const SvgGenImage('assets/icons/ic_22_notification.svg');
 
   /// File path: assets/icons/ic_24_album.svg
   SvgGenImage get ic24Album =>
@@ -279,6 +279,10 @@ class $AssetsIconsGen {
   SvgGenImage get ic24Notification =>
       const SvgGenImage('assets/icons/ic_24_notification.svg');
 
+  /// File path: assets/icons/ic_24_notification_badge.svg
+  SvgGenImage get ic24NotificationBadge =>
+      const SvgGenImage('assets/icons/ic_24_notification_badge.svg');
+
   /// File path: assets/icons/ic_24_phone.svg
   SvgGenImage get ic24Phone =>
       const SvgGenImage('assets/icons/ic_24_phone.svg');
@@ -310,6 +314,10 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ic_44_camera.svg
   SvgGenImage get ic44Camera =>
       const SvgGenImage('assets/icons/ic_44_camera.svg');
+
+  /// File path: assets/icons/ic_48_wifi_off.svg
+  SvgGenImage get ic48WifiOff =>
+      const SvgGenImage('assets/icons/ic_48_wifi_off.svg');
 
   /// File path: assets/icons/ic_50_heart_rate_disconnect.svg
   SvgGenImage get ic50HeartRateDisconnect =>
@@ -374,6 +382,7 @@ class $AssetsIconsGen {
         ic18Delete,
         ic18Edit,
         ic18Fitness,
+        ic18Layer,
         ic18Location,
         ic18More,
         ic18Notification,
@@ -395,7 +404,6 @@ class $AssetsIconsGen {
         ic22ChevronRight,
         ic22Close,
         ic22More,
-        ic22Notification,
         ic24Album,
         ic24ArrowLeftBold,
         ic24Back,
@@ -417,6 +425,7 @@ class $AssetsIconsGen {
         ic24Location,
         ic24More,
         ic24Notification,
+        ic24NotificationBadge,
         ic24Phone,
         ic24Plus,
         ic24PlusOrange,
@@ -426,6 +435,7 @@ class $AssetsIconsGen {
         ic36Send,
         ic40Lock,
         ic44Camera,
+        ic48WifiOff,
         ic50HeartRateDisconnect,
         ic50HeartRateNormal,
         ic50HeartRateWarning,
@@ -495,25 +505,9 @@ class $AssetsImagesGen {
   AssetGenImage get img238Medicine =>
       const AssetGenImage('assets/images/img_238_medicine.png');
 
-  /// File path: assets/images/img_24_album.png
-  AssetGenImage get img24Album =>
-      const AssetGenImage('assets/images/img_24_album.png');
-
   /// File path: assets/images/img_24_health.png
   AssetGenImage get img24Health =>
       const AssetGenImage('assets/images/img_24_health.png');
-
-  /// File path: assets/images/img_24_location.png
-  AssetGenImage get img24Location =>
-      const AssetGenImage('assets/images/img_24_location.png');
-
-  /// File path: assets/images/img_24_medicine.png
-  AssetGenImage get img24Medicine =>
-      const AssetGenImage('assets/images/img_24_medicine.png');
-
-  /// File path: assets/images/img_24_walk.png
-  AssetGenImage get img24Walk =>
-      const AssetGenImage('assets/images/img_24_walk.png');
 
   /// File path: assets/images/img_24_warning.png
   AssetGenImage get img24Warning =>
@@ -610,11 +604,7 @@ class $AssetsImagesGen {
         img20Point,
         img238Calendar,
         img238Medicine,
-        img24Album,
         img24Health,
-        img24Location,
-        img24Medicine,
-        img24Walk,
         img24Warning,
         img288LogoSplash,
         img28Point,

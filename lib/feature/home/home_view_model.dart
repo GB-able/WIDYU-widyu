@@ -1,33 +1,34 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:widyu/core/data/repository/goal/walk_repository.dart';
-import 'package:widyu/core/data/repository/heartRate/heart_rate_repository.dart';
-import 'package:widyu/core/data/repository/home/home_repository.dart';
-import 'package:widyu/core/data/repository/location/location_repository.dart';
-import 'package:widyu/core/data/repository/notification/notification_repository.dart';
-import 'package:widyu/core/data/repository/user/user_repository.dart';
-import 'package:widyu/core/di/providers.dart';
-import 'package:widyu/core/log/log.dart';
-import 'package:widyu/core/model/api/api_result.dart';
-import 'package:widyu/core/model/goal/medication/medication_point_result.dart';
-import 'package:widyu/core/model/heartRate/heart_rate_response.dart';
-import 'package:widyu/core/model/heartRate/heart_rate_status.dart';
-import 'package:widyu/core/model/home/medication_status.dart';
-import 'package:widyu/core/model/home/senior_card.dart';
-import 'package:widyu/core/model/location/user_location.dart';
-import 'package:widyu/core/model/notification/notification_page.dart';
-import 'package:widyu/core/model/notification/notification_type.dart';
-import 'package:widyu/core/model/permission/permission_recovery_prompt.dart';
-import 'package:widyu/core/model/permission/permission_type.dart';
-import 'package:widyu/core/util/background_location_notice_controller.dart';
-import 'package:widyu/core/util/extension/walk_extension.dart';
-import 'package:widyu/core/util/kakao_map_launcher.dart';
-import 'package:widyu/core/util/permission_manager.dart';
-import 'package:widyu/core/util/permission_recovery_controller.dart';
-import 'package:widyu/feature/home/home_ui_event.dart';
-import 'package:widyu/feature/home/home_ui_state.dart';
-import 'package:widyu/feature/home/notification_ui_model.dart';
+import 'package:widu/core/analytics/analytics.dart';
+import 'package:widu/core/data/repository/goal/walk_repository.dart';
+import 'package:widu/core/data/repository/heartRate/heart_rate_repository.dart';
+import 'package:widu/core/data/repository/home/home_repository.dart';
+import 'package:widu/core/data/repository/location/location_repository.dart';
+import 'package:widu/core/data/repository/notification/notification_repository.dart';
+import 'package:widu/core/data/repository/user/user_repository.dart';
+import 'package:widu/core/di/providers.dart';
+import 'package:widu/core/model/api/api_result.dart';
+import 'package:widu/core/model/goal/medication/medication_point_result.dart';
+import 'package:widu/core/model/heartRate/heart_rate_response.dart';
+import 'package:widu/core/model/heartRate/heart_rate_status.dart';
+import 'package:widu/core/model/home/medication_status.dart';
+import 'package:widu/core/model/home/senior_card.dart';
+import 'package:widu/core/model/location/user_location.dart';
+import 'package:widu/core/model/notification/notification_type.dart';
+import 'package:widu/core/model/permission/permission_recovery_prompt.dart';
+import 'package:widu/core/model/permission/permission_type.dart';
+import 'package:widu/core/storage/app_preference.dart';
+import 'package:widu/core/storage/preference_key.dart';
+import 'package:widu/core/util/background_location_notice_controller.dart';
+import 'package:widu/core/util/extension/walk_extension.dart';
+import 'package:widu/core/util/kakao_map_launcher.dart';
+import 'package:widu/core/util/permission_manager.dart';
+import 'package:widu/core/util/permission_recovery_controller.dart';
+import 'package:widu/feature/home/home_ui_event.dart';
+import 'package:widu/feature/home/home_ui_state.dart';
+import 'package:widu/feature/home/notification_ui_model.dart';
 
 part 'home_view_model.g.dart';
 
@@ -97,6 +98,13 @@ class HomeViewModel extends _$HomeViewModel {
 
   void _start() {
     if (!ref.mounted) return;
+    // 배너는 앱 바 뱃지와 같은 안 읽은 알림을 본다. 알림 화면에서 읽은 것도 여기로 들어온다.
+    // 구독하면 최신 값이 바로 전달되므로 build() 중에 state를 쓰지 않도록 build() 뒤에 구독한다.
+    final unread = _notificationRepository.unreadNotifications.listen(
+      (notifications) =>
+          state = state.copyWith(notifications: notifications.toUiModel()),
+    );
+    ref.onDispose(unread.cancel);
     final userLoading = _observeUser();
     _observeWatchConnection();
     unawaited(Future.wait([
@@ -113,20 +121,16 @@ class HomeViewModel extends _$HomeViewModel {
         .medicationChanges
         .listen((_) => unawaited(_fetchSeniorCard()));
     ref.onDispose(medicationChanges.cancel);
-    // 보호자가 건강 일정·걷기 목표를 바꿨으면 카드를, 화면에 보이는 푸시가 오면 알림을 다시 받는다.
+    // 보호자가 건강 일정·걷기 목표를 바꿨으면 카드를 다시 받는다. 알림은 UnreadNotifications가 다시 받는다.
     final signals = ref.read(refreshSignalsProvider);
     final pushes = signals.messages.listen((message) {
       if (NotificationType.anyMatches(_seniorCardTypes, message.data)) {
         unawaited(_fetchSeniorCard(silent: true));
       }
-      if (message.notification != null) {
-        unawaited(_fetchNotification(silent: true));
-      }
     });
     ref.onDispose(pushes.cancel);
     final resumes = signals.resumes.listen((_) {
       unawaited(_fetchSeniorCard(silent: true));
-      unawaited(_fetchNotification(silent: true));
     });
     ref.onDispose(resumes.cancel);
     // 갱신용 타이머
@@ -235,27 +239,11 @@ class HomeViewModel extends _$HomeViewModel {
   }
 
   Future<void> markNotificationAsRead(int notificationId) async {
-    final previous = state.notifications;
-    final index = previous.indexWhere(
-      (it) => it.notificationId == notificationId,
-    );
-    if (index == -1) return;
-
-    final removed = previous[index];
-    state = state.copyWith(notifications: [...previous]..removeAt(index));
-
     final result =
         await _notificationRepository.readNotification(notificationId);
-    if (result is Success) {
-      WiduLog.ui.i('알림 읽음 처리 성공 notificationId=$notificationId');
-      return;
+    if (result is! Success && ref.mounted) {
+      _emit(const MarkNotificationAsReadFailure());
     }
-    if (!ref.mounted) return;
-
-    final current = [...state.notifications];
-    current.insert(index.clamp(0, current.length), removed);
-    _emit(const MarkNotificationAsReadFailure());
-    state = state.copyWith(notifications: current);
   }
 
   /// 건강 일정 장소로 향하는 카카오맵 길찾기를 연다.
@@ -263,6 +251,7 @@ class HomeViewModel extends _$HomeViewModel {
   Future<void> openHealthScheduleRoute(
       {PermissionRecoveryPrompt? showPrompt}) async {
     if (_isOpeningRoute || !ref.mounted) return;
+    Analytics.track('health_schedule_route_tapped', taskNo: 4);
 
     final latitude = state.healthScheduleLatitude;
     final longitude = state.healthScheduleLongitude;
@@ -356,19 +345,10 @@ class HomeViewModel extends _$HomeViewModel {
     });
   }
 
-  /// [silent]이면 로딩 표시와 실패 토스트 없이 갱신한다.
-  Future<void> _fetchNotification({bool silent = false}) async {
-    if (!silent) state = state.copyWith(isNotificationLoading: true);
-
-    final result = await _notificationRepository.fetchNotificationPage(null);
+  Future<void> _fetchNotification() async {
+    final success = await _notificationRepository.refreshUnread();
     if (!ref.mounted) return;
-    if (result is Success) {
-      final data = (result as Success<NotificationPage>).data;
-      final notifications = data.notifications;
-      state = state.copyWith(notifications: notifications.toUiModel());
-    } else if (!silent) {
-      _emit(const FetchNotificationFailure());
-    }
+    if (!success) _emit(const FetchNotificationFailure());
     state = state.copyWith(isNotificationLoading: false);
   }
 
@@ -426,8 +406,23 @@ class HomeViewModel extends _$HomeViewModel {
     final watchConnection =
         _heartRateRepository.observeConnection().listen((isWearing) {
       state = state.copyWith(isWearing: isWearing);
+      // 심박 표본이 30초 안에 들어오는지로 판단하므로 페어링이 아니라 착용·전송 중인지다.
+      Analytics.setUserProperty('watch_connected', isWearing);
+      if (isWearing) unawaited(_trackFirstWatchData());
     });
     ref.onDispose(watchConnection.cancel);
+  }
+
+  /// 설치 후 처음 워치가 연결됐을 때 한 번만 남긴다.
+  Future<void> _trackFirstWatchData() async {
+    if (!Analytics.isSending) return;
+    final preference = AppPreference();
+    if (await preference.getBool(PreferenceKey.watchFirstDataSent)) return;
+    // 기다리는 사이 수집 거부로 바뀌면 보내지 못한 채 기록만 남지 않게 다시 확인하고,
+    // 보낸 뒤에 기록한다. 기록이 실패하면 다음 실행에 한 번 더 갈 수 있지만 빠지는 것보다 낫다.
+    if (!Analytics.isSending) return;
+    Analytics.track('watch_first_data_received', taskNo: 2);
+    await preference.setBool(PreferenceKey.watchFirstDataSent, true);
   }
 
   HeartRateStatus _convertToHeartRateStatus(String status) {

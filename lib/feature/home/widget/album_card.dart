@@ -7,8 +7,9 @@ const _albumSlideTransitionDuration = Duration(milliseconds: 500);
 
 class _AlbumCard extends StatelessWidget {
   final List<String> thumbnails;
+  final VoidCallback onOpen;
 
-  const _AlbumCard({required this.thumbnails});
+  const _AlbumCard({required this.thumbnails, required this.onOpen});
 
   @override
   Widget build(BuildContext context) {
@@ -43,8 +44,11 @@ class _AlbumCard extends StatelessWidget {
         alignment: Alignment.bottomCenter,
         child: Material(
           type: MaterialType.transparency,
-          child: WidyuTextButton(
-            onTap: () => context.go(AppRoute.album.path),
+          child: WiduTextButton(
+            onTap: () {
+              onOpen();
+              context.go(AppRoute.album.path);
+            },
             text: '앨범 보러 가기',
           ),
         ),
