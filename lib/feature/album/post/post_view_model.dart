@@ -283,7 +283,7 @@ class PostViewModel extends _$PostViewModel {
 
       if (removed == 0) return false;
       WiduLog.ui
-          .i('댓글 삭제 성공 albumId=$albumId commentId=$commentId removed=$removed');
+          .d('댓글 삭제 성공 albumId=$albumId commentId=$commentId removed=$removed');
 
       // 댓글 수는 공유 캐시라 화면이 닫혀도 반영한다.
       repository.onCommentDeleted(albumId, count: removed);
