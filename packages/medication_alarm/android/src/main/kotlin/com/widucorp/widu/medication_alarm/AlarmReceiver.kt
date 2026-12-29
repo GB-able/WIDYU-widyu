@@ -9,7 +9,7 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val id = intent.getStringExtra("groupId") ?: return
         if (intent.action == "com.widucorp.widu.medication.STOP") {
-            MedicationAlarmPlugin.stop(context, id)
+            MedicationAlarmPlugin.stop(context, id, byUser = true)
             return
         }
         val group = AlarmScheduler(context).fired(id) ?: return

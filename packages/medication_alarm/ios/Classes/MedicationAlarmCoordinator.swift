@@ -92,12 +92,28 @@ final class MedicationAlarmCoordinator {
         guard let session = args["sessionId"] as? String, !session.isEmpty,
               state["sessionId"] as? String == session else { throw AlarmBridgeError.invalid("STALE_SESSION") }
     }
+    /// 앱이 꺼져 있을 때의 울림·중단을 남긴다. Flutter가 takeEvents로 꺼내 분석에 보낸다.
+    /// reconcile이 await 사이에 state를 덮어쓰므로 state 파일이 아니라 UserDefaults에 둔다.
+    private static let eventsKey = "medication_alarm_events"
+    private static let lastRangKey = "medication_alarm_last_rang"
+    func recordEvent(_ event: String) {
+        let events = UserDefaults.standard.array(forKey: Self.eventsKey) as? [[String: Any]] ?? []
+        let entry: [String: Any] = ["event": event, "at": Int64(Date().timeIntervalSince1970 * 1000)]
+        UserDefaults.standard.set(Array((events + [entry]).suffix(200)), forKey: Self.eventsKey)
+    }
+    /// 울리는 동안 여러 번 불려도 알람마다 한 번만 남긴다.
+    private func recordRang(_ id: UUID) {
+        guard UserDefaults.standard.string(forKey: Self.lastRangKey) != id.uuidString else { return }
+        UserDefaults.standard.set(id.uuidString, forKey: Self.lastRangKey)
+        recordEvent("rang")
+    }
     private func emit() { NotificationCenter.default.post(name: .medicationAlarmChanged, object: nil) }
     private func observe() {
         guard updates == nil else { return }
         if #available(iOS 26.0, *) {
             updates = Task {
-                for await _ in AlarmManager.shared.alarmUpdates {
+                for await alarms in AlarmManager.shared.alarmUpdates {
+                    for alarm in alarms where alarm.state == .alerting { self.recordRang(alarm.id) }
                     if UIApplication.shared.applicationState == .active { _ = try? self.activeGroup() }
                     self.emit()
                 }
@@ -190,6 +206,10 @@ final class MedicationAlarmCoordinator {
             }
             emit()
             return nil
+        case "takeEvents":
+            let events = UserDefaults.standard.array(forKey: Self.eventsKey) ?? []
+            UserDefaults.standard.removeObject(forKey: Self.eventsKey)
+            return ["events": events]
         case "pendingLaunch": return (try load()["launches"] as? [[String: Any]])?.first ?? [:]
         case "acknowledgeLaunch":
             var state = try load()
@@ -210,6 +230,7 @@ final class MedicationAlarmCoordinator {
         var fresh: [String: Any] = ["installationId": old["installationId"]!]
         fresh["alertMode"] = old["alertMode"]
         try save(fresh)
+        UserDefaults.standard.removeObject(forKey: Self.eventsKey)
         BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.refreshID)
         MedicationAlarmPlayer.shared.disarm()
         if #available(iOS 26.0, *) {
@@ -378,6 +399,7 @@ final class MedicationAlarmCoordinator {
             guard let id = ((try? AlarmManager.shared.alarms) ?? []).first(where: { $0.state == .alerting })?.id,
                   let group = group(for: id, in: state),
                   group["memberId"] as? String == state["memberId"] as? String else { return [:] }
+            recordRang(id)
             if UIApplication.shared.applicationState == .active,
                MedicationAlarmPlayer.shared.startForeground(id: id) {
                 do { try AlarmManager.shared.stop(id: id) }
@@ -417,6 +439,7 @@ final class MedicationAlarmCoordinator {
         if MedicationAlarmPlayer.shared.ringingID != nil { emit() } else { rearm() }
     }
     private func fired(_ id: UUID) {
+        recordRang(id)
         center.removePendingNotificationRequests(withIdentifiers: [legacyID(id)])
         center.removeDeliveredNotifications(withIdentifiers: [legacyID(id)])
         guard let state = try? load(), let group = group(for: id, in: state) else { return }
@@ -443,6 +466,7 @@ final class MedicationAlarmCoordinator {
         center.removePendingNotificationRequests(withIdentifiers: [Self.watchdogID])
     }
     func stopRinging(id: String) {
+        recordEvent("stopped")
         MedicationAlarmPlayer.shared.stop()
         guard let uuid = UUID(uuidString: id) else { return }
         if #available(iOS 26.0, *) { try? AlarmManager.shared.stop(id: uuid) }
@@ -512,7 +536,10 @@ struct StopMedicationIntent: LiveActivityIntent {
     init() { alarmID = "" }
     init(alarmID: String) { self.alarmID = alarmID }
     func perform() async throws -> some IntentResult {
-        await MainActor.run { MedicationAlarmCoordinator.shared.stopDue() }
+        await MainActor.run {
+            MedicationAlarmCoordinator.shared.recordEvent("stopped")
+            MedicationAlarmCoordinator.shared.stopDue()
+        }
         return .result()
     }
 }

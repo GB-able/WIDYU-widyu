@@ -103,6 +103,16 @@ class MedicationAlarmPlugin : FlutterPlugin, MethodChannel.MethodCallHandler,
                         scheduler.clear(); null
                     }
 
+                    "takeEvents" -> {
+                        val state = AlarmStore.read(context)
+                        val events = AlarmStore.array(state, "events")
+                        if (events.length() > 0) {
+                            state.remove("events")
+                            AlarmStore.write(context, state)
+                        }
+                        JSONObject().put("events", events)
+                    }
+
                     "pendingLaunch" -> AlarmStore.objects(
                         AlarmStore.array(
                             AlarmStore.read(context),
@@ -174,11 +184,13 @@ class MedicationAlarmPlugin : FlutterPlugin, MethodChannel.MethodCallHandler,
             Handler(Looper.getMainLooper()).post { sinks.forEach { it.success(null) } }
         }
 
-        internal fun stop(context: android.content.Context, groupId: String) =
+        /** [byUser]: 네이티브 화면·알림에서 「중단」을 누른 경우. 앱 화면의 중단은 Flutter가 직접 기록한다. */
+        internal fun stop(context: android.content.Context, groupId: String, byUser: Boolean = false) =
             synchronized(AlarmStore.lock) {
                 val state = AlarmStore.read(context)
                 if (state.optJSONObject("activeGroup")?.optString("groupId") == groupId) {
                     state.remove("activeGroup")
+                    if (byUser) AlarmStore.recordEvent(state, "stopped")
                     AlarmStore.write(context, state)
                     context.stopService(Intent(context, AlarmPlaybackService::class.java))
                     emit()

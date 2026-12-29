@@ -48,6 +48,9 @@ class MedicationAlarmLocalDataSourceImpl
   Future<void> clearSession() => _alarm.clearSession();
 
   @override
+  Future<Map<String, dynamic>> takeEvents() => _alarm.takeEvents();
+
+  @override
   Future<Map<String, dynamic>> pendingLaunch() => _alarm.pendingLaunch();
 
   @override

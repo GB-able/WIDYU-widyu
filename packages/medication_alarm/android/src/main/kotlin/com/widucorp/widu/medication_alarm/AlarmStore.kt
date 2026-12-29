@@ -49,6 +49,13 @@ internal object AlarmStore {
         }
     }
 
+    /** 앱이 꺼져 있을 때의 울림·중단을 남긴다. Flutter가 takeEvents로 꺼내 분석에 보낸다. */
+    fun recordEvent(state: JSONObject, event: String) {
+        val events = objects(array(state, "events")) +
+                JSONObject().put("event", event).put("at", System.currentTimeMillis())
+        state.put("events", JSONArray(events.takeLast(200)))
+    }
+
     fun requireSession(state: JSONObject, session: String) {
         check(session.isNotEmpty() && state.optString("sessionId") == session) { "STALE_SESSION" }
     }

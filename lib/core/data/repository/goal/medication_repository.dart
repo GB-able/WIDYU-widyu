@@ -33,6 +33,9 @@ abstract class MedicationRepository {
 
   Future<void> clearAlarmSession();
 
+  /// 앱 밖에서 일어난 알람 울림·중단을 분석에 실제 시각으로 기록한다.
+  Future<void> reportAlarmEvents();
+
   Future<Map<String, dynamic>> pendingAlarmLaunch();
 
   Future<void> acknowledgeAlarmLaunch(String eventId);

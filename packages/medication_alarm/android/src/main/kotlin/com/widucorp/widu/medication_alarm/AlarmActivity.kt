@@ -80,7 +80,7 @@ class AlarmActivity : Activity() {
             .forEach { findViewById<TextView>(it).typeface = semibold }
         findViewById<Button>(R.id.medication_alarm_verify).setOnClickListener { openVerification() }
         findViewById<Button>(R.id.medication_alarm_stop).setOnClickListener {
-            MedicationAlarmPlugin.stop(this, group!!.getString("groupId")); finish()
+            MedicationAlarmPlugin.stop(this, group!!.getString("groupId"), byUser = true); finish()
         }
         if (intent.getBooleanExtra("verify", false)) openVerification()
         // Close an already-visible activity after completion, timeout or remote deletion.
