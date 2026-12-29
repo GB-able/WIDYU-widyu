@@ -29,14 +29,18 @@ class _Remote extends Fake implements MedicationRemoteDataSource {
 
 class _Local extends Fake implements MedicationAlarmLocalDataSource {
   final applied = <String>[];
+  int taken = 0;
 
   @override
-  Future<Map<String, dynamic>> takeEvents() async => {
-        'events': [
-          {'event': 'rang', 'at': 1000},
-          {'event': 'stopped', 'at': 2000},
-        ],
-      };
+  Future<Map<String, dynamic>> takeEvents() async {
+    taken++;
+    return {
+      'events': [
+        {'event': 'rang', 'at': 1000},
+        {'event': 'stopped', 'at': 2000},
+      ],
+    };
+  }
 
   @override
   Future<Map<String, dynamic>> state() async => {
@@ -64,6 +68,13 @@ MedicationRepositoryImpl _repository(_Local local, String member) =>
     );
 
 void main() {
+  // Analytics는 static이라 init하는 테스트보다 먼저 두어야 한다.
+  test('분석 SDK가 준비되지 않았으면 알람 기록을 꺼내지 않고 남겨 둔다', () async {
+    final local = _Local();
+    await _repository(local, 'm').reportAlarmEvents();
+    expect(local.taken, 0);
+  });
+
   testWidgets('앱 밖에서 울리고 꺼진 알람을 실제 시각의 세션 밖 이벤트로 보낸다', (tester) async {
     final sent = <Object?>[];
     Object? trackingOptions;

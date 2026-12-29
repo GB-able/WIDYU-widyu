@@ -96,16 +96,19 @@ final class MedicationAlarmCoordinator {
     /// reconcile이 await 사이에 state를 덮어쓰므로 state 파일이 아니라 UserDefaults에 둔다.
     private static let eventsKey = "medication_alarm_events"
     private static let lastRangKey = "medication_alarm_last_rang"
-    func recordEvent(_ event: String) {
+    func recordEvent(_ event: String, at: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) {
         let events = UserDefaults.standard.array(forKey: Self.eventsKey) as? [[String: Any]] ?? []
-        let entry: [String: Any] = ["event": event, "at": Int64(Date().timeIntervalSince1970 * 1000)]
+        let entry: [String: Any] = ["event": event, "at": at]
         UserDefaults.standard.set(Array((events + [entry]).suffix(200)), forKey: Self.eventsKey)
     }
     /// 울리는 동안 여러 번 불려도 알람마다 한 번만 남긴다.
+    /// 이미 울리던 알람을 앱이 나중에 발견할 수 있어 지금이 아니라 예약 시각으로 남긴다.
     private func recordRang(_ id: UUID) {
-        guard UserDefaults.standard.string(forKey: Self.lastRangKey) != id.uuidString else { return }
+        guard UserDefaults.standard.string(forKey: Self.lastRangKey) != id.uuidString,
+              let state = try? load(),
+              let at = group(for: id, in: state)?["scheduledAt"] as? NSNumber else { return }
         UserDefaults.standard.set(id.uuidString, forKey: Self.lastRangKey)
-        recordEvent("rang")
+        recordEvent("rang", at: at.int64Value)
     }
     private func emit() { NotificationCenter.default.post(name: .medicationAlarmChanged, object: nil) }
     private func observe() {
