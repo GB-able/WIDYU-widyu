@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:rxdart/rxdart.dart';
+import 'package:widu/core/analytics/analytics.dart';
 import 'package:widu/core/data/repository/album/album_repository.dart';
 import 'package:widu/core/data/repository/point/point_repository.dart';
 import 'package:widu/core/data/source/album/album_remote_data_source.dart';
@@ -185,6 +186,7 @@ class AlbumRepositoryImpl extends AlbumRepository {
       return;
     }
     WiduLog.ui.d('${wasLiked ? '좋아요 취소' : '좋아요'} 성공 albumId=$albumId');
+    if (!wasLiked) Analytics.track('post_liked');
   }
 
   @override

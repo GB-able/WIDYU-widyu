@@ -141,7 +141,8 @@ class GoalViewModel extends _$GoalViewModel {
   }
 
   Future<void> findRoute(DailyHealthSchedule visit) {
-    Analytics.track('health_schedule_route_tapped', taskNo: 4);
+    Analytics.track('health_schedule_route_tapped',
+        taskNo: 4, props: {'entry': 'today_goal'});
     return findRouteTo(
       locationRepository: _locationRepository,
       address: visit.placeAddress ?? visit.scheduleName,

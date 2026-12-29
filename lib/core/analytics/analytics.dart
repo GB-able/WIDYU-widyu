@@ -52,6 +52,7 @@ class Analytics {
         region: false,
         dma: false,
         country: false,
+        carrier: false,
         // 처리방침의 기기 값은 앱이 만든 무작위 값이라 광고 ID·기기 고유 ID는 보내지 않는다.
         adid: false,
         appSetId: false,
@@ -72,17 +73,25 @@ class Analytics {
   }
 
   /// [taskNo] 는 현장 체험 과제 번호(1~7).
+  /// [occurredAt] 은 앱 밖에서 이미 일어난 일을 나중에 보낼 때의 실제 시각이다.
   static void track(
     String event, {
     int? taskNo,
     Map<String, Object?> props = const {},
+    DateTime? occurredAt,
   }) {
     final amplitude = _amplitude;
     if (amplitude == null) return;
-    _run(amplitude.track(BaseEvent(event, eventProperties: {
-      if (taskNo != null) 'task_no': taskNo,
-      ...props,
-    })));
+    _run(amplitude.track(BaseEvent(
+      event,
+      timestamp: occurredAt?.millisecondsSinceEpoch,
+      // 지난 시각이 현재 세션의 시작·마지막 시각을 바꾸지 않게 세션 밖 이벤트(-1)로 보낸다.
+      sessionId: occurredAt == null ? null : -1,
+      eventProperties: {
+        if (taskNo != null) 'task_no': taskNo,
+        ...props,
+      },
+    )));
   }
 
   /// 회원의 현재 상태. 이벤트가 아니라 값 하나를 덮어쓰고, 이후 이벤트에 함께 찍힌다.

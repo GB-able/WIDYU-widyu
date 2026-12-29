@@ -212,7 +212,8 @@ class MonthlyGoalViewModel extends _$MonthlyGoalViewModel {
   }
 
   Future<void> findRoute(DailyHealthSchedule schedule) {
-    Analytics.track('health_schedule_route_tapped', taskNo: 4);
+    Analytics.track('health_schedule_route_tapped',
+        taskNo: 4, props: {'entry': 'monthly_goal'});
     return findRouteTo(
       locationRepository: ref.read(locationRepositoryProvider),
       address: schedule.placeAddress ?? schedule.scheduleName,
