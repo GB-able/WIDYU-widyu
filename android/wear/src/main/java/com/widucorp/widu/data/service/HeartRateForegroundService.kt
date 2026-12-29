@@ -81,8 +81,8 @@ class HeartRateForegroundService : Service() {
             // 심박 스트림은 프로세스당 한 번만 세션을 연다. 서비스만 죽고 프로세스가 살아 있었다면 재구독으로는 세션이 다시 열리지 않으므로 항상 연다.
             // 새 프로세스라면 세션이 두 번 열리지만, 자기 세션에 밀린 종료는 소유 여부를 보고 알리지 않는다(HeartRateLocalDataSourceImpl).
             serviceScope.launch {
-                repository.restartSession()
-                wearReminder.onSessionRestarted()
+                // 다시 열지 못했으면 심박이 없는 까닭이 착용이 아니므로 착용 알림을 계속 막아 둔다.
+                if (repository.restartSession()) wearReminder.onSessionRestarted()
             }
             return START_STICKY
         }
@@ -172,7 +172,10 @@ class HeartRateForegroundService : Service() {
                 }.launchIn(serviceScope)
     }
 
+    /** 여러 콜백 스레드에서 부른다. 판단과 표시·취소의 순서가 뒤바뀌거나 종료 뒤에 알림이 남지 않게 [onDestroy] 와 같은 잠금으로 묶는다. */
+    @Synchronized
     private fun checkWear() {
+        if (!isRunning) return
         when (wearReminder.check(isWorn)) {
             WearReminder.Action.SHOW -> notificationManager.showWearNotification()
             WearReminder.Action.DISMISS -> notificationManager.cancelWearNotification()
@@ -189,8 +192,10 @@ class HeartRateForegroundService : Service() {
         eventJob = null
         wearJob?.cancel()
         wearJob = null
-        notificationManager.cancelWearNotification()
-        isRunning = false
+        synchronized(this) {
+            isRunning = false
+            notificationManager.cancelWearNotification()
+        }
         super.onDestroy()
     }
 

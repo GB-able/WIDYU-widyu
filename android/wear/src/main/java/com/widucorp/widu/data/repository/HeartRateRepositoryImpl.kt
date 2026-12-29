@@ -159,7 +159,7 @@ class HeartRateRepositoryImpl @Inject constructor(
 
     override fun getHeartRateStatus(): Flow<HeartRateStatus> = heartRateRemoteDataSource.fetchHeartRateStatus()
 
-    override suspend fun restartSession() = heartRateLocalDataSource.restartSession()
+    override suspend fun restartSession(): Boolean = heartRateLocalDataSource.restartSession()
 
     /** 전송·정리 실패는 삼킨다. 측정을 멈출 이유가 되지 않는다. */
     /** 원격 호출은 실패를 삼키고(runSafely) 결과로만 알려 주므로 여기서는 잡지 않는다. */
