@@ -51,6 +51,9 @@ class MedicationAlarm {
       _channel.invokeMethod(
           'setAlertMode', {'sound': sound, 'vibration': vibration});
   Future<void> clearSession() => _channel.invokeMethod('clearSession');
+
+  /// 네이티브가 쌓아 둔 울림·중단 기록을 꺼내고 비운다. `events: [{event, at}]`
+  Future<Map<String, dynamic>> takeEvents() => _map('takeEvents');
   Future<Map<String, dynamic>> pendingLaunch() => _map('pendingLaunch');
   Future<void> acknowledgeLaunch(String eventId) =>
       _channel.invokeMethod('acknowledgeLaunch', {'eventId': eventId});

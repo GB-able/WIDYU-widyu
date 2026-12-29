@@ -26,6 +26,8 @@ abstract class MedicationAlarmLocalDataSource {
 
   Future<void> clearSession();
 
+  Future<Map<String, dynamic>> takeEvents();
+
   Future<Map<String, dynamic>> pendingLaunch();
 
   Future<void> acknowledgeLaunch(String eventId);

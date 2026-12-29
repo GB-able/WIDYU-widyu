@@ -50,6 +50,7 @@ class _MedicationSessionScopeState extends ConsumerState<MedicationSessionScope>
     subscriptions.add(repository.alarmChanges.listen((_) async {
       try {
         await refreshAlarmMember();
+        reportAlarmEvents();
         unawaited(drainLaunch());
         unawaited(refreshActiveAlarm());
       } catch (_) {}
@@ -65,6 +66,7 @@ class _MedicationSessionScopeState extends ConsumerState<MedicationSessionScope>
       await repository.activateAlarm(member);
       ready = true;
       await refreshAlarmMember();
+      reportAlarmEvents();
       unawaited(drainLaunch());
       startAlarmTimer();
       unawaited(refreshActiveAlarm());
@@ -170,6 +172,15 @@ class _MedicationSessionScopeState extends ConsumerState<MedicationSessionScope>
     unawaited(repository.syncAlarmSchedule());
   }
 
+  void reportAlarmEvents() {
+    if (!mounted ||
+        !ready ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
+    unawaited(repository.reportAlarmEvents());
+  }
+
   void startAlarmTimer() {
     alarmTimer?.cancel();
     alarmTimer = Timer.periodic(
@@ -216,7 +227,9 @@ class _MedicationSessionScopeState extends ConsumerState<MedicationSessionScope>
         activeGroup = null;
         alarmActionBusy = false;
       });
-      if (verify) {
+      if (!verify) {
+        Analytics.track('medication_alarm_stopped');
+      } else {
         Analytics.track('medication_verify_started',
             taskNo: 3, props: {'entry': 'alarm'});
         final result = await context.push<MedicationPointResult>(
@@ -237,6 +250,7 @@ class _MedicationSessionScopeState extends ConsumerState<MedicationSessionScope>
     if (state == AppLifecycleState.resumed) {
       startAlarmTimer();
       unawaited(repository.syncAlarmSchedule());
+      reportAlarmEvents();
       unawaited(drainLaunch());
       unawaited(refreshActiveAlarm());
     } else {

@@ -169,6 +169,24 @@ class MedicationRepositoryImpl extends MedicationRepository {
   Future<void> clearAlarmSession() => _localDataSource.clearSession();
 
   @override
+  Future<void> reportAlarmEvents() async {
+    // 꺼내면 지워지므로 SDK가 준비되지 않았으면 다음 실행까지 남겨 둔다.
+    if (!Analytics.isEnabled) return;
+    try {
+      final events = (await _localDataSource.takeEvents())['events'] as List?;
+      for (final event in (events ?? const []).cast<Map<dynamic, dynamic>>()) {
+        Analytics.track(
+          'medication_alarm_${event['event']}',
+          occurredAt:
+              DateTime.fromMillisecondsSinceEpoch((event['at'] as num).toInt()),
+        );
+      }
+    } catch (e, stack) {
+      WiduLog.data.w('약 복용 알람 기록 전송 실패', error: e, stackTrace: stack);
+    }
+  }
+
+  @override
   Future<Map<String, dynamic>> pendingAlarmLaunch() =>
       _localDataSource.pendingLaunch();
 

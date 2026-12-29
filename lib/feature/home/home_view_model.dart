@@ -251,7 +251,8 @@ class HomeViewModel extends _$HomeViewModel {
   Future<void> openHealthScheduleRoute(
       {PermissionRecoveryPrompt? showPrompt}) async {
     if (_isOpeningRoute || !ref.mounted) return;
-    Analytics.track('health_schedule_route_tapped', taskNo: 4);
+    Analytics.track('health_schedule_route_tapped',
+        taskNo: 4, props: {'entry': 'home_card'});
 
     final latitude = state.healthScheduleLatitude;
     final longitude = state.healthScheduleLongitude;

@@ -254,7 +254,14 @@ internal class AlarmScheduler(private val context: Context) {
         )
         AlarmStore.write(context, state)
         reconcile()
-        if (age < 5 * 60000) AlarmStore.read(context).optJSONObject("activeGroup") else null
+        if (age >= 5 * 60000) return@synchronized null
+        val current = AlarmStore.read(context)
+        val active = current.optJSONObject("activeGroup")
+        if (active?.optString("groupId") == id) {
+            AlarmStore.recordEvent(current, "rang")
+            AlarmStore.write(context, current)
+        }
+        active
     }
 
     private fun same(a: JSONObject, b: JSONObject) = a.toString() == b.toString()
