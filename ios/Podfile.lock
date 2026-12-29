@@ -1,4 +1,13 @@
 PODS:
+  - amplitude_flutter (4.4.0):
+    - AmplitudeSwift (~> 1.20.1)
+    - Flutter
+    - FlutterMacOS
+  - AmplitudeCore (1.6.1)
+  - AmplitudeSwift (1.20.2):
+    - AmplitudeCore (< 2.0.0, >= 1.6.1)
+    - AnalyticsConnector (~> 1.3.2)
+  - AnalyticsConnector (1.3.3)
   - app_settings (6.1.2):
     - Flutter
   - camera_avfoundation (0.0.1):
@@ -152,6 +161,7 @@ PODS:
     - Flutter
 
 DEPENDENCIES:
+  - amplitude_flutter (from `.symlinks/plugins/amplitude_flutter/darwin`)
   - app_settings (from `.symlinks/plugins/app_settings/ios`)
   - camera_avfoundation (from `.symlinks/plugins/camera_avfoundation/ios`)
   - connectivity_plus (from `.symlinks/plugins/connectivity_plus/ios`)
@@ -183,6 +193,9 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
+    - AmplitudeCore
+    - AmplitudeSwift
+    - AnalyticsConnector
     - Firebase
     - FirebaseCore
     - FirebaseCoreExtension
@@ -199,6 +212,8 @@ SPEC REPOS:
     - PromisesSwift
 
 EXTERNAL SOURCES:
+  amplitude_flutter:
+    :path: ".symlinks/plugins/amplitude_flutter/darwin"
   app_settings:
     :path: ".symlinks/plugins/app_settings/ios"
   camera_avfoundation:
@@ -257,6 +272,10 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/workmanager_apple/ios"
 
 SPEC CHECKSUMS:
+  amplitude_flutter: 084f936cba203a1d1e80bcfe875e5a22b6ef0b69
+  AmplitudeCore: 170ed4754a8e335e67b3b9d2499e657cdc10a419
+  AmplitudeSwift: 111d6c9e9e8a00d6f3b52d3d07ede58b56a66f45
+  AnalyticsConnector: bd6d6e6fa30f07f027e2d1fa810ecab096e52b64
   app_settings: 0341ec6daa4f0c50f5a421bf0ad7c36084db6e90
   camera_avfoundation: 5675ca25298b6f81fa0a325188e7df62cc217741
   connectivity_plus: cb623214f4e1f6ef8fe7403d580fdad517d2f7dd
@@ -284,7 +303,7 @@ SPEC CHECKSUMS:
   GoogleUtilities: 7dc09b3fa9ecb5c2298b952313d14628b61b9da3
   health: 4decf5d74e8f54c58a8c07a385fc72f629a831d9
   image_picker_ios: 7fe1ff8e34c1790d6fff70a32484959f563a928a
-  medication_alarm: e71268d339ab2fa876cb85fe11e7cb4ec676d39e
+  medication_alarm: 63c28f2d2ade6b882091013ec51e5c8c73f7ab2a
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   package_info_plus: af8e2ca6888548050f16fa2f1938db7b5a5df499
   path_provider_foundation: 080d55be775b7414fd5a5ef3ac137b97b097e564
@@ -297,7 +316,7 @@ SPEC CHECKSUMS:
   sqflite_darwin: 20b2a3a3b70e43edae938624ce550a3cbf66a3d0
   url_launcher_ios: 694010445543906933d732453a59da0a173ae33d
   video_player_avfoundation: 2cef49524dd1f16c5300b9cd6efd9611ce03639b
-  walk: c738b362d47b8b0341a00d07c008f0e2d0fd9c84
+  walk: e4885606c85374cf44fa89f62862194068922360
   workmanager_apple: 1fc2a64e6a63ed3540fbb91b65f0c0d501881248
 
 PODFILE CHECKSUM: b4954ce4ca5249e5f8ed5823eda855884e17b9e8
