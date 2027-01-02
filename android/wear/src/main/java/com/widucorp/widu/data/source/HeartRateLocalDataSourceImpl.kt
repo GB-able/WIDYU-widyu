@@ -120,9 +120,9 @@ class HeartRateLocalDataSourceImpl @Inject constructor(
             }
         }
 
-    override suspend fun restartSession() {
+    override suspend fun restartSession(): Boolean {
         stopExerciseSession()
-        startExerciseSession()
+        return startExerciseSession()
     }
 
     /** 콜백 스레드에서 막고 기다린다. 조회에 실패하거나 늦으면 false — 알림을 띄우는 쪽(기존 동작)으로 둔다. */
@@ -135,7 +135,8 @@ class HeartRateLocalDataSourceImpl @Inject constructor(
         }.onFailure { Log.w("Widu", "Failed to read current exercise", it) }
             .getOrDefault(false)
 
-    private suspend fun startExerciseSession() {
+    /** 세션을 열었는지 돌려준다. */
+    private suspend fun startExerciseSession(): Boolean =
         runCatching {
             val config =
                 ExerciseConfig
@@ -146,7 +147,7 @@ class HeartRateLocalDataSourceImpl @Inject constructor(
                     .build()
             exerciseClient.startExerciseAsync(config).await()
         }.onFailure { Log.e("Widu", "Failed to start exercise session", it) }
-    }
+            .isSuccess
 
     private suspend fun stopExerciseSession() {
         runCatching {

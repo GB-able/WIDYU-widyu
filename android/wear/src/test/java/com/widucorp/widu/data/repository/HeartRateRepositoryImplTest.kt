@@ -464,7 +464,7 @@ class HeartRateRepositoryImplTest {
 
         override fun getMeasureResult(): Flow<MeasureResult> = events
 
-        override suspend fun restartSession() = Unit
+        override suspend fun restartSession() = true
     }
 
     private class FakeRemoteDataSource : HeartRateRemoteDataSource {

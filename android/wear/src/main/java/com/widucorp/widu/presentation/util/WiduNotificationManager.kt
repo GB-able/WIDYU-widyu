@@ -37,6 +37,13 @@ class WiduNotificationManager @Inject constructor(
                 NotificationManager.IMPORTANCE_HIGH,
             ),
         )
+        notificationManager.createNotificationChannel(
+            NotificationChannel(
+                WEAR_NOTIFICATION_CHANNEL,
+                WEAR_NOTIFICATION_CHANNEL_DISPLAY,
+                NotificationManager.IMPORTANCE_HIGH,
+            ),
+        )
     }
 
     fun buildNotification(): Notification {
@@ -96,13 +103,45 @@ class WiduNotificationManager @Inject constructor(
         notificationManager.notify(RESTART_NOTIFICATION_ID, notification)
     }
 
+    fun showWearNotification() {
+        val pendingIntent =
+            PendingIntent.getActivity(
+                context,
+                WEAR_NOTIFICATION_ID,
+                MainActivity.newIntent(context),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+
+        val notification =
+            NotificationCompat
+                .Builder(context, WEAR_NOTIFICATION_CHANNEL)
+                .setContentTitle(WEAR_NOTIFICATION_TITLE)
+                .setContentText(WEAR_NOTIFICATION_TEXT)
+                .setSmallIcon(R.drawable.ic_stat_widu)
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .build()
+
+        notificationManager.notify(WEAR_NOTIFICATION_ID, notification)
+    }
+
+    fun cancelWearNotification() = notificationManager.cancel(WEAR_NOTIFICATION_ID)
+
     companion object {
         const val NOTIFICATION_ID = 1
         const val RESTART_NOTIFICATION_ID = 2
+        const val WEAR_NOTIFICATION_ID = 3
         private const val NOTIFICATION_CHANNEL = "com.widucorp.widu.HEART_RATE"
         private const val NOTIFICATION_CHANNEL_DISPLAY = "Widu Heart Rate"
         private const val RESTART_NOTIFICATION_CHANNEL = "com.widucorp.widu.HEART_RATE_RESTART"
         private const val RESTART_NOTIFICATION_CHANNEL_DISPLAY = "Widu Heart Rate Alert"
+        private const val WEAR_NOTIFICATION_CHANNEL = "com.widucorp.widu.WEAR_REMINDER"
+        private const val WEAR_NOTIFICATION_CHANNEL_DISPLAY = "Widu Wear Reminder"
+        private const val WEAR_NOTIFICATION_TITLE = "워치가 손목에 잘 닿지 않아요."
+        private const val WEAR_NOTIFICATION_TEXT = "워치를 손목에 맞게 조여주세요."
         private const val NOTIFICATION_TITLE = "위듀"
         private const val NOTIFICATION_TEXT = "위듀에서 심박수를 측정하고 있습니다."
         private const val RESTART_NOTIFICATION_TITLE = "심박수 측정이 중단되었습니다"

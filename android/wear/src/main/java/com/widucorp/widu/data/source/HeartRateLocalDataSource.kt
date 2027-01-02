@@ -8,5 +8,6 @@ interface HeartRateLocalDataSource {
 
     fun getMeasureResult(): Flow<MeasureResult>
 
-    suspend fun restartSession()
+    /** 세션을 다시 열었는지 돌려준다. */
+    suspend fun restartSession(): Boolean
 }
