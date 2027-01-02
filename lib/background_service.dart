@@ -29,6 +29,7 @@ import 'package:widu/core/data/source/heartRate/heart_rate_local_data_source_imp
 import 'package:widu/core/data/source/heartRate/heart_rate_remote_data_source_impl.dart';
 import 'package:widu/core/data/source/location/location_local_data_source_impl.dart';
 import 'package:widu/core/data/source/location/location_remote_data_source_impl.dart';
+import 'package:widu/core/data/source/sensor/sensor_batch_local_data_source.dart';
 import 'package:widu/core/data/source/sensor/sensor_batch_local_data_source_impl.dart';
 import 'package:widu/core/data/source/sensor/sensor_batch_remote_data_source_impl.dart';
 import 'package:widu/core/data/source/sensor/sensor_config_local_data_source_impl.dart';
@@ -40,6 +41,7 @@ import 'package:widu/core/model/permission/permission_type.dart';
 import 'package:widu/core/network/api_client.dart';
 import 'package:widu/core/network/socket_client.dart';
 import 'package:widu/core/network/token_manager.dart';
+import 'package:widu/core/notification/rewear_reminder.dart';
 import 'package:widu/core/util/location_service_manager.dart';
 import 'package:widu/core/util/permission_manager.dart';
 import 'package:widu/firebase_options.dart';
@@ -83,6 +85,7 @@ Future<bool> onIosBackground(ServiceInstance service) async {
   HeartRateRepository heartRateRepository,
   LocationRepository locationRepository,
   SensorBatchRepository sensorBatchRepository,
+  SensorBatchLocalDataSource sensorBatchLocalDataSource,
   SensorConfigRepository sensorConfigRepository,
   DeviceEventRepository deviceEventRepository,
   HeartbeatRepository heartbeatRepository,
@@ -118,6 +121,7 @@ Future<bool> onIosBackground(ServiceInstance service) async {
       deviceLocalDataSource: DeviceLocalDataSourceImpl(),
     ),
     sensorBatchRepository: sensorBatchRepository,
+    sensorBatchLocalDataSource: sensorBatchLocalDataSource,
     sensorConfigRepository: sensorConfigRepository,
     deviceEventRepository: DeviceEventRepositoryImpl(
       localDataSource: sensorBatchLocalDataSource,
@@ -215,12 +219,14 @@ Future<void> _onStart(ServiceInstance service) async {
     heartRateRepository: heartRateRepository,
     locationRepository: locationRepository,
     sensorBatchRepository: sensorBatchRepository,
+    sensorBatchLocalDataSource: sensorBatchLocalDataSource,
     sensorConfigRepository: sensorConfigRepository,
     deviceEventRepository: deviceEventRepository,
     heartbeatRepository: heartbeatRepository,
   ) = createDependencies();
 
   unawaited(connectSocket(socketClient));
+  final rewearReminder = RewearReminder();
 
   StreamSubscription<LocationServiceState>? locationServiceState;
   var isShuttingDown = false;
@@ -238,6 +244,7 @@ Future<void> _onStart(ServiceInstance service) async {
     try {
       await locationServiceState?.cancel();
       LocationServiceManager.stopMonitoring();
+      rewearReminder.stop();
       heartRateRepository.stopObserveHeartRate();
       sensorBatchRepository.stopObserveSensorBatches();
       sensorConfigRepository.stop();
@@ -264,6 +271,7 @@ Future<void> _onStart(ServiceInstance service) async {
     }
   });
 
+  rewearReminder.start(sensorBatchLocalDataSource.getSensorBatches());
   heartRateRepository.observeHeartRate();
   sensorBatchRepository.observeSensorBatches();
   // 첫 설정 조회 결과를 놓치지 않도록 설정 저장소보다 먼저 구독한다.
