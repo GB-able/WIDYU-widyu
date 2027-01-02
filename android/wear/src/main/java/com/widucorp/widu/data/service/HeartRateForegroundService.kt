@@ -82,7 +82,8 @@ class HeartRateForegroundService : Service() {
             // 새 프로세스라면 세션이 두 번 열리지만, 자기 세션에 밀린 종료는 소유 여부를 보고 알리지 않는다(HeartRateLocalDataSourceImpl).
             serviceScope.launch {
                 // 다시 열지 못했으면 심박이 없는 까닭이 착용이 아니므로 착용 알림을 계속 막아 둔다.
-                if (repository.restartSession()) wearReminder.onSessionRestarted()
+                wearReminder.onSessionRestarting()
+                if (!repository.restartSession()) wearReminder.onSuperseded()
             }
             return START_STICKY
         }

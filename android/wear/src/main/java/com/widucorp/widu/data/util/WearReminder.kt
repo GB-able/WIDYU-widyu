@@ -25,6 +25,9 @@ class WearReminder(
     private var sessionStarted = false
     private var superseded = false
 
+    /** 직전 확인 때 시간을 재고 있었는지. */
+    private var wasCounting = false
+
     /** 마지막으로 신호가 잡혔거나, 새로 재기 시작한 시각. */
     private var noSignalSinceMs = nowMs()
 
@@ -69,8 +72,9 @@ class WearReminder(
         superseded = true
     }
 
+    /** 세션을 다시 열기 직전에 부른다. 연 뒤에 풀면 그 사이 새로 뺏긴 것까지 지운다. 열지 못하면 [onSuperseded] 로 다시 막는다. */
     @Synchronized
-    fun onSessionRestarted() {
+    fun onSessionRestarting() {
         superseded = false
     }
 
@@ -83,11 +87,14 @@ class WearReminder(
         recovered = false
 
         // 밤에는 새로 울리지 않고, 아침에 밤새 쌓인 시간으로 바로 울리지 않게 처음부터 다시 잰다.
-        if (!measuring || hourOfDay() !in ACTIVE_HOURS) {
+        // 확인이 드물게 올 수도 있어(가속도 센서가 없는 기기) 다시 재기 시작하는 순간에도 처음으로 돌린다.
+        val counting = measuring && hourOfDay() in ACTIVE_HOURS
+        if (!counting || !wasCounting) {
             noSignalSinceMs = now
             goodSinceMs = null
             count = 0
         }
+        wasCounting = counting
         if (dismiss) {
             showing = false
             return Action.DISMISS

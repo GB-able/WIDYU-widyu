@@ -11,15 +11,17 @@ class WearReminderTest {
     private var hour = 12
     private val reminder = WearReminder({ nowMs }, { hour }).apply { onAvailability() }
 
-    /** 5초마다 [accuracy] 심박(null 이면 표본 없음)을 받으며 [minutes] 분을 보내고, 동작이 나온 시각(분)을 돌려준다. */
+    /** 상태가 바뀐 순간 한 번 확인한 뒤, 5초마다 [accuracy] 심박(null 이면 표본 없음)을 받으며 [minutes] 분을 보내고, 동작이 나온 시각(분)을 돌려준다. */
     private fun run(
         minutes: Int,
         accuracy: String? = null,
         worn: Boolean = true,
     ): List<Pair<Long, Action>> =
-        (1..minutes * 12).mapNotNull {
-            nowMs += 5_000
-            accuracy?.let { receive(it) }
+        (0..minutes * 12).mapNotNull {
+            if (it > 0) {
+                nowMs += 5_000
+                accuracy?.let(::receive)
+            }
             reminder.check(worn)?.let { action -> nowMs / 60_000 to action }
         }
 
@@ -86,7 +88,32 @@ class WearReminderTest {
         }
         reminder.onSuperseded()
         run(30) shouldBe emptyList()
-        reminder.onSessionRestarted()
+        reminder.onSessionRestarting()
         run(10).map { it.second } shouldBe listOf(Action.SHOW)
+    }
+
+    @Test
+    @DisplayName("재시작하는 사이 새로 뺏기면 계속 알리지 않는다")
+    fun supersededWhileRestarting() {
+        reminder.onSuperseded()
+        reminder.onSessionRestarting()
+        reminder.onSuperseded()
+        run(30) shouldBe emptyList()
+    }
+
+    @Test
+    @DisplayName("확인이 오래 끊겼다가 다시 차거나 아침이 되어도 그때부터 10분을 잰다")
+    fun sparseChecks() {
+        reminder.check(false)
+        nowMs += 3_600_000
+        run(9) shouldBe emptyList()
+        run(1).map { it.second } shouldBe listOf(Action.SHOW)
+
+        hour = 22
+        reminder.check(true)
+        nowMs += 36_000_000
+        hour = 8
+        run(9) shouldBe emptyList()
+        run(1).map { it.second } shouldBe listOf(Action.SHOW)
     }
 }
